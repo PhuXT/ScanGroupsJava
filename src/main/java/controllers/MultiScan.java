@@ -46,9 +46,7 @@ public class MultiScan implements Runnable {
 	private String proxy;
 	private String keyWords;
 	FileWriter fileWriter;
-	public static int countWindownActive = 0;
-	public static int numberThreads = 2;
-	public static int test  = 0;
+	public static int numberThreads = 7;
 
 
 
@@ -76,7 +74,6 @@ public class MultiScan implements Runnable {
 		this.cookie = cookie;
 		this.proxy = proxy;
 		this.keyWords = keyWords;
-		// fileWriter = new FileWriter("DataUID.txt", true);
 	}
 
 	// Chạy bằng facebook.com
@@ -92,7 +89,6 @@ public class MultiScan implements Runnable {
 				
 		int flagKeyWords = 0;
 		int flagProxy = 0;
-		int indexFlag = 1;
 
 
 
@@ -105,20 +101,6 @@ public class MultiScan implements Runnable {
 			++flagKeyWords ;
 			++flagProxy;
 		}
-		// -------------------
-		// while(true){
-		// 	System.out.println("____________________");
-		// 	System.out.println(indexFlag);
-		// 	System.out.println(cookies.size());
-		// 	if(indexFlag == cookies.size()) break;
-		// 	if(countWindownActive < numberThreads){
-		// 		Runnable worker = new MultiScan(cookies.get(indexFlag), proxies.get(flagProxy), listKeyWords.get(indexFlag));
-		// 		executor.execute(worker);
-
-		// 		++ indexFlag;
-		// 	}
-		// }
-
 	}
 
 
@@ -165,7 +147,6 @@ public class MultiScan implements Runnable {
 
 	// M.FACE
 	public void run() {
-		++countWindownActive; 
 		ChromeOptions options = new ChromeOptions();
 		options.addArguments("--disable-notifications");
 		
@@ -177,6 +158,8 @@ public class MultiScan implements Runnable {
 		String proxyUsername =infosProxy[0];
         String proxyPassword = infosProxy[1];
 		String pathFileExtension = "D:\\Driver\\extension";
+		String[] listKeyWords = this.getKeyWords().split("\\|");
+
 
 		options.addArguments("--proxy-server=" + host + ":" + port);
 		options.addArguments("load-extension="+ pathFileExtension );
@@ -184,13 +167,7 @@ public class MultiScan implements Runnable {
 		System.setProperty("webdriver.chrome.driver", "D:\\Driver\\chromedriver.exe");
 		this.driver = new ChromeDriver(options);
 		
-		// Set Size cho cua so
-		// Dimension size = new Dimension(400, 500);
-		// this.driver.manage().window().setSize(size);
-
-
 		this.driver.get("chrome-extension://dlbkpnjmdaodmbmepcjbccdolpgepnal/options.html");
-
 		try {
 			RandomSleep.sleep(3000);
 		} catch (InterruptedException e) {
@@ -228,9 +205,13 @@ public class MultiScan implements Runnable {
         	this.driver.close();
         	break;
     }
-	// this.driver.get("https://mbasic.facebook.com/");
-		this.driver.get("https://google.com/");
 
+	this.driver.get("https://mbasic.facebook.com/");
+	String cookie = this.getCookie();
+	String javascriptCode = "javascript:void(function(){ function setCookie(t) { var list = t.split(\"; \"); console.log(list); for (var i = list.length - 1; i >= 0; i--) { var cname = list[i].split(\"=\")[0]; var cvalue = list[i].split(\"=\")[1]; var d = new Date(); d.setTime(d.getTime() + (7*24*60*60*1000)); var expires = \";domain=.facebook.com;expires=\"+ d.toUTCString(); document.cookie = cname + \"=\" + cvalue + \"; \" + expires; } } function hex2a(hex) { var str = \"\"; for (var i = 0; i < hex.length; i += 2) { var v = parseInt(hex.substr(i, 2), 16); if (v) str += String.fromCharCode(v); } return str; } setCookie(\""
+			+ cookie + "\"); location.href = \"https://mbasic.facebook.com\"; })();";
+	JavascriptExecutor jsExecutor = (JavascriptExecutor) this.driver;
+	jsExecutor.executeScript(javascriptCode);
 
 	try {
 		Thread.sleep(10000);
@@ -239,43 +220,34 @@ public class MultiScan implements Runnable {
 		e.printStackTrace();
 	}
 
-	++test;
-	try {
-        PrintWriter writer2 = new PrintWriter(new FileWriter("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Data.txt", true));
-        writer2.println("Thread : "  + test);
-        writer2.close();
-        } catch (IOException e) {
-                e.printStackTrace();
-        }
+	if(this.driver.getCurrentUrl() == "https://www.facebook.com/"){
+		System.out.println(" Cookie Die..................................");
+		this.driver.quit();
+	}else {
+		try {
+			PrintWriter writer = new PrintWriter(new FileWriter("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Data.txt", true));
+			for(String key : listKeyWords){
+				this.searchActionMFB(key, writer, 10);
+				Thread.sleep(10000);
+			}
+			writer.close();
+
+		} catch (Exception e) {
+			System.out.println("Lỗi ghi file .................");
+		}
+	}
+
 	try {
 		Thread.sleep(5000);
 	} catch (InterruptedException e) {
-		// TODO Auto-generated catch block
 		e.printStackTrace();
 	}	
 	this.driver.quit();
-	--countWindownActive;
 
 }
 
 
 		
-
-
-
-
-
-
-
-
-
-
-
-		
-		
-
-
-
 		// String cookie = this.getCookie();
 		// String javascriptCode = "javascript:void(function(){ function setCookie(t) { var list = t.split(\"; \"); console.log(list); for (var i = list.length - 1; i >= 0; i--) { var cname = list[i].split(\"=\")[0]; var cvalue = list[i].split(\"=\")[1]; var d = new Date(); d.setTime(d.getTime() + (7*24*60*60*1000)); var expires = \";domain=.facebook.com;expires=\"+ d.toUTCString(); document.cookie = cname + \"=\" + cvalue + \"; \" + expires; } } function hex2a(hex) { var str = \"\"; for (var i = 0; i < hex.length; i += 2) { var v = parseInt(hex.substr(i, 2), 16); if (v) str += String.fromCharCode(v); } return str; } setCookie(\""
 		// 		+ cookie + "\"); location.href = \"https://facebook.com\"; })();";
@@ -294,9 +266,39 @@ public class MultiScan implements Runnable {
 		// this.driver.close();
 	}
 
-	public void searchAction(String keyWord, String fileName) throws InterruptedException {
+	public void searchActionMFB(String keyWord, PrintWriter fileWrite, int page) throws InterruptedException{
+		JavascriptExecutor jsExecutor = (JavascriptExecutor) this.driver;
+		String keyWordFinding = "https://mbasic.facebook.com/search/groups/?q=tukhoa&source=filter&isTrending=0&paipv=0&eav=AfY4RML1BTst2gPAYZWQpJi_mrtapnjogU9F9CRuWJXycOdKjFclTvjUZzam3znl6S8";
+		String linkSearch = keyWordFinding.replace("tukhoa", keyWord);
+		this.driver.get(linkSearch);
+		Duration timeDuration = Duration.ofMillis(5000);
+		WebDriverWait wait = new WebDriverWait(driver, timeDuration);
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.tagName("body")));
+
+		// lay page
+		for(int i = 0; i < page; i++){
+			List<WebElement> elements = this.driver
+				.findElements(By.cssSelector("a[rel='async-post'][href]"));
+			for (WebElement element : elements) {
+				String link = element.getAttribute("href");
+				int start = link.indexOf("group_id=") + 9;
+				int end = link.indexOf("&is_inline&show_text");
+				fileWrite.println(link.substring(start, end));
+			}
+			WebElement divSeeMoreGroups = this.driver.findElement(By.id("see_more_pager"));
+			WebElement linkSeeMoreGroups = divSeeMoreGroups.findElement(By.tagName("a"));
+			linkSeeMoreGroups.click();
+        	wait.until(ExpectedConditions.presenceOfElementLocated(By.tagName("body")));
+			Thread.sleep(4000);
+		}
+
+
+	}
+
+	public void searchActionFB(String keyWord, String fileName) throws InterruptedException {
 
 		JavascriptExecutor jsExecutor = (JavascriptExecutor) this.driver;
+		
 		
 		
 		String keyWordFinding = "https://www.facebook.com/search/groups/?q=variable";
