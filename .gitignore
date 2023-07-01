@@ -2,3 +2,7 @@
 *.project
 *.settings/
 *.vscode/
+*/cookies.txt
+*/Data.txt
+*/DataUID.txt
+*/Proxies.txt
