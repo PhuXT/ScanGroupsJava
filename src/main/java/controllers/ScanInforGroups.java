@@ -1,8 +1,6 @@
 package controllers;
 
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -24,12 +22,9 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-import controllers.Login;
-import controllers.RandomSleep;
-
 public class ScanInforGroups implements Runnable {
 
-	public static int numberThreads = 1;
+	public static int numberThreads = 7;
 	private String cookie;
 	private String UID;
 	private String proxy;
@@ -170,6 +165,7 @@ public class ScanInforGroups implements Runnable {
 				if (writer != null) {
 					writer.close();
 				}
+				this.driver.quit();
 			}
 
 		}
@@ -178,35 +174,43 @@ public class ScanInforGroups implements Runnable {
 
 	public String getInforGroups(String UID) throws InterruptedException {
 		String url = "https://mbasic.facebook.com/groups/2458467164187241?view=members";
-		System.out.println(url);
 		String urlReplace = url.replace("2458467164187241", UID);
-		System.out.println(urlReplace);
 		RandomSleep.randomSleep();
 		this.driver.get(urlReplace);
 		Duration timeDuration = Duration.ofMillis(5000);
 		WebDriverWait wait = new WebDriverWait(driver, timeDuration);
 		wait.until(ExpectedConditions.presenceOfElementLocated(By.tagName("body")));
 
-		java.util.List<WebElement> h3Elements = driver.findElements(By.tagName("h3"));
+		java.util.List<WebElement> h3Elements = driver.findElements(By.cssSelector("h3.bj.bk.bl"));
 		String countAdmin = "Undefined";
 		String countMembers = "Undefined";
-		String moreInfors = "";
-		for (WebElement h3Element : h3Elements) {
-			String h3Content = h3Element.getText();
-
-			if (h3Content.contains("Quản trị viên và người kiểm duyệt")) {
-				// Quản trị viên và người kiểm duyệt (6)
-				String soAdmin = h3Content.substring(h3Content.indexOf('(') + 1, h3Content.indexOf(')'));
-				countAdmin = "Admins: " + soAdmin;
-			} else if (h3Content.contains("Thành viên khác")) {
-				// Quản trị viên và người kiểm duyệt (6)
-				String soThanhVien = h3Content.substring(h3Content.indexOf('(') + 1, h3Content.indexOf(')'));
-				countMembers = "Members: " + soThanhVien;
-			}
-		}
-		if (countMembers != "Undefined" && countAdmin == "Undefined") {
+		int size = h3Elements.size();
+		String contentMember = "";
+		String contentAdmin = "";
+		if (size == 1) {
+			contentMember = h3Elements.get(0).getText();
+			String soThanhVien = contentMember.substring(contentMember.indexOf('(') + 1, contentMember.indexOf(')'));
+			countMembers = "Members: " + soThanhVien;
 			countAdmin = "Admins: 0";
 		}
+		if (size == 2) {
+			contentAdmin = h3Elements.get(0).getText();
+			contentMember = h3Elements.get(1).getText();
+			String soThanhVien = contentMember.substring(contentMember.indexOf('(') + 1, contentMember.indexOf(')'));
+			String soAdmin = contentMember.substring(contentAdmin.indexOf('(') + 1, contentAdmin.indexOf(')'));
+			countMembers = "Members: " + soThanhVien;
+			countAdmin = "Admins: " + soAdmin;
+		}
+
+		if (size == 2) {
+			contentAdmin = h3Elements.get(0).getText();
+			contentMember = h3Elements.get(2).getText();
+			String soThanhVien = contentMember.substring(contentMember.indexOf('(') + 1, contentMember.indexOf(')'));
+			String soAdmin = contentMember.substring(contentAdmin.indexOf('(') + 1, contentAdmin.indexOf(')'));
+			countMembers = "Members: " + soThanhVien;
+			countAdmin = "Admins: " + soAdmin;
+		}
+
 		return UID + "|" + countMembers + "|" + countAdmin;
 	}
 
@@ -221,14 +225,13 @@ public class ScanInforGroups implements Runnable {
 		ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
 
 		CountDownLatch latch = new CountDownLatch(DataUID.size());
-		ArrayList<String> uidSplit = splitUID(5,
+		ArrayList<String> uidSplit = splitUID(100,
 				"C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt");
 		int flagCookie = 0;
 		int flagProxy = 0;
 		for (int i = 0; i < uidSplit.size(); i++) {
 			Runnable worker = new ScanInforGroups(cookies.get(flagCookie), proxies.get(flagProxy), uidSplit.get(i),
 					latch);
-			System.out.println(uidSplit.get(i));
 			if (flagCookie == cookies.size() - 1) {
 				flagCookie = 0;
 			}
@@ -271,7 +274,7 @@ public class ScanInforGroups implements Runnable {
 
 	public int generateRandomMiliseconSleep() {
 		int min = 3;
-		int max = 10;
+		int max = 20;
 
 		Random random = new Random();
 		int randomNumber = random.nextInt(max - min + 1) + min;
