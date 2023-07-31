@@ -7,6 +7,7 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.WebElement;
 import java.time.Duration;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.ArrayList;
@@ -20,8 +21,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import org.openqa.selenium.By;
-import java.util.HashSet;
-import java.util.Iterator;
 
 public class MultiScan implements Runnable {
 
@@ -32,8 +31,9 @@ public class MultiScan implements Runnable {
 	private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Data.txt";
 	private boolean isPublic = true;
 	FileWriter fileWriter;
-	public static int numberThreads = 7;
+	public static int numberThreads = 8;
 	public static Set<String> setIndexWordsErrors = new HashSet<>();
+	private final CountDownLatch latch;
 
 	public boolean getIsPublic() {
 		return this.isPublic;
@@ -71,14 +71,15 @@ public class MultiScan implements Runnable {
 		return this.proxy;
 	}
 
-	public MultiScan(String cookie, String proxy, String keyWords) throws IOException {
+	public MultiScan(String cookie, String proxy, String keyWords, CountDownLatch latch) throws IOException {
 		this.cookie = cookie;
 		this.proxy = proxy;
 		this.keyWords = keyWords;
+		this.latch = latch;
 	}
 
 	// Main
-	public static void main(String[] args) throws IOException {
+	public static void main(String[] args) throws IOException, InterruptedException {
 		String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Cookies.txt";
 		String fileKeyWords = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWords.txt";
 		String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
@@ -88,22 +89,42 @@ public class MultiScan implements Runnable {
 		ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
 		ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
 
+		CountDownLatch latch = new CountDownLatch(listKeyWords.size());
+
 		int flagKeyWords = 0;
 		int flagProxy = 0;
 		int flagCookie = 0;
 
-		for (int i = 0; i < cookies.size(); i++) {
+		for (int i = 0; i < listKeyWords.size(); i++) {
 			if (flagProxy >= proxies.size()) {
 				flagProxy = 0;
 			}
 			Runnable worker = new MultiScan(cookies.get(i), proxies.get(flagProxy),
-					listKeyWords.get(i));
+					listKeyWords.get(i), latch);
 			executor.execute(worker);
 			++flagProxy;
-			++flagKeyWords;
-			if (flagKeyWords == listKeyWords.size() - 1)
-				break;
 		}
+		latch.await();
+		executor.shutdown();
+		System.out.println("KeyWords");
+		System.out.println("Done.......................................................");
+
+		// int flagKeyWords = 0;
+		// int flagProxy = 0;
+		// int flagCookie = 0;
+
+		// for (int i = 0; i < cookies.size(); i++) {
+		// if (flagProxy >= proxies.size()) {
+		// flagProxy = 0;
+		// }
+		// Runnable worker = new MultiScan(cookies.get(i), proxies.get(flagProxy),
+		// listKeyWords.get(i));
+		// executor.execute(worker);
+		// ++flagProxy;
+		// ++flagKeyWords;
+		// if (flagKeyWords == listKeyWords.size() - 1)
+		// break;
+		// }
 
 		// Iterator<String> iterator = setIndexWordsErrors.iterator();
 		// while (iterator.hasNext()) {
@@ -149,7 +170,7 @@ public class MultiScan implements Runnable {
 		WebElement saveBtn = this.driver.findElement(By.id("save"));
 		saveBtn.click();
 		try {
-			Thread.sleep(5000);
+			Thread.sleep(10000);
 		} catch (InterruptedException e) {
 			e.printStackTrace();
 		}
@@ -174,7 +195,7 @@ public class MultiScan implements Runnable {
 		JavascriptExecutor jsExecutor = (JavascriptExecutor) this.driver;
 		jsExecutor.executeScript(javascriptCode);
 		try {
-			Thread.sleep(15000);
+			Thread.sleep(10000);
 		} catch (InterruptedException e) {
 			e.printStackTrace();
 		}
@@ -188,9 +209,12 @@ public class MultiScan implements Runnable {
 		} catch (NoSuchElementException e) {
 			isFormLogin = false;
 		}
-		if (this.driver.getCurrentUrl() == "https://www.facebook.com/" || isFormLogin) {
+		if (this.driver.getCurrentUrl() == "https://www.facebook.com/" || isFormLogin
+				|| this.driver.getCurrentUrl().contains("checkpoint")) {
+			System.out.println(this.keyWords);
 			setIndexWordsErrors.add(this.keyWords);
 			System.out.println("ERROR: COOKIE DIE .................");
+			setIndexWordsErrors.add(this.keyWords);
 			try {
 				Thread.sleep(3000);
 			} catch (InterruptedException e) {
@@ -199,24 +223,30 @@ public class MultiScan implements Runnable {
 			this.driver.quit();
 		} else {
 			// Cookie live
+			PrintWriter writer = null;
 			try {
-				PrintWriter writer = new PrintWriter(
+				writer = new PrintWriter(
 						new FileWriter(this.getPathFileUID(), true));
 				for (String key : listKeyWords) {
 					this.searchActionMFB(key, writer, 12, this.getIsPublic());
-					Random random = new Random();
-					int randomNumber = random.nextInt(10001) + 5000;
-					Thread.sleep(randomNumber);
+					// Random random = new Random();
+					// int randomNumber = random.nextInt(10001) + 5000;
+					// Thread.sleep(randomNumber);
 				}
 				writer.close();
 
-				Thread.sleep(5000);
+				// Thread.sleep(3000);
 				this.driver.quit();
 
 			} catch (Exception e) {
 				System.out.println("ERROR: File Writer Error....................");
+			} finally {
+				if (writer != null) {
+					writer.close();
+				}
 			}
 		}
+		latch.countDown();
 
 	}
 
@@ -245,11 +275,15 @@ public class MultiScan implements Runnable {
 				int end = link.indexOf("&is_inline&show_text");
 				fileWrite.println(link.substring(start, end));
 			}
-			WebElement divSeeMoreGroups = this.driver.findElement(By.id("see_more_pager"));
-			WebElement linkSeeMoreGroups = divSeeMoreGroups.findElement(By.tagName("a"));
-			linkSeeMoreGroups.click();
-			wait.until(ExpectedConditions.presenceOfElementLocated(By.tagName("body")));
-			Thread.sleep(this.generateRandomMiliseconSleep() * 1000);
+			try {
+				WebElement divSeeMoreGroups = this.driver.findElement(By.id("see_more_pager"));
+				WebElement linkSeeMoreGroups = divSeeMoreGroups.findElement(By.tagName("a"));
+				linkSeeMoreGroups.click();
+				wait.until(ExpectedConditions.presenceOfElementLocated(By.tagName("body")));
+				Thread.sleep(this.generateRandomMiliseconSleep() * 1000);
+			} catch (Exception e) {
+				System.out.println("Chưa fix được lỗi tìm trang không đủ và không tìm thấy groups");
+			}
 		}
 	}
 
@@ -301,8 +335,8 @@ public class MultiScan implements Runnable {
 	}
 
 	public int generateRandomMiliseconSleep() {
-		int min = 30;
-		int max = 70;
+		int min = 3;
+		int max = 10;
 
 		Random random = new Random();
 		int randomNumber = random.nextInt(max - min + 1) + min;
