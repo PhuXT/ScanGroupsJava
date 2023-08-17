@@ -5,6 +5,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Random;
@@ -24,7 +26,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class ScanInforGroups implements Runnable {
 
-	public static int numberThreads = 7;
+	public static int numberThreads = 2;
 	private String cookie;
 	private String UID;
 	private String proxy;
@@ -88,6 +90,9 @@ public class ScanInforGroups implements Runnable {
 		} catch (InterruptedException e) {
 			e.printStackTrace();
 		}
+		if (!this.driver.getCurrentUrl().contains("extension")) {
+			this.driver.quit();
+		}
 		WebElement idElement = this.driver.findElement(By.id("login"));
 		idElement.sendKeys(proxyUsername);
 		WebElement passWordElement = this.driver.findElement(By.id("password"));
@@ -134,7 +139,7 @@ public class ScanInforGroups implements Runnable {
 		} catch (NoSuchElementException e) {
 			isFormLogin = false;
 		}
-		if (this.driver.getCurrentUrl() == "https://www.facebook.com/" || isFormLogin
+		if (this.driver.getCurrentUrl().contains("www.facebook.com") || isFormLogin
 				|| this.driver.getCurrentUrl().contains("checkpoint")) {
 			System.out.println("ERROR: COOKIE DIE .................");
 			try {
@@ -152,8 +157,10 @@ public class ScanInforGroups implements Runnable {
 						new FileWriter("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt", true));
 				String[] dataUID = this.UID.split("\\|");
 				for (int i = 0; i < dataUID.length; i++) {
-					Thread.sleep(this.generateRandomMiliseconSleep() * 1000);
-					String lineValue = this.getInforGroups(dataUID[i]);
+					int timeSleep = this.generateRandomMiliseconSleep();
+					Thread.sleep(timeSleep);
+					System.out.println("Time sleep" + timeSleep);
+					String lineValue = this.getInforGroups(dataUID[i]) + "\n";
 					writer.println(lineValue);
 				}
 				writer.close();
@@ -173,6 +180,8 @@ public class ScanInforGroups implements Runnable {
 	}
 
 	public String getInforGroups(String UID) throws InterruptedException {
+		System.out.println(this.generateRandomMiliseconSleep());
+		Thread.sleep(this.generateRandomMiliseconSleep());
 		String url = "https://mbasic.facebook.com/groups/2458467164187241?view=members";
 		String urlReplace = url.replace("2458467164187241", UID);
 		RandomSleep.randomSleep();
@@ -187,6 +196,7 @@ public class ScanInforGroups implements Runnable {
 		int size = h3Elements.size();
 		String contentMember = "";
 		String contentAdmin = "";
+		String nameGroups = this.driver.getTitle();
 		if (size == 1) {
 			contentMember = h3Elements.get(0).getText();
 			String soThanhVien = contentMember.substring(contentMember.indexOf('(') + 1, contentMember.indexOf(')'));
@@ -197,21 +207,21 @@ public class ScanInforGroups implements Runnable {
 			contentAdmin = h3Elements.get(0).getText();
 			contentMember = h3Elements.get(1).getText();
 			String soThanhVien = contentMember.substring(contentMember.indexOf('(') + 1, contentMember.indexOf(')'));
-			String soAdmin = contentMember.substring(contentAdmin.indexOf('(') + 1, contentAdmin.indexOf(')'));
+			String soAdmin = contentAdmin.substring(contentAdmin.indexOf('(') + 1, contentAdmin.indexOf(')'));
 			countMembers = "Members: " + soThanhVien;
 			countAdmin = "Admins: " + soAdmin;
 		}
 
-		if (size == 2) {
+		if (size == 3) {
 			contentAdmin = h3Elements.get(0).getText();
 			contentMember = h3Elements.get(2).getText();
 			String soThanhVien = contentMember.substring(contentMember.indexOf('(') + 1, contentMember.indexOf(')'));
-			String soAdmin = contentMember.substring(contentAdmin.indexOf('(') + 1, contentAdmin.indexOf(')'));
+			String soAdmin = contentAdmin.substring(contentAdmin.indexOf('(') + 1, contentAdmin.indexOf(')'));
 			countMembers = "Members: " + soThanhVien;
 			countAdmin = "Admins: " + soAdmin;
 		}
 
-		return UID + "|" + countMembers + "|" + countAdmin;
+		return UID + "|" + countMembers + "|" + countAdmin + "| " + nameGroups;
 	}
 
 	public static void main(String[] args) throws IOException, InterruptedException {
@@ -225,7 +235,7 @@ public class ScanInforGroups implements Runnable {
 		ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
 
 		CountDownLatch latch = new CountDownLatch(DataUID.size());
-		ArrayList<String> uidSplit = splitUID(100,
+		ArrayList<String> uidSplit = splitUID(2,
 				"C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt");
 		int flagCookie = 0;
 		int flagProxy = 0;
@@ -273,7 +283,7 @@ public class ScanInforGroups implements Runnable {
 	}
 
 	public int generateRandomMiliseconSleep() {
-		int min = 3;
+		int min = 5;
 		int max = 20;
 
 		Random random = new Random();

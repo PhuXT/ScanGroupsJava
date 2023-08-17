@@ -28,10 +28,10 @@ public class MultiScan implements Runnable {
 	private String cookie;
 	private String proxy;
 	private String keyWords;
-	private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Data.txt";
+	private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
 	private boolean isPublic = true;
 	FileWriter fileWriter;
-	public static int numberThreads = 8;
+	public static int numberThreads = 9;
 	public static Set<String> setIndexWordsErrors = new HashSet<>();
 	private final CountDownLatch latch;
 
@@ -106,34 +106,10 @@ public class MultiScan implements Runnable {
 		}
 		latch.await();
 		executor.shutdown();
+		System.out.println("---------------Key Not Find --------------------");
+		System.out.println(setIndexWordsErrors);
 		System.out.println("KeyWords");
 		System.out.println("Done.......................................................");
-
-		// int flagKeyWords = 0;
-		// int flagProxy = 0;
-		// int flagCookie = 0;
-
-		// for (int i = 0; i < cookies.size(); i++) {
-		// if (flagProxy >= proxies.size()) {
-		// flagProxy = 0;
-		// }
-		// Runnable worker = new MultiScan(cookies.get(i), proxies.get(flagProxy),
-		// listKeyWords.get(i));
-		// executor.execute(worker);
-		// ++flagProxy;
-		// ++flagKeyWords;
-		// if (flagKeyWords == listKeyWords.size() - 1)
-		// break;
-		// }
-
-		// Iterator<String> iterator = setIndexWordsErrors.iterator();
-		// while (iterator.hasNext()) {
-		// String keyWord = iterator.next();
-		// ++flagKeyWords;
-		// Runnable worker = new MultiScan(cookies.get(flagKeyWords), proxies.get(0),
-		// keyWord);
-		// executor.execute(worker);
-		// }
 
 	}
 
@@ -243,6 +219,7 @@ public class MultiScan implements Runnable {
 			} finally {
 				if (writer != null) {
 					writer.close();
+					this.driver.quit();
 				}
 			}
 		}

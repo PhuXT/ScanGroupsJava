@@ -21,6 +21,13 @@
 			<version>4.10.0</version>
 		</dependency>
 
+		 <!-- Other dependencies... -->
+    <dependency>
+        <groupId>org.json</groupId>
+        <artifactId>json</artifactId>
+        <version>20210307</version>
+    </dependency>
+
 		<!--
 		https://mvnrepository.com/artifact/org.apache.httpcomponents/httpclient -->
 		<dependency>

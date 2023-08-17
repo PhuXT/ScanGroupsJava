@@ -11,9 +11,13 @@ import java.util.Set;
 public class getUnique {
     public static void main(String[] args) {
         Set<String> uniqueLines = new HashSet<>();
-        String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
-        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Data.txt";
+        // Check Line Uiniqe
+        // DataUID
+        // InforGroupsAll
+        String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUnique.txt";
+        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
 
+        // Check DataNoAdmin Unique
         try (BufferedReader reader = new BufferedReader(new FileReader(inputFilePath));
                 PrintWriter writer = new PrintWriter(new FileWriter(outputFilePath))) {
             String line;

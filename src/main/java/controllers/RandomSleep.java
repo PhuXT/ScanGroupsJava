@@ -9,8 +9,8 @@ public class RandomSleep {
 
     public static void randomSleep() throws InterruptedException {
         Random rand = new Random();
-        int minDelay = 1000; // Thời gian chờ tối thiểu (ms)
-        int maxDelay = 10000; // Thời gian chờ tối đa (ms)
+        int minDelay = 10000; // Thời gian chờ tối thiểu (ms)
+        int maxDelay = 30000; // Thời gian chờ tối đa (ms)
 
         int delay = rand.nextInt(maxDelay - minDelay + 1) + minDelay; // Tạo thời gian chờ ngẫu nhiên trong khoảng
                                                                       // [minDelay, maxDelay]
