@@ -31,7 +31,8 @@ public class MultiScan implements Runnable {
 	private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
 	private boolean isPublic = true;
 	FileWriter fileWriter;
-	public static int numberThreads = 9;
+	public static int numberThreads = ContainsVariable.numberThreads;
+	public static int numberPageGetUID = ContainsVariable.numberPageGetUID;
 	public static Set<String> setIndexWordsErrors = new HashSet<>();
 	private final CountDownLatch latch;
 
@@ -83,6 +84,7 @@ public class MultiScan implements Runnable {
 		String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Cookies.txt";
 		String fileKeyWords = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWords.txt";
 		String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
+		String fileKeyWordNotFind = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWordNotFind.txt";
 
 		ExecutorService executor = Executors.newFixedThreadPool(numberThreads);
 		ArrayList<String> listKeyWords = FileIO.ConverFileToList(fileKeyWords);
@@ -91,9 +93,7 @@ public class MultiScan implements Runnable {
 
 		CountDownLatch latch = new CountDownLatch(listKeyWords.size());
 
-		int flagKeyWords = 0;
 		int flagProxy = 0;
-		int flagCookie = 0;
 
 		for (int i = 0; i < listKeyWords.size(); i++) {
 			if (flagProxy >= proxies.size()) {
@@ -106,9 +106,12 @@ public class MultiScan implements Runnable {
 		}
 		latch.await();
 		executor.shutdown();
-		System.out.println("---------------Key Not Find --------------------");
 		System.out.println(setIndexWordsErrors);
-		System.out.println("KeyWords");
+		PrintWriter wwritr = new PrintWriter(new FileWriter(fileKeyWordNotFind, true));
+		for (String k : setIndexWordsErrors) {
+			wwritr.println(k);
+		}
+		wwritr.close();
 		System.out.println("Done.......................................................");
 
 	}
@@ -205,9 +208,7 @@ public class MultiScan implements Runnable {
 						new FileWriter(this.getPathFileUID(), true));
 				for (String key : listKeyWords) {
 					this.searchActionMFB(key, writer, 12, this.getIsPublic());
-					// Random random = new Random();
-					// int randomNumber = random.nextInt(10001) + 5000;
-					// Thread.sleep(randomNumber);
+
 				}
 				writer.close();
 

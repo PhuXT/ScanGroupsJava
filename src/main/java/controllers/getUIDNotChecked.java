@@ -15,29 +15,32 @@ public class getUIDNotChecked {
         timUIDChuaCheckInfo();
     }
 
-    private static void timUIDNoAdminChuaClaim() {
-        String filePath1 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataNoAdminUniqe.txt";
-        String filePath2 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\UIDCheckeAdmin.txt";
+    // private static void timUIDNoAdminChuaClaim() {
+    // String filePath1 =
+    // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataNoAdminUniqe.txt";
+    // String filePath2 =
+    // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\UIDCheckeAdmin.txt";
 
-        List<String> linesFile1 = readLinesFromFile(filePath1);
-        List<String> linesFile2 = readLinesFromFile(filePath2);
+    // List<String> linesFile1 = readLinesFromFile(filePath1);
+    // List<String> linesFile2 = readLinesFromFile(filePath2);
 
-        // Check
-        Set<String> linesSetFile2 = new HashSet<>(linesFile2);
-        List<String> uniqueLinesFile1 = new ArrayList<>();
+    // // Check
+    // Set<String> linesSetFile2 = new HashSet<>(linesFile2);
+    // List<String> uniqueLinesFile1 = new ArrayList<>();
 
-        for (String line : linesFile1) {
-            if (!linesSetFile2.contains(line)) {
-                uniqueLinesFile1.add(line);
-            }
-        }
-        String outputFile = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataNoAdminNotChecked.txt";
-        writeLinesToFile(outputFile, uniqueLinesFile1);
-    }
+    // for (String line : linesFile1) {
+    // if (!linesSetFile2.contains(line)) {
+    // uniqueLinesFile1.add(line);
+    // }
+    // }
+    // String outputFile =
+    // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataNoAdminNotChecked.txt";
+    // writeLinesToFile(outputFile, uniqueLinesFile1);
+    // }
 
     private static void timUIDChuaCheckInfo() {
-        String filePath1 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
-        String filePath2 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
+        String filePath1 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
+        String filePath2 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
 
         List<String> linesFile1 = readLinesFromFile(filePath1);
         List<String> linesFile2 = readLinesFromFile(filePath2);
@@ -45,7 +48,12 @@ public class getUIDNotChecked {
         ;
         List<String> uniqueLinesFile1 = new ArrayList<>();
         for (String line : linesFile2) {
-            String uid = line.split("\\|")[0];
+            String uid;
+            try {
+                uid = line.split("\\|")[0];
+            } catch (Exception e) {
+                uid = line;
+            }
             lineSetFile2.add(uid);
         }
         for (String line : linesFile1) {

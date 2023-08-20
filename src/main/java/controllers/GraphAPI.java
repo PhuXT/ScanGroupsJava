@@ -7,22 +7,17 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.WebElement;
 import org.json.JSONArray;
-import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.ArrayList;
 import java.util.HashSet;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.json.JSONObject;
-
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import org.openqa.selenium.By;
@@ -38,7 +33,7 @@ public class GraphAPI implements Runnable {
     private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
     private boolean isPublic = true;
     FileWriter fileWriter;
-    public static int numberThreads = 9;
+    public static int numberThreads = ContainsVariable.numberThreads;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
     private final CountDownLatch latch;
 
@@ -118,7 +113,7 @@ public class GraphAPI implements Runnable {
         int flagCookieToken = 0;
         int flagProxy = 0;
 
-        ArrayList<String> dataUIDSplit = splitUID(1000, fileUID);
+        ArrayList<String> dataUIDSplit = splitUID(ContainsVariable.count_UIDCheck, fileUID);
         CountDownLatch latch = new CountDownLatch(dataUIDSplit.size());
         for (int i = 0; i < dataUIDSplit.size(); i++) {
             if (flagCookieToken == (cookies.size() - 1)) {
@@ -296,47 +291,43 @@ public class GraphAPI implements Runnable {
     public String searchInfosGroups(String uid, String token) throws Exception {
         String urlName = "https://graph.facebook.com/v17.0/GroupsID?fields=member_count&access_token=AccessToken";
         String urlAdmin = "https://graph.facebook.com/v17.0/GroupsID/admins?access_token=AccessToken";
+
+        // UID| Members: undefined| Admins: undefined
         String members = "undefined";
         String admins = "undefined";
-        String lineData = uid + "|";
+        String lineData = uid + "| ";
         urlName = urlName.replace("GroupsID", uid);
         urlName = urlName.replace("AccessToken", token);
         urlAdmin = urlAdmin.replace("GroupsID", uid);
         urlAdmin = urlAdmin.replace("AccessToken", token);
 
-        // --------------------------
-        // try {
-        // RandomSleep.randomSleep();
-        // this.driver.get(urlName);
-        // WebElement preElement = driver.findElement(By.tagName("pre"));
-        // String jsonText = preElement.getText();
-        // if (jsonText.contains("error") || jsonText.contains("You cannot access the
-        // app till you")) {
-        // throw new Exception("Khóa Token or Die Cookie");
-        // }
-        // JSONObject jsonData = new JSONObject(jsonText);
-        // int member_count_int = jsonData.getInt("member_count");
-        // members = member_count_int + "";
-        // System.out.println(members);
-
-        // } catch (Exception e) {
-        // System.out.println(uid + "loi khong xac dinh ");
-        // }
-        // ----------------------------
-
-        // url Admin
-        this.driver.get(urlAdmin);
-        WebElement preElement2 = driver.findElement(By.tagName("pre"));
-        String jsonText2 = preElement2.getText();
-
-        if (jsonText2.contains("blocked") || jsonText2.contains("You cannot access the app till you")) {
-            throw new Exception("Block or check ponist------------");
+        this.driver.get(urlName);
+        WebElement preElement = driver.findElement(By.tagName("pre"));
+        String jsonText = preElement.getText();
+        if (jsonText.contains("error") || jsonText.contains("You cannot access the app till you")) {
+            throw new Exception("Khóa Token or Die Cookie");
         }
-        JSONObject jsonData2 = new JSONObject(jsonText2);
 
-        JSONArray dataArray = jsonData2.getJSONArray("data");
-        System.out.println(dataArray.length());
-        admins = dataArray.length() + "";
+        JSONObject jsonData = new JSONObject(jsonText);
+        int member_count_int = jsonData.getInt("member_count");
+        members = member_count_int + "";
+
+        if (member_count_int >= ContainsVariable.memberCountInGroups) {
+            this.driver.get(urlAdmin);
+            WebElement preElement2 = driver.findElement(By.tagName("pre"));
+            String jsonText2 = preElement2.getText();
+
+            if (jsonText2.contains("blocked") || jsonText2.contains("You cannot access the app till you")) {
+                admins = "die token";
+                throw new Exception("ERROR: Block or Check Points");
+            }
+
+            JSONObject jsonData2 = new JSONObject(jsonText2);
+
+            JSONArray dataArray = jsonData2
+                    .getJSONArray("data");
+            admins = dataArray.length() + "";
+        }
 
         lineData += "Members: " + members + "|" + "Admins: " + admins;
         return lineData;
