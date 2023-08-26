@@ -150,7 +150,8 @@ public class GraphAPI implements Runnable {
         options.addArguments("--proxy-server=" + host + ":" + port);
         options.addArguments("load-extension=" + pathFileExtension);
 
-        System.setProperty("webdriver.chrome.driver", "D:\\Driver\\chromedriver.exe");
+        System.setProperty("webdriver.chrome.driver",
+                "D:\\Driver\\chromedriver-win64\\chromedriver-win64\\chromedriver.exe");
         this.driver = new ChromeDriver(options);
 
         this.driver.get("chrome-extension://dlbkpnjmdaodmbmepcjbccdolpgepnal/options.html");
@@ -231,6 +232,7 @@ public class GraphAPI implements Runnable {
                         line = searchInfosGroups(uid, this.token);
                     } catch (Exception e) {
                         System.out.println("die Cookie");
+                        // break;
                     }
                     System.out.println(line);
                     writer.println(line);
@@ -305,6 +307,8 @@ public class GraphAPI implements Runnable {
         WebElement preElement = driver.findElement(By.tagName("pre"));
         String jsonText = preElement.getText();
         if (jsonText.contains("error") || jsonText.contains("You cannot access the app till you")) {
+            System.out.println(uid + ": die token");
+            members = "die token";
             throw new Exception("Khóa Token or Die Cookie");
         }
 

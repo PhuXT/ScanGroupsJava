@@ -133,7 +133,10 @@ public class MultiScan implements Runnable {
 		options.addArguments("--proxy-server=" + host + ":" + port);
 		options.addArguments("load-extension=" + pathFileExtension);
 
-		System.setProperty("webdriver.chrome.driver", "D:\\Driver\\chromedriver.exe");
+		// System.setProperty("webdriver.chrome.driver",
+		// "D:\\Driver\\chromedriver.exe");
+		System.setProperty("webdriver.chrome.driver",
+				"D:\\Driver\\chromedriver-win64\\chromedriver-win64\\chromedriver.exe");
 		this.driver = new ChromeDriver(options);
 
 		this.driver.get("chrome-extension://dlbkpnjmdaodmbmepcjbccdolpgepnal/options.html");

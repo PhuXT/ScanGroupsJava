@@ -21,11 +21,23 @@
 			<version>4.10.0</version>
 		</dependency>
 
+		<dependency>
+        <groupId>org.jsoup</groupId>
+        <artifactId>jsoup</artifactId>
+        <version>1.16.1</version> <!-- Phiên bản hiện tại của Jsoup -->
+    </dependency>
+
+		<dependency>
+        <groupId>org.apache.httpcomponents</groupId>
+        <artifactId>httpclient</artifactId>
+        <version>4.5.13</version> <!-- Sử dụng phiên bản cụ thể của Apache HttpClient -->
+    </dependency>
+
 		 <!-- Other dependencies... -->
     <dependency>
         <groupId>org.json</groupId>
         <artifactId>json</artifactId>
-        <version>20210307</version>
+        <version>20230618</version>
     </dependency>
 
 		<!--
