@@ -15,7 +15,7 @@ public class getUnique {
         // DataUID
         // InforGroupsAll
         String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUnique.txt";
-        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
+        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
 
         // Check DataNoAdmin Unique
         try (BufferedReader reader = new BufferedReader(new FileReader(inputFilePath));

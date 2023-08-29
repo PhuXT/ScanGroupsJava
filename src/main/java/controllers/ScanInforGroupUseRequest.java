@@ -8,14 +8,11 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
-import org.openqa.selenium.WebDriver;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -149,13 +146,13 @@ public class ScanInforGroupUseRequest implements Runnable {
             writer = new PrintWriter(
                     new FileWriter(this.getPathFileUID(), true));
             String[] dataUID = this.getDataUID().split("\\|");
-            String urlName = "https://graph.facebook.com/v17.0/GroupsID?fields=member_count&access_token=AccessToken";
-            String urlAdmin = "https://graph.facebook.com/v17.0/GroupsID/admins?access_token=AccessToken";
             for (String uid : dataUID) {
                 String line = uid;
                 String memberCount = "undefined";
                 String admins = "undefined";
 
+                String urlName = "https://graph.facebook.com/v17.0/GroupsID?fields=member_count&access_token=AccessToken";
+                String urlAdmin = "https://graph.facebook.com/v17.0/GroupsID/admins?access_token=AccessToken";
                 urlName = urlName.replace("GroupsID", uid);
                 urlName = urlName.replace("AccessToken", token);
                 urlAdmin = urlAdmin.replace("GroupsID", uid);
@@ -186,16 +183,17 @@ public class ScanInforGroupUseRequest implements Runnable {
                 httpGet.addHeader("User-Agent",
                         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
                 httpGet.setHeader("Viewport-Width", "811");
+                RandomSleep.sleep(250);
                 HttpResponse response = httpClient.execute(httpGet);
 
                 StatusLine statusLine = response.getStatusLine();
                 int statusCode = statusLine.getStatusCode();
                 System.out.println(statusCode);
 
-                if (statusCode != 200) {
-                    writer.close();
-                    throw new Exception("Check Point");
-                }
+                // if (statusCode != 200) {
+                // writer.close();
+                // throw new Exception("Check Point");
+                // }
 
                 String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
 
@@ -248,6 +246,7 @@ public class ScanInforGroupUseRequest implements Runnable {
                     admins = adminsCount + "";
                 }
                 line += "|" + "members: " + memberCount + "|" + "admins: " + admins;
+                System.out.println(line);
                 writer.println(line);
 
             }
