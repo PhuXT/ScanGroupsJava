@@ -1,0 +1,290 @@
+package controllers;
+
+import java.io.FileWriter;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+import org.openqa.selenium.WebDriver;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.apache.http.HttpHost;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.BasicCredentialsProvider;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.Header;
+import org.apache.http.message.BasicHeader;
+import org.apache.http.util.EntityUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.apache.http.HttpResponse;
+import org.apache.http.StatusLine;
+
+public class ScanInforGroupUseRequest implements Runnable {
+    private String cookie;
+    private String proxy;
+    private String token;
+    private String dataUID;
+    private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
+    FileWriter fileWriter;
+    public static int numberThreads = ContainsVariable.numberThreads;
+    public static Set<String> setIndexWordsErrors = new HashSet<>();
+
+    public void setPathFileUID(String path) {
+        this.pathFileUID = path;
+    }
+
+    public String getPathFileUID() {
+        return this.pathFileUID;
+    }
+
+    public void setCookie(String cookie) {
+        this.cookie = cookie;
+    }
+
+    public void setProxy(String proxy) {
+        this.cookie = proxy;
+    }
+
+    public String getCookie() {
+        return this.cookie;
+    }
+
+    public String getDataUID() {
+        return this.dataUID;
+    }
+
+    public void setDataUID(String dataUID) {
+        this.dataUID = dataUID;
+    }
+
+    public String getToken() {
+        return this.token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public String getProxy() {
+        return this.proxy;
+    }
+
+    public ScanInforGroupUseRequest(String cookie, String token, String listUID, String proxy) {
+        this.cookie = cookie;
+        this.token = token;
+        this.dataUID = listUID;
+        this.proxy = proxy;
+
+    }
+
+    public static void main(String[] args) throws IOException {
+        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Cookies.txt";
+        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
+        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
+        String fileToken = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Tokens.txt";
+
+        ExecutorService executor = Executors.newFixedThreadPool(numberThreads);
+        ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
+        ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
+        ArrayList<String> tokens = FileIO.ConverFileToList(fileToken);
+        int flagCookieToken = 0;
+        int flagProxy = 0;
+
+        ArrayList<String> dataUIDSplit = splitUID(ContainsVariable.count_UIDCheck, fileUID);
+        for (int i = 0; i < dataUIDSplit.size(); i++) {
+            if (flagCookieToken == (cookies.size() - 1)) {
+                flagCookieToken = 0;
+            }
+            if (flagProxy == (proxies.size() - 1)) {
+                flagProxy = 0;
+            }
+            Runnable worker = new ScanInforGroupUseRequest(cookies.get(flagCookieToken), tokens.get(flagCookieToken),
+                    dataUIDSplit.get(i), proxies.get(flagProxy));
+            executor.execute(worker);
+            flagCookieToken++;
+            flagProxy++;
+        }
+
+    }
+
+    @Override
+    public void run() {
+        String[] infosProxy = proxy.split("\\:");
+        String host = infosProxy[2];
+        int port = Integer.parseInt(infosProxy[3]);
+        String proxyUsername = infosProxy[0];
+        String proxyPassword = infosProxy[1];
+        HttpHost proxy = new HttpHost(host, port);
+        BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+        credentialsProvider.setCredentials(
+                new AuthScope(host, port),
+                new UsernamePasswordCredentials(proxyUsername, proxyPassword));
+        PrintWriter writer = null;
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setRedirectsEnabled(false) // Chặn tự động redirect
+                .build();
+        try (CloseableHttpClient httpClient = HttpClients.custom()
+                .setDefaultCredentialsProvider(credentialsProvider)
+                .setProxy(proxy)
+                .setDefaultRequestConfig(requestConfig)
+                // .setRedirectStrategy(new LaxRedirectStrategy())
+                .build()) {
+            writer = new PrintWriter(
+                    new FileWriter(this.getPathFileUID(), true));
+            String[] dataUID = this.getDataUID().split("\\|");
+            String urlName = "https://graph.facebook.com/v17.0/GroupsID?fields=member_count&access_token=AccessToken";
+            String urlAdmin = "https://graph.facebook.com/v17.0/GroupsID/admins?access_token=AccessToken";
+            for (String uid : dataUID) {
+                String line = uid;
+                String memberCount = "undefined";
+                String admins = "undefined";
+
+                urlName = urlName.replace("GroupsID", uid);
+                urlName = urlName.replace("AccessToken", token);
+                urlAdmin = urlAdmin.replace("GroupsID", uid);
+                urlAdmin = urlAdmin.replace("AccessToken", token);
+                HttpGet httpGet = new HttpGet(urlName);
+                Header cookieHeader = new BasicHeader("Cookie", this.getCookie());
+                httpGet.setHeader(cookieHeader);
+                // httpGet.setHeader("Referer", "https://mbasic.facebook.com/");
+                httpGet.setHeader("Accept",
+                        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+                httpGet.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
+                httpGet.setHeader("Dpr", "1");
+                httpGet.setHeader("Sec-Ch-Prefers-Color-", "light");
+
+                httpGet.setHeader("Sec-Ch-Ua", "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
+                httpGet.addHeader("Sec-Ch-Ua-Full-Version-List",
+                        "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
+
+                httpGet.setHeader("Sec-Ch-Ua-Mobile", "?0");
+                httpGet.setHeader("Sec-Ch-Ua-Model", "");
+                httpGet.setHeader("Sec-Ch-Ua-Platform", "Windows");
+                httpGet.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
+                httpGet.setHeader("Sec-Fetch-Dest", "document");
+                httpGet.setHeader("Sec-Fetch-Mode", "navigate");
+                httpGet.setHeader("Sec-Fetch-Site", "none");
+                httpGet.setHeader("Sec-Fetch-User", "?1");
+                httpGet.setHeader("Upgrade-Insecure-Requests", "1");
+                httpGet.addHeader("User-Agent",
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
+                httpGet.setHeader("Viewport-Width", "811");
+                HttpResponse response = httpClient.execute(httpGet);
+
+                StatusLine statusLine = response.getStatusLine();
+                int statusCode = statusLine.getStatusCode();
+                System.out.println(statusCode);
+
+                if (statusCode != 200) {
+                    writer.close();
+                    throw new Exception("Check Point");
+                }
+
+                String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
+
+                Document document = Jsoup.parse(htmlContent);
+                Element body = document.body();
+                String jsonText = body.text();
+                // Sử dụng ObjectMapper để phân tích chuỗi JSON
+                ObjectMapper objectMapper = new ObjectMapper();
+                JsonNode jsonNode = objectMapper.readTree(jsonText);
+                // Lấy giá trị member_count từ JSON
+                int memberCountInt = jsonNode.get("member_count").asInt();
+                memberCount = memberCountInt + "";
+                if (memberCountInt >= ContainsVariable.memberCountInGroups) {
+                    HttpGet httpGet2 = new HttpGet(urlAdmin);
+                    Header cookieHeader2 = new BasicHeader("Cookie", this.getCookie());
+                    httpGet2.setHeader(cookieHeader2);
+                    // httpGet2.setHeader("Referer", "https://mbasic.facebook.com/");
+                    httpGet2.setHeader("Accept",
+                            "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+                    httpGet2.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
+                    httpGet2.setHeader("Dpr", "1");
+                    httpGet2.setHeader("Sec-Ch-Prefers-Color-", "light");
+
+                    httpGet2.setHeader("Sec-Ch-Ua", "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
+                    httpGet2.addHeader("Sec-Ch-Ua-Full-Version-List",
+                            "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
+
+                    httpGet2.setHeader("Sec-Ch-Ua-Mobile", "?0");
+                    httpGet2.setHeader("Sec-Ch-Ua-Model", "");
+                    httpGet2.setHeader("Sec-Ch-Ua-Platform", "Windows");
+                    httpGet2.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
+                    httpGet2.setHeader("Sec-Fetch-Dest", "document");
+                    httpGet2.setHeader("Sec-Fetch-Mode", "navigate");
+                    httpGet2.setHeader("Sec-Fetch-Site", "none");
+                    httpGet2.setHeader("Sec-Fetch-User", "?1");
+                    httpGet2.setHeader("Upgrade-Insecure-Requests", "1");
+                    httpGet2.addHeader("User-Agent",
+                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
+                    httpGet2.setHeader("Viewport-Width", "811");
+                    HttpResponse response2 = httpClient.execute(httpGet2);
+                    String htmlContent2 = EntityUtils.toString(response2.getEntity(), "UTF-8");
+
+                    Document document2 = Jsoup.parse(htmlContent2);
+                    Element body2 = document2.body();
+                    String jsonText2 = body2.text();
+                    JSONObject jsonObject = new JSONObject(jsonText2);
+                    JSONArray dataArray = jsonObject.getJSONArray("data");
+
+                    int adminsCount = dataArray.length();
+                    admins = adminsCount + "";
+                }
+                line += "|" + "members: " + memberCount + "|" + "admins: " + admins;
+                writer.println(line);
+
+            }
+
+            writer.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (writer != null) {
+                writer.close();
+            }
+        }
+    }
+
+    public static ArrayList<String> splitUID(int lineSplit, String path) throws IOException {
+        BufferedReader reader = new BufferedReader(new FileReader(path));
+        String line;
+        String currentPartUID = "";
+        ArrayList<String> partsUID = new ArrayList<>();
+        int lineCount = 0;
+        while (true) {
+            line = reader.readLine();
+            if (line == null) {
+                partsUID.add(currentPartUID);
+                break;
+            }
+            currentPartUID += line + "|";
+            lineCount++;
+            if (lineCount == lineSplit) {
+                partsUID.add(currentPartUID);
+                currentPartUID = "";
+                lineCount = 0;
+            }
+
+        }
+        reader.close();
+        return partsUID;
+    }
+}

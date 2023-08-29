@@ -1,9 +1,9 @@
 package controllers;
 
 public class ContainsVariable {
-    public static int numberThreads = 12;
+    public static int numberThreads = 40;
     // GET UID
-    public static int numberPageGetUID = 3;
+    public static int numberPageGetUID = 5;
 
     // Graph API
     public static int memberCountInGroups = 1500;
