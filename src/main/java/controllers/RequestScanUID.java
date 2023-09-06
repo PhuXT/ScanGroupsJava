@@ -1,12 +1,13 @@
 package controllers;
 
 import java.io.BufferedReader;
+import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
-import java.net.URI;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Random;
@@ -21,14 +22,11 @@ import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpRequestBase;
 import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.client.LaxRedirectStrategy;
 import org.apache.http.Header;
 import org.apache.http.message.BasicHeader;
-import org.apache.http.protocol.HttpContext;
 import org.apache.http.util.EntityUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.StatusLine;
@@ -71,7 +69,7 @@ public class RequestScanUID implements Runnable {
     }
 
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Cookies.txt";
+        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanUID.txt";
         String fileKeyWords = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWords.txt";
         String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
         ArrayList<String> listKeyWords = FileIO.ConverFileToList(fileKeyWords);
@@ -118,12 +116,15 @@ public class RequestScanUID implements Runnable {
                 .setDefaultRequestConfig(requestConfig)
                 // .setRedirectStrategy(new LaxRedirectStrategy())
                 .build()) {
-            writer = new PrintWriter(
-                    new FileWriter(this.getPathFileUID(), true));
-            writerName = new PrintWriter(
-                    new FileWriter(pathNameGroups, true));
+
             String url = "";
+            String userAgent = getRandomUserAgent();
             for (String key : listKeyWords) {
+                writer = new PrintWriter(
+                        new FileWriter(this.getPathFileUID(), true));
+                writerName = new PrintWriter(
+                        new OutputStreamWriter(new FileOutputStream(pathNameGroups, true), "UTF-8"));
+
                 for (int page = 0; page <= ContainsVariable.numberPageGetUID; page++) {
                     // Search
                     if (page == 0) {
@@ -152,12 +153,11 @@ public class RequestScanUID implements Runnable {
                     httpGet.setHeader("Sec-Fetch-Site", "none");
                     httpGet.setHeader("Sec-Fetch-User", "?1");
                     httpGet.setHeader("Upgrade-Insecure-Requests", "1");
-                    String randomUserAgent = getRandomUserAgent();
                     httpGet.addHeader("User-Agent",
-                            randomUserAgent);
+                            userAgent);
                     httpGet.setHeader("Viewport-Width", "811");
 
-                    RandomSleep.randomSleep();
+                    randomSleep(30000, 60000);
                     HttpResponse response = httpClient.execute(httpGet);
                     StatusLine statusLine = response.getStatusLine();
                     int statusCode = statusLine.getStatusCode();
@@ -192,11 +192,12 @@ public class RequestScanUID implements Runnable {
                             url = link.attr("href");
                         }
                     } else {
-                        break;
+                        continue;
                     }
                 }
+                writer.close();
+                writerName.close();
             }
-            writer.close();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -256,6 +257,12 @@ public class RequestScanUID implements Runnable {
         }
         int index = new Random().nextInt(listUserAgent.size()) - 1;
         return listUserAgent.get(index);
+    }
+
+    public static void randomSleep(int minDelay, int maxDelay) throws InterruptedException {
+        Random rand = new Random();
+        int delay = rand.nextInt(maxDelay - minDelay + 1) + minDelay; // Tạo thời gian chờ ngẫu nhiên trong khoảng //
+        Thread.sleep(delay);
     }
 
 }

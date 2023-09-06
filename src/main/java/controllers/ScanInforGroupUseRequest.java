@@ -93,7 +93,7 @@ public class ScanInforGroupUseRequest implements Runnable {
     }
 
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Cookies.txt";
+        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanInfoGroups.txt";
         String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
         String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
         String fileToken = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Tokens.txt";

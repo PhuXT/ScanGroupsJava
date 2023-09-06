@@ -44,6 +44,7 @@ import org.apache.http.entity.StringEntity;
 
 import com.google.common.net.MediaType;
 
+import net.bytebuddy.implementation.bytecode.Throw;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
@@ -78,10 +79,12 @@ public class RequestJoinGroups implements Runnable {
         return this.proxy;
     }
 
-    public RequestJoinGroups(String cookie, String proxy, String listUIDNoAdmins) throws IOException {
+    public RequestJoinGroups(String cookie, String proxy, String listUIDNoAdmins, ArrayList<String> UIDGroupsERRO)
+            throws IOException {
         this.cookie = cookie;
         this.proxy = proxy;
         this.listUIDNoAdmins = listUIDNoAdmins;
+        this.UIDGroupsERRO = UIDGroupsERRO;
     }
 
     // Run ----------------------------
@@ -154,9 +157,11 @@ public class RequestJoinGroups implements Runnable {
             String spinT = null;
 
             if (statusCode == 301) {
+                UIDGroupsERRO.add(this.listUIDNoAdmins);
                 throw new Exception(uidUser + "Khong lay duoc fb_dtsg");
             }
             if (statusCode == 302) {
+                UIDGroupsERRO.add(this.listUIDNoAdmins);
                 throw new Exception(uidUser + "Check Point");
             }
             if (statusCode == 200) {
@@ -194,7 +199,7 @@ public class RequestJoinGroups implements Runnable {
                 String filePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\GroupsCheckedAdmins.txt";
                 for (int i = 0; i < listUID.length; i++) {
                     writer = new PrintWriter(new OutputStreamWriter(new FileOutputStream(filePath, true), "UTF-8"));
-                    String statusJoinGroups = "";
+                    String statusJoinGroups = uidUser + "|Not Join: " + listUID[i];
                     String urlJoinGroup = "https://mbasic.facebook.com/a/group/join/?group_id=UID";
                     urlJoinGroup = urlJoinGroup.replace("UID", listUID[i]);
                     HttpPost httpPost = new HttpPost(urlJoinGroup);
@@ -239,11 +244,15 @@ public class RequestJoinGroups implements Runnable {
                     Header locationHeader = response.getFirstHeader("Location");
                     String urlRidirect = locationHeader.getValue();
                     if (urlRidirect.contains("checkpoint")) {
+                        for (int index = i; i < listUID.length; i++) {
+                            UIDGroupsERRO.add(listUID[index]);
+                        }
                         throw new Exception(uidUser + " CheckPoint");
                     }
 
                     // Join thanh cong Kiem tra admin
                     if (urlRidirect.contains("groups")) {
+                        statusJoinGroups = "";
                         statusJoinGroups = uidUser + "|Joined: " + listUID[i];
                         String urlClaimGroups = "https://www.facebook.com/api/graphql/";
                         String urlReferRer = "https://www.facebook.com/groups/UID/members";
@@ -288,13 +297,17 @@ public class RequestJoinGroups implements Runnable {
 
                         HttpEntity entity2 = new StringEntity(requestBody);
                         httpPost.setEntity(entity2);
+                        randomSleep(10000, 20000);
 
                         response = httpClient.execute(httpPost);
                         String responseBody = EntityUtils.toString(response.getEntity());
                         if (responseBody.contains("A server error field_exception occured.")) {
                             statusJoinGroups += "| Become Admin: False";
                         } else if (responseBody.contains("Please review your account")) {
-                            statusJoinGroups += "| Become Admin: Checkpoint";
+                            for (int index = i; i < listUID.length; i++) {
+                                UIDGroupsERRO.add(listUID[index]);
+                            }
+                            throw new Exception(uidUser + " Check point");
                         } else if (responseBody.contains("group_add_admin")) {
                             statusJoinGroups += "| Become Admin: True";
                         } else {
@@ -319,16 +332,17 @@ public class RequestJoinGroups implements Runnable {
 
     // Main --------------------------
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Cookies.txt";
+        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookiesClaimAdmin.txt";
         String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
         String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdmins.txt";
         ArrayList<String> listUIDSplit = splitUID(ContainsVariable.numberOfGroupsNeededToJoin, fileUID);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
-        ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.numberThreads);
+        // ExecutorService executor =
+        // Executors.newFixedThreadPool(ContainsVariable.numberThreads);
 
         // Lưu các uid chưa check được do check point ra 1 arralu list
-        ArrayList<String> uidGroupsNotChecked = new ArrayList<>();
+        ArrayList<String> uidGroupsCheckedError = new ArrayList<>();
         Thread[] threads = new Thread[ContainsVariable.numberThreads];
 
         int flagProxy = 0;
@@ -338,7 +352,7 @@ public class RequestJoinGroups implements Runnable {
             }
             Thread thread = new Thread(new RequestJoinGroups(cookies.get(i),
                     proxies.get(flagProxy),
-                    listUIDSplit.get(i)));
+                    listUIDSplit.get(i), uidGroupsCheckedError));
             thread.start();
             threads[i] = thread;
             ++flagProxy;
@@ -346,18 +360,21 @@ public class RequestJoinGroups implements Runnable {
 
         // Đợi cho tất cả các luồng kết thúc
         for (Thread thread : threads) {
+            if (thread == null) {
+                continue;
+            }
             try {
                 thread.join();
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
         }
+        System.out.println("Result ArrayList: " + uidGroupsCheckedError);
     }
 
     public static void randomSleep(int minDelay, int maxDelay) throws InterruptedException {
         Random rand = new Random();
-        int delay = rand.nextInt(maxDelay - minDelay + 1) + minDelay; // Tạo thời gian chờ ngẫu nhiên trong khoảng //
-                                                                      // [minDelay, maxDelay]
+        int delay = rand.nextInt(maxDelay - minDelay + 1) + minDelay;
         Thread.sleep(delay);
     }
 

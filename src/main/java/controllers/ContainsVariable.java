@@ -10,9 +10,9 @@ public class ContainsVariable {
     public static int count_UIDCheck = 300;
 
     // Chrome Claim Groups
-    public static int numberOfGroupsNeededToJoin = 5;
-    public static int minDelay = 5000;
-    public static int maxDelay = 10000;
+    public static int numberOfGroupsNeededToJoin = 20;
+    public static int minDelay = 30000;
+    public static int maxDelay = 60000;
 
     //
     public static String chromeriverURL = "D:\\Driver\\chromedriver-win64\\chromedriver-win64\\chromedriver.exe";
