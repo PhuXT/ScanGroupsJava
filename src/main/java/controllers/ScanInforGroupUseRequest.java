@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -160,7 +161,7 @@ public class ScanInforGroupUseRequest implements Runnable {
                 HttpGet httpGet = new HttpGet(urlName);
                 Header cookieHeader = new BasicHeader("Cookie", this.getCookie());
                 httpGet.setHeader(cookieHeader);
-                // httpGet.setHeader("Referer", "https://mbasic.facebook.com/");
+                httpGet.setHeader("Referer", "https://mbasic.facebook.com/");
                 httpGet.setHeader("Accept",
                         "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
                 httpGet.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
@@ -183,17 +184,8 @@ public class ScanInforGroupUseRequest implements Runnable {
                 httpGet.addHeader("User-Agent",
                         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
                 httpGet.setHeader("Viewport-Width", "811");
-                RandomSleep.sleep(250);
+                RandomSleep.sleep(200);
                 HttpResponse response = httpClient.execute(httpGet);
-
-                StatusLine statusLine = response.getStatusLine();
-                int statusCode = statusLine.getStatusCode();
-                System.out.println(statusCode);
-
-                // if (statusCode != 200) {
-                // writer.close();
-                // throw new Exception("Check Point");
-                // }
 
                 String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
 
@@ -204,46 +196,74 @@ public class ScanInforGroupUseRequest implements Runnable {
                 ObjectMapper objectMapper = new ObjectMapper();
                 JsonNode jsonNode = objectMapper.readTree(jsonText);
                 // Lấy giá trị member_count từ JSON
-                int memberCountInt = jsonNode.get("member_count").asInt();
-                memberCount = memberCountInt + "";
-                if (memberCountInt >= ContainsVariable.memberCountInGroups) {
-                    HttpGet httpGet2 = new HttpGet(urlAdmin);
-                    Header cookieHeader2 = new BasicHeader("Cookie", this.getCookie());
-                    httpGet2.setHeader(cookieHeader2);
-                    // httpGet2.setHeader("Referer", "https://mbasic.facebook.com/");
-                    httpGet2.setHeader("Accept",
-                            "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
-                    httpGet2.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
-                    httpGet2.setHeader("Dpr", "1");
-                    httpGet2.setHeader("Sec-Ch-Prefers-Color-", "light");
+                if (jsonNode.has("error")) {
+                    JsonNode errorNode = jsonNode.get("error");
+                    String errorMessage = errorNode.get("message").asText();
+                    if (errorMessage.contains("does not exist")) {
+                        memberCount = "Not Exist";
+                    }
+                    System.out.println(errorMessage);
 
-                    httpGet2.setHeader("Sec-Ch-Ua", "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
-                    httpGet2.addHeader("Sec-Ch-Ua-Full-Version-List",
-                            "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
+                } else {
 
-                    httpGet2.setHeader("Sec-Ch-Ua-Mobile", "?0");
-                    httpGet2.setHeader("Sec-Ch-Ua-Model", "");
-                    httpGet2.setHeader("Sec-Ch-Ua-Platform", "Windows");
-                    httpGet2.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
-                    httpGet2.setHeader("Sec-Fetch-Dest", "document");
-                    httpGet2.setHeader("Sec-Fetch-Mode", "navigate");
-                    httpGet2.setHeader("Sec-Fetch-Site", "none");
-                    httpGet2.setHeader("Sec-Fetch-User", "?1");
-                    httpGet2.setHeader("Upgrade-Insecure-Requests", "1");
-                    httpGet2.addHeader("User-Agent",
-                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
-                    httpGet2.setHeader("Viewport-Width", "811");
-                    HttpResponse response2 = httpClient.execute(httpGet2);
-                    String htmlContent2 = EntityUtils.toString(response2.getEntity(), "UTF-8");
+                    int memberCountInt = jsonNode.get("member_count").asInt();
+                    memberCount = memberCountInt + "";
+                    if (memberCountInt >= ContainsVariable.memberCountInGroups) {
+                        HttpGet httpGet2 = new HttpGet(urlAdmin);
+                        Header cookieHeader2 = new BasicHeader("Cookie", this.getCookie());
+                        httpGet2.setHeader(cookieHeader2);
+                        httpGet2.setHeader("Referer", "https://mbasic.facebook.com/");
+                        httpGet2.setHeader("Accept",
+                                "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+                        httpGet2.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
+                        httpGet2.setHeader("Dpr", "1");
+                        httpGet2.setHeader("Sec-Ch-Prefers-Color-", "light");
 
-                    Document document2 = Jsoup.parse(htmlContent2);
-                    Element body2 = document2.body();
-                    String jsonText2 = body2.text();
-                    JSONObject jsonObject = new JSONObject(jsonText2);
-                    JSONArray dataArray = jsonObject.getJSONArray("data");
+                        httpGet2.setHeader("Sec-Ch-Ua",
+                                "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
+                        httpGet2.addHeader("Sec-Ch-Ua-Full-Version-List",
+                                "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
 
-                    int adminsCount = dataArray.length();
-                    admins = adminsCount + "";
+                        httpGet2.setHeader("Sec-Ch-Ua-Mobile", "?0");
+                        httpGet2.setHeader("Sec-Ch-Ua-Model", "");
+                        httpGet2.setHeader("Sec-Ch-Ua-Platform", "Windows");
+                        httpGet2.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
+                        httpGet2.setHeader("Sec-Fetch-Dest", "document");
+                        httpGet2.setHeader("Sec-Fetch-Mode", "navigate");
+                        httpGet2.setHeader("Sec-Fetch-Site", "none");
+                        httpGet2.setHeader("Sec-Fetch-User", "?1");
+                        httpGet2.setHeader("Upgrade-Insecure-Requests", "1");
+                        httpGet.addHeader("User-Agent",
+                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
+                        httpGet2.setHeader("Viewport-Width", "811");
+                        HttpResponse response2 = httpClient.execute(httpGet2);
+                        String htmlContent2 = EntityUtils.toString(response2.getEntity(), "UTF-8");
+
+                        Document document2 = Jsoup.parse(htmlContent2);
+                        Element body2 = document2.body();
+                        String jsonText2 = body2.text();
+                        JSONObject jsonObject = new JSONObject(jsonText2);
+
+                        objectMapper = new ObjectMapper();
+                        jsonNode = objectMapper.readTree(jsonText2);
+                        // Lấy giá trị member_count từ JSON
+                        if (jsonNode.has("error")) {
+                            JsonNode errorNode = jsonNode.get("error");
+                            String errorMessage = errorNode.get("message").asText();
+                            if (errorMessage.contains("does not exist")) {
+                                memberCount = "Not Exist";
+                            }
+                            // throw new Exception(errorMessage);
+                            System.out.println(errorMessage);
+                        } else {
+
+                            JSONArray dataArray = jsonObject.getJSONArray("data");
+
+                            int adminsCount = dataArray.length();
+                            admins = adminsCount + "";
+                        }
+                    }
+
                 }
                 line += "|" + "members: " + memberCount + "|" + "admins: " + admins;
                 System.out.println(line);
@@ -286,4 +306,21 @@ public class ScanInforGroupUseRequest implements Runnable {
         reader.close();
         return partsUID;
     }
+
+    public static String getRandomUserAgent() throws IOException {
+        BufferedReader reader = new BufferedReader(new FileReader(
+                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+        ArrayList<String> listUserAgent = new ArrayList<>();
+        String line = reader.readLine();
+        while (line != null) {
+            listUserAgent.add(line);
+            line = reader.readLine();
+            if (line == null) {
+                reader.close();
+            }
+        }
+        int index = new Random().nextInt(listUserAgent.size()) - 1;
+        return listUserAgent.get(index);
+    }
+
 }

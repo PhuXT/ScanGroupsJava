@@ -24,7 +24,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class ScanInforGroups implements Runnable {
 
-	public static int numberThreads = 2;
+	public static int numberThreads = ContainsVariable.numberThreads;
 	private String cookie;
 	private String UID;
 	private String proxy;
@@ -79,7 +79,8 @@ public class ScanInforGroups implements Runnable {
 		options.addArguments("--proxy-server=" + host + ":" + port);
 		options.addArguments("load-extension=" + pathFileExtension);
 
-		System.setProperty("webdriver.chrome.driver", "D:\\Driver\\chromedriver.exe");
+		System.setProperty("webdriver.chrome.driver",
+				"D:\\Driver\\chromedriver-win64\\chromedriver-win64\\chromedriver.exe");
 		this.driver = new ChromeDriver(options);
 
 		this.driver.get("chrome-extension://dlbkpnjmdaodmbmepcjbccdolpgepnal/options.html");
@@ -233,7 +234,7 @@ public class ScanInforGroups implements Runnable {
 		ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
 
 		CountDownLatch latch = new CountDownLatch(DataUID.size());
-		ArrayList<String> uidSplit = splitUID(2,
+		ArrayList<String> uidSplit = splitUID(ContainsVariable.count_UIDCheck,
 				"C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt");
 		int flagCookie = 0;
 		int flagProxy = 0;

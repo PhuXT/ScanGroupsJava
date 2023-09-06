@@ -1,11 +1,19 @@
 package controllers;
 
 public class ContainsVariable {
-    public static int numberThreads = 1;
+    public static int numberThreads = 40;
     // GET UID
-    public static int numberPageGetUID = 10;
+    public static int numberPageGetUID = 19;
 
     // Graph API
-    public static int memberCountInGroups = 3000;
-    public static int count_UIDCheck = 650;
+    public static int memberCountInGroups = 4000;
+    public static int count_UIDCheck = 300;
+
+    // Chrome Claim Groups
+    public static int numberOfGroupsNeededToJoin = 5;
+    public static int minDelay = 5000;
+    public static int maxDelay = 10000;
+
+    //
+    public static String chromeriverURL = "D:\\Driver\\chromedriver-win64\\chromedriver-win64\\chromedriver.exe";
 }

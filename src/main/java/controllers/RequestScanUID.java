@@ -1,5 +1,7 @@
 package controllers;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -7,6 +9,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.jsoup.Jsoup;
@@ -35,6 +38,7 @@ public class RequestScanUID implements Runnable {
     private String proxy;
     private String keyWords;
     private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
+    public static String pathNameGroups = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt";
 
     public String getPathFileUID() {
         return this.pathFileUID;
@@ -104,6 +108,7 @@ public class RequestScanUID implements Runnable {
                 new AuthScope(host, port),
                 new UsernamePasswordCredentials(proxyUsername, proxyPassword));
         PrintWriter writer = null;
+        PrintWriter writerName = null;
         RequestConfig requestConfig = RequestConfig.custom()
                 .setRedirectsEnabled(false) // Chặn tự động redirect
                 .build();
@@ -115,6 +120,8 @@ public class RequestScanUID implements Runnable {
                 .build()) {
             writer = new PrintWriter(
                     new FileWriter(this.getPathFileUID(), true));
+            writerName = new PrintWriter(
+                    new FileWriter(pathNameGroups, true));
             String url = "";
             for (String key : listKeyWords) {
                 for (int page = 0; page <= ContainsVariable.numberPageGetUID; page++) {
@@ -145,22 +152,20 @@ public class RequestScanUID implements Runnable {
                     httpGet.setHeader("Sec-Fetch-Site", "none");
                     httpGet.setHeader("Sec-Fetch-User", "?1");
                     httpGet.setHeader("Upgrade-Insecure-Requests", "1");
+                    String randomUserAgent = getRandomUserAgent();
                     httpGet.addHeader("User-Agent",
-                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
+                            randomUserAgent);
                     httpGet.setHeader("Viewport-Width", "811");
 
                     RandomSleep.randomSleep();
                     HttpResponse response = httpClient.execute(httpGet);
-                    // org.apache.http.Header[] headers = response.getAllHeaders();
-                    // for (org.apache.http.Header header : headers) {
-                    // System.out.println(header.getName() + ": " + header.getValue());
-                    // }
                     StatusLine statusLine = response.getStatusLine();
                     int statusCode = statusLine.getStatusCode();
                     System.out.println(statusCode);
 
                     if (statusCode != 200) {
                         writer.close();
+                        writerName.close();
                         throw new Exception("Check Point");
                     }
 
@@ -174,6 +179,12 @@ public class RequestScanUID implements Runnable {
                                 tagUrl.indexOf("&amp;is_inline"));
                         writer.println(uid);
                     }
+                    // Tìm name
+                    Elements nameGroupsDiv = document.select("div.cg");
+                    for (Element nameDiv : nameGroupsDiv) {
+                        writerName.println(nameDiv.text());
+                    }
+                    // end Tìm name
                     Element divSeeMorePaper = document.getElementById("see_more_pager");
                     if (divSeeMorePaper != null) {
                         Elements links = divSeeMorePaper.select("a");
@@ -192,6 +203,9 @@ public class RequestScanUID implements Runnable {
         } finally {
             if (writer != null) {
                 writer.close();
+            }
+            if (writerName != null) {
+                writerName.close();
             }
         }
     }
@@ -226,6 +240,22 @@ public class RequestScanUID implements Runnable {
     public static String checkStatusCookie(Document document) {
         // 282 //956 //cookie sai //ket tim //live
         return "";
+    }
+
+    public static String getRandomUserAgent() throws IOException {
+        BufferedReader reader = new BufferedReader(new FileReader(
+                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+        ArrayList<String> listUserAgent = new ArrayList<>();
+        String line = reader.readLine();
+        while (line != null) {
+            listUserAgent.add(line);
+            line = reader.readLine();
+            if (line == null) {
+                reader.close();
+            }
+        }
+        int index = new Random().nextInt(listUserAgent.size()) - 1;
+        return listUserAgent.get(index);
     }
 
 }

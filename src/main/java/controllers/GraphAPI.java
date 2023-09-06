@@ -229,6 +229,7 @@ public class GraphAPI implements Runnable {
                 for (String uid : dataUID) {
                     String line = "";
                     try {
+                        RandomSleep.sleep(3000);
                         line = searchInfosGroups(uid, this.token);
                     } catch (Exception e) {
                         System.out.println("die Cookie");
