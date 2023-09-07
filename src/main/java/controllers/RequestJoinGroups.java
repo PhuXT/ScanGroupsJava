@@ -55,7 +55,6 @@ public class RequestJoinGroups implements Runnable {
     private String listUIDNoAdmins;
     private ArrayList<String> UIDGroupsERRO;
     FileWriter fileWriter;
-    public static int numberThreads = ContainsVariable.numberThreads;
     public static int numberPageGetUID = ContainsVariable.numberPageGetUID;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
 
@@ -343,7 +342,7 @@ public class RequestJoinGroups implements Runnable {
 
         // Lưu các uid chưa check được do check point ra 1 arralu list
         ArrayList<String> uidGroupsCheckedError = new ArrayList<>();
-        Thread[] threads = new Thread[ContainsVariable.numberThreads];
+        Thread[] threads = new Thread[ContainsVariable.threadRequestJoinAndClaimGroups];
 
         int flagProxy = 0;
         for (int i = 0; i <= listUIDSplit.size() - 1; i++) {

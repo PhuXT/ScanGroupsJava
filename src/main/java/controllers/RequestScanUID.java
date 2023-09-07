@@ -76,7 +76,7 @@ public class RequestScanUID implements Runnable {
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
 
-        ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.numberThreads);
+        ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestScanUID);
 
         int flagProxy = 0;
 

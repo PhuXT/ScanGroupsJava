@@ -41,7 +41,6 @@ public class ScanInforGroupUseRequest implements Runnable {
     private String dataUID;
     private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
     FileWriter fileWriter;
-    public static int numberThreads = ContainsVariable.numberThreads;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
 
     public void setPathFileUID(String path) {
@@ -94,11 +93,11 @@ public class ScanInforGroupUseRequest implements Runnable {
 
     public static void main(String[] args) throws IOException {
         String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanInfoGroups.txt";
-        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
+        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups.txt";
         String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
         String fileToken = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Tokens.txt";
 
-        ExecutorService executor = Executors.newFixedThreadPool(numberThreads);
+        ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestScanInforGroups);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
         ArrayList<String> tokens = FileIO.ConverFileToList(fileToken);
