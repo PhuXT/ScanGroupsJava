@@ -111,6 +111,10 @@ public class RequestJoinGroups implements Runnable {
                 .build();
         try (CloseableHttpClient httpClient = HttpClients.custom()
                 .setDefaultCredentialsProvider(credentialsProvider)
+                .setDefaultRequestConfig(RequestConfig.custom()
+                        .setSocketTimeout(10000)
+                        .setConnectTimeout(10000)
+                        .build())
                 .setProxy(proxy)
                 .setDefaultRequestConfig(requestConfig)
                 // .setRedirectStrategy(new LaxRedirectStrategy())

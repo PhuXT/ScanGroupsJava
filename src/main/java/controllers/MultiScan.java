@@ -31,7 +31,7 @@ public class MultiScan implements Runnable {
 	private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
 	private boolean isPublic = true;
 	FileWriter fileWriter;
-	public static int numberThreads = ContainsVariable.numberThreads;
+	public static int numberThreads = ContainsVariable.threadRequestJoinAndClaimGroups;
 	public static int numberPageGetUID = ContainsVariable.numberPageGetUID;
 	public static Set<String> setIndexWordsErrors = new HashSet<>();
 	private final CountDownLatch latch;

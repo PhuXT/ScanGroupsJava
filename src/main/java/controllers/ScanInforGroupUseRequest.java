@@ -2,6 +2,7 @@ package controllers;
 
 import java.io.FileWriter;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -32,7 +33,7 @@ import org.apache.http.util.EntityUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.apache.http.HttpResponse;
-import org.apache.http.StatusLine;
+// import org.apache.http.StatusLine;
 
 public class ScanInforGroupUseRequest implements Runnable {
     private String cookie;
@@ -42,6 +43,7 @@ public class ScanInforGroupUseRequest implements Runnable {
     private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
     FileWriter fileWriter;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
+    private static final Object fileWriteLock = new Object();
 
     public void setPathFileUID(String path) {
         this.pathFileUID = path;
@@ -123,6 +125,9 @@ public class ScanInforGroupUseRequest implements Runnable {
 
     @Override
     public void run() {
+        ArrayList<String> dataToWrite = new ArrayList<>();
+        String uidUser = this.cookie.split(";")[1].split("=")[1];
+        System.out.println(uidUser + "running......");
         String[] infosProxy = proxy.split("\\:");
         String host = infosProxy[2];
         int port = Integer.parseInt(infosProxy[3]);
@@ -133,19 +138,27 @@ public class ScanInforGroupUseRequest implements Runnable {
         credentialsProvider.setCredentials(
                 new AuthScope(host, port),
                 new UsernamePasswordCredentials(proxyUsername, proxyPassword));
-        PrintWriter writer = null;
+        // PrintWriter writer = null;
+        // BufferedWriter writer = null;
         RequestConfig requestConfig = RequestConfig.custom()
                 .setRedirectsEnabled(false) // Chặn tự động redirect
                 .build();
         try (CloseableHttpClient httpClient = HttpClients.custom()
                 .setDefaultCredentialsProvider(credentialsProvider)
+                .setDefaultRequestConfig(RequestConfig.custom()
+                        .setSocketTimeout(10000)
+                        .setConnectTimeout(10000)
+                        .build())
                 .setProxy(proxy)
                 .setDefaultRequestConfig(requestConfig)
                 // .setRedirectStrategy(new LaxRedirectStrategy())
                 .build()) {
-            writer = new PrintWriter(
-                    new FileWriter(this.getPathFileUID(), true));
+            // writer = new PrintWriter(
+            // new FileWriter(this.getPathFileUID(), true));
+
+            // writer = new BufferedWriter(new FileWriter(this.getPathFileUID(), true));
             String[] dataUID = this.getDataUID().split("\\|");
+
             for (String uid : dataUID) {
                 String line = uid;
                 String memberCount = "undefined";
@@ -181,13 +194,12 @@ public class ScanInforGroupUseRequest implements Runnable {
                 httpGet.setHeader("Sec-Fetch-User", "?1");
                 httpGet.setHeader("Upgrade-Insecure-Requests", "1");
                 httpGet.addHeader("User-Agent",
-                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
-                httpGet.setHeader("Viewport-Width", "811");
-                RandomSleep.sleep(200);
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36 RuxitSynthetic/1.0 v5623360035886349865 t108896256523930349 ath1fb31b7a altpriv cvcv=2 smf=0");
+
+                randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
                 HttpResponse response = httpClient.execute(httpGet);
 
                 String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
-
                 Document document = Jsoup.parse(htmlContent);
                 Element body = document.body();
                 String jsonText = body.text();
@@ -201,7 +213,9 @@ public class ScanInforGroupUseRequest implements Runnable {
                     if (errorMessage.contains("does not exist")) {
                         memberCount = "Not Exist";
                     }
-                    System.out.println(errorMessage);
+                    System.out.println(uidUser + ":  " + errorMessage);
+                    continue;
+                    // throw new Exception(uidUser + ": " + errorMessage);
 
                 } else {
 
@@ -233,11 +247,12 @@ public class ScanInforGroupUseRequest implements Runnable {
                         httpGet2.setHeader("Sec-Fetch-User", "?1");
                         httpGet2.setHeader("Upgrade-Insecure-Requests", "1");
                         httpGet.addHeader("User-Agent",
-                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36");
-                        httpGet2.setHeader("Viewport-Width", "811");
-                        HttpResponse response2 = httpClient.execute(httpGet2);
-                        String htmlContent2 = EntityUtils.toString(response2.getEntity(), "UTF-8");
+                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36 RuxitSynthetic/1.0 v5623360035886349865 t108896256523930349 ath1fb31b7a altpriv cvcv=2 smf=0");
 
+                        randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
+                        HttpResponse response2 = httpClient.execute(httpGet2);
+
+                        String htmlContent2 = EntityUtils.toString(response2.getEntity(), "UTF-8");
                         Document document2 = Jsoup.parse(htmlContent2);
                         Element body2 = document2.body();
                         String jsonText2 = body2.text();
@@ -254,6 +269,7 @@ public class ScanInforGroupUseRequest implements Runnable {
                             }
                             // throw new Exception(errorMessage);
                             System.out.println(errorMessage);
+                            continue;
                         } else {
 
                             JSONArray dataArray = jsonObject.getJSONArray("data");
@@ -266,18 +282,25 @@ public class ScanInforGroupUseRequest implements Runnable {
                 }
                 line += "|" + "members: " + memberCount + "|" + "admins: " + admins;
                 System.out.println(line);
-                writer.println(line);
+                dataToWrite.add(line);
 
             }
 
-            writer.close();
+            // writer = new BufferedWriter(new FileWriter(this.getPathFileUID(), true));
+
+            // writer.close();
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(this.getPathFileUID(), true))) {
+
+                for (String line : dataToWrite) {
+                    writer.write(line);
+                    writer.newLine();
+                }
+            }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            e.getMessage();
         } finally {
-            if (writer != null) {
-                writer.close();
-            }
+
         }
     }
 
@@ -320,6 +343,23 @@ public class ScanInforGroupUseRequest implements Runnable {
         }
         int index = new Random().nextInt(listUserAgent.size()) - 1;
         return listUserAgent.get(index);
+    }
+
+    public static void randomSleep(int minDelay, int maxDelay) throws InterruptedException {
+        Random rand = new Random();
+        int delay = rand.nextInt(maxDelay - minDelay + 1) + minDelay;
+        Thread.sleep(delay);
+    }
+
+    public static void writeToFile(String filePath, String content) {
+        synchronized (fileWriteLock) {
+            try (FileWriter fileWriter = new FileWriter(filePath, true)) {
+                fileWriter.write(content);
+                fileWriter.write(System.lineSeparator()); // Xuống dòng để ghi dữ liệu mới trên dòng mới
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
 }

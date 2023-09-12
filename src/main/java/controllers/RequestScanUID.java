@@ -9,10 +9,12 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -35,6 +37,10 @@ public class RequestScanUID implements Runnable {
     private String cookie;
     private String proxy;
     private String keyWords;
+    private int totalUID;
+    private static final Object fileLock = new Object();
+    private static final Object fileLockName = new Object();
+
     private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
     public static String pathNameGroups = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt";
 
@@ -77,23 +83,42 @@ public class RequestScanUID implements Runnable {
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
 
         ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestScanUID);
-
-        int flagProxy = 0;
+        // int flagProxy = 0;
 
         for (int i = 0; i < listKeyWords.size(); i++) {
-            if (flagProxy >= proxies.size()) {
-                flagProxy = 0;
-            }
-            Runnable worker = new RequestScanUID(cookies.get(i), proxies.get(flagProxy),
-                    listKeyWords.get(i));
+            // if (flagProxy >= proxies.size() - 1) {
+            // System.out.println("Vao day");
+            // System.out.println(flagProxy);
+            // flagProxy = 0;
+            // }
+            Random random = new Random();
+
+            int randomIndexPRoxy = random.nextInt(proxies.size()); // The argument specifies the upper bound (exclusive)
+
+            Runnable worker = new RequestScanUID(cookies.get(i), proxies.get(randomIndexPRoxy), listKeyWords.get(i));
             executor.execute(worker);
-            ++flagProxy;
+
+            // flagProxy++;
         }
+
+        executor.shutdown(); // Đánh dấu hoàn thành tất cả các công việc đã đưa vào ThreadPoolExecutor
+        while (!executor.isTerminated()) {
+            // System.out.println("Scan ...");
+        }
+        System.out.println("Scan Done");
 
     }
 
     @Override
     public void run() {
+        ArrayList<String> dataUID = new ArrayList<>();
+        ArrayList<String> dataNameGroups = new ArrayList<>();
+
+        String threadName = Thread.currentThread().getName();
+        String uidUser = this.cookie.split(";")[1].split("=")[1];
+
+        int totalUID = 0;
+
         String[] infosProxy = proxy.split("\\:");
         String host = infosProxy[2];
         int port = Integer.parseInt(infosProxy[3]);
@@ -105,13 +130,17 @@ public class RequestScanUID implements Runnable {
         credentialsProvider.setCredentials(
                 new AuthScope(host, port),
                 new UsernamePasswordCredentials(proxyUsername, proxyPassword));
-        PrintWriter writer = null;
-        PrintWriter writerName = null;
+        // PrintWriter writer = null;
+        // PrintWriter writerName = null;
         RequestConfig requestConfig = RequestConfig.custom()
                 .setRedirectsEnabled(false) // Chặn tự động redirect
                 .build();
         try (CloseableHttpClient httpClient = HttpClients.custom()
                 .setDefaultCredentialsProvider(credentialsProvider)
+                .setDefaultRequestConfig(RequestConfig.custom()
+                        .setSocketTimeout(5000)
+                        .setConnectTimeout(5000)
+                        .build())
                 .setProxy(proxy)
                 .setDefaultRequestConfig(requestConfig)
                 // .setRedirectStrategy(new LaxRedirectStrategy())
@@ -119,16 +148,17 @@ public class RequestScanUID implements Runnable {
 
             String url = "";
             String userAgent = getRandomUserAgent();
-            for (String key : listKeyWords) {
-                writer = new PrintWriter(
-                        new FileWriter(this.getPathFileUID(), true));
-                writerName = new PrintWriter(
-                        new OutputStreamWriter(new FileOutputStream(pathNameGroups, true), "UTF-8"));
 
+            for (String key : listKeyWords) {
+                int currentPage = 0;
                 for (int page = 0; page <= ContainsVariable.numberPageGetUID; page++) {
+                    // writer = new PrintWriter(
+                    // new FileWriter(this.getPathFileUID(), true));
+                    // writerName = new PrintWriter(
+                    // new OutputStreamWriter(new FileOutputStream(pathNameGroups, true), "UTF-8"));
                     // Search
                     if (page == 0) {
-                        url = getUrl(key, true);
+                        url = getUrl(key, ContainsVariable.isPublic);
                     }
                     HttpGet httpGet = new HttpGet(url);
                     Header cookieHeader = new BasicHeader("Cookie", this.getCookie());
@@ -157,58 +187,107 @@ public class RequestScanUID implements Runnable {
                             userAgent);
                     httpGet.setHeader("Viewport-Width", "811");
 
-                    randomSleep(30000, 60000);
+                    randomSleep(ContainsVariable.maxDelayScanUID, ContainsVariable.maxDelayScanUID);
                     HttpResponse response = httpClient.execute(httpGet);
                     StatusLine statusLine = response.getStatusLine();
                     int statusCode = statusLine.getStatusCode();
-                    System.out.println(statusCode);
+                    // System.out.println(statusCode);
 
                     if (statusCode != 200) {
-                        writer.close();
-                        writerName.close();
-                        throw new Exception("Check Point");
+                        // writer.close();
+                        // writerName.close();
+                        throw new Exception(uidUser + "Check Point");
                     }
 
                     String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
-
                     Document document = Jsoup.parse(htmlContent);
                     Elements anchorTagsWithKeyword = document.select("a[href*=group_id]");
                     for (Element anchorTag : anchorTagsWithKeyword) {
                         String tagUrl = anchorTag.toString();
                         String uid = tagUrl.substring(tagUrl.indexOf("group_id=") + 9,
                                 tagUrl.indexOf("&amp;is_inline"));
-                        writer.println(uid);
+
+                        // --------------
+                        dataUID.add(uid);
+
+                        // --------------
+                        // writer.println(uid);
+                        totalUID++;
                     }
                     // Tìm name
                     Elements nameGroupsDiv = document.select("div.cg");
                     for (Element nameDiv : nameGroupsDiv) {
-                        writerName.println(nameDiv.text());
+                        // writerName.println(nameDiv.text());
+                        // --------------
+                        dataNameGroups.add(nameDiv.text());
+
                     }
-                    // end Tìm name
+                    // tìm see more page
                     Element divSeeMorePaper = document.getElementById("see_more_pager");
                     if (divSeeMorePaper != null) {
                         Elements links = divSeeMorePaper.select("a");
                         for (Element link : links) {
                             url = link.attr("href");
                         }
+                        currentPage++;
                     } else {
-                        continue;
+                        System.out.println(uidUser + " searching limited " + currentPage + " page");
+                        // writer.close();
+                        // writerName.close();
+                        break;
                     }
+                    // writer.close();
+                    // writerName.close();
+                    System.out.println(
+                            threadName + " | " + uidUser + " looking " + totalUID + " UID" + " in page " + currentPage);
                 }
-                writer.close();
-                writerName.close();
             }
+            this.totalUID += totalUID;
+            synchronized (fileLock) {
+                try (PrintWriter writer = new PrintWriter(
+                        new FileWriter(this.getPathFileUID(), true))) {
+                    for (String uid : dataUID) {
+                        writer.println(uid);
+                        writer.flush();
+                    }
+                    // writer.println(uid);
+                    // writer.flush(); // Đảm bảo dữ liệu được ghi ngay lập tức
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            synchronized (fileLockName) {
+                try (PrintWriter writer = new PrintWriter(
+                        new OutputStreamWriter(new FileOutputStream(pathNameGroups, true),
+                                StandardCharsets.UTF_8))) {
+                    for (String name : dataNameGroups) {
+                        writer.println(name);
+                        writer.flush();
+                    }
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            System.out.println("Thread " + threadName + " |UID:" + uidUser + " has found " + totalUID);
 
-        } catch (Exception e) {
+            return;
+
+        } catch (
+
+        Exception e) {
+            System.out.println("Thread " + threadName + " |UID:" + uidUser + " has found " + totalUID);
+
             e.printStackTrace();
         } finally {
-            if (writer != null) {
-                writer.close();
-            }
-            if (writerName != null) {
-                writerName.close();
-            }
+            System.out.println("Lỗi gì hả");
+            // if (writer != null) {
+            // writer.close();
+            // }
+            // if (writerName != null) {
+            // writerName.close();
+            // }
         }
+
     }
 
     public static String getUrl(String keyWord, boolean isPublic) {
@@ -218,7 +297,10 @@ public class RequestScanUID implements Runnable {
         } catch (UnsupportedEncodingException e) {
             e.printStackTrace();
         }
-        String url = "https://mbasic.facebook.com/search/groups/?q=keyword&source=filter&isTrending=0&paipv=0&eav=Afap1LprYGhHGDK3hyEbjZoS4CmwB-12_qNLxxzsYNIXY4OFxvbQgzlohyHT47K2QXI&cursor=AbqM9PlCmeRXv-wQELcCWj9v9QM3CnpR7uulYYi7guFiLoKfhmaAlvo3v62GjGd_IkY3pd39TKbFRMG3PBJfL7xAwkBcy3MbcJI7TxWAR8hqPgG50s36-xYejghIlVhfVw5zqqIe0RUKq9RsUU7l3A2iSH-rEhzN8epoE2fcH_F2X31CIeo8Y_TCRADEmNOvhjfZYWVpp1e-egkFY3Of4u5QqkKLrjR-DxwdI9_f_QGt_O1tiLkewWfu8GFfuJwJlpiAnX9Id1T5pG3SZfziFtfzYme4DrcPQFibQ0nSg3rGMRSr7ZQdzCxQhA8k7fQLdRmJOtgtPUw5n6IcWoAKejhOOaFMNtvX1bmPmSpFf4DOwozscjqqVMnLaKrh0tZ7Ak6ONgnid9Fhdxm82b2J84IWMIke7NwyQmNSaF9U6BHLMQvAJKq3PKYlmWwczq5GKrLF_N8nhDO9nrYg5jCwErAPp_fTQDpfFT4b7-wePsBmxUN3HEadD1CM0e6mNx6GD3kklkI9m6EvW3DEkDw9Rm4IRCIZcRpWL7haxvmKIwp4q4oHOKGSwoAkV1XUgsTgmmxOL0lJn43-A3hUyDWmj1RuE1-CsZBXMsAv809f_knTEvkFQ-Ah_tenScO30l_DG5ioln41LWMAsW86Cgo5Q6FlU6bAKIGad_pxeDaOCikuK7ET8UQuE5ATOC7NF_lhsYDlp7KR9XlLR2q33Q0Bx7GKHJUuSpjbkAJIsJf1TJtYkBThl8izVKmVEDtIED8NLmt7b0aWylflGn3k-7MwDogaVNrsG0WAhYXDyJI19BogP1KmUi29RAjPlbvg_5213ttqN3tDD81OFrgCaYCDVDz4xhMref82fmyFxGGjK9EytFm5JItCTwrLXqyHnOkZgINcf35_0pX2WT1pO--kue9I9JS8PIVtu6rVgNkoLaAtvmSC0i8CVjov2p1wOJh-iWoALgUqC51eOD8lNjZ5-GWJ-t8xhm8EGNPaBKfVX8oIXuqc7BLZ8vV19hTqkdZD788GGgn4jN5b2Ce4dnUbCIVnQqLjlDalIfohnPOZ0wZYLFaMgfzLx3etI6r2BmD1o6KryA9C4J4prbt_NUhdstMIY3jjZdbp5KiSHxmOQdKVKd8kOoxHtXA5jk7-ktW9a0P_a8PxsQ938zxlqpWEX4eRc4Oi7nGqgiDx4B0wNB9w37tHf54zH4FhRBgUjKSO1u5z0IZvcl45jMdNajCQAylMV05kXo5GMZlxfGGUqhCzBtZGm6WPTSNsiR9LaBqHR7xs-4FCwwQPmLv5l8bjWynkNTDo8XKuc2uamswb6qc3zOGTjhBovzhMh9eTgDFuYqKKcCsC80v8uIR3fAGZgUec5GOxSr4GROCgW4ziz1C_4iLAfmE7HTI9IuF3o5pb7IvaiQVNaLUuHDGBUr_9SwnPLgljR-H4Dm9l_C9vZDXZm8y3fj-609e2eQp17VTHS3cRmig9q5RY_ED43SB1bhHv3Uu-c-FkGPlugA0zFYhXnptbOmvRfXSAtVnx5ZT2aLptUgiAMBzEpVl9wfQsJ3ZdPPRy9d9J8WxlyKRzLUSBR75C4RCVEyW69EejodcdMrNjKplNbq5CLejVkw-QSlteX12b9wldw6PT7ecGvfYd-t-xoBFZ5Niqc6BmuvfOOvPDJIeo8A6OwBglzeUaN1_O&pn=2&usid=156d3ce0e2e8b83c30f56b9eb8265714&tsid&refid=46";
+        // String url =
+        // "https://mbasic.facebook.com/search/groups/?q=keyword&source=filter&isTrending=0&paipv=0&eav=Afap1LprYGhHGDK3hyEbjZoS4CmwB-12_qNLxxzsYNIXY4OFxvbQgzlohyHT47K2QXI&cursor=AbqM9PlCmeRXv-wQELcCWj9v9QM3CnpR7uulYYi7guFiLoKfhmaAlvo3v62GjGd_IkY3pd39TKbFRMG3PBJfL7xAwkBcy3MbcJI7TxWAR8hqPgG50s36-xYejghIlVhfVw5zqqIe0RUKq9RsUU7l3A2iSH-rEhzN8epoE2fcH_F2X31CIeo8Y_TCRADEmNOvhjfZYWVpp1e-egkFY3Of4u5QqkKLrjR-DxwdI9_f_QGt_O1tiLkewWfu8GFfuJwJlpiAnX9Id1T5pG3SZfziFtfzYme4DrcPQFibQ0nSg3rGMRSr7ZQdzCxQhA8k7fQLdRmJOtgtPUw5n6IcWoAKejhOOaFMNtvX1bmPmSpFf4DOwozscjqqVMnLaKrh0tZ7Ak6ONgnid9Fhdxm82b2J84IWMIke7NwyQmNSaF9U6BHLMQvAJKq3PKYlmWwczq5GKrLF_N8nhDO9nrYg5jCwErAPp_fTQDpfFT4b7-wePsBmxUN3HEadD1CM0e6mNx6GD3kklkI9m6EvW3DEkDw9Rm4IRCIZcRpWL7haxvmKIwp4q4oHOKGSwoAkV1XUgsTgmmxOL0lJn43-A3hUyDWmj1RuE1-CsZBXMsAv809f_knTEvkFQ-Ah_tenScO30l_DG5ioln41LWMAsW86Cgo5Q6FlU6bAKIGad_pxeDaOCikuK7ET8UQuE5ATOC7NF_lhsYDlp7KR9XlLR2q33Q0Bx7GKHJUuSpjbkAJIsJf1TJtYkBThl8izVKmVEDtIED8NLmt7b0aWylflGn3k-7MwDogaVNrsG0WAhYXDyJI19BogP1KmUi29RAjPlbvg_5213ttqN3tDD81OFrgCaYCDVDz4xhMref82fmyFxGGjK9EytFm5JItCTwrLXqyHnOkZgINcf35_0pX2WT1pO--kue9I9JS8PIVtu6rVgNkoLaAtvmSC0i8CVjov2p1wOJh-iWoALgUqC51eOD8lNjZ5-GWJ-t8xhm8EGNPaBKfVX8oIXuqc7BLZ8vV19hTqkdZD788GGgn4jN5b2Ce4dnUbCIVnQqLjlDalIfohnPOZ0wZYLFaMgfzLx3etI6r2BmD1o6KryA9C4J4prbt_NUhdstMIY3jjZdbp5KiSHxmOQdKVKd8kOoxHtXA5jk7-ktW9a0P_a8PxsQ938zxlqpWEX4eRc4Oi7nGqgiDx4B0wNB9w37tHf54zH4FhRBgUjKSO1u5z0IZvcl45jMdNajCQAylMV05kXo5GMZlxfGGUqhCzBtZGm6WPTSNsiR9LaBqHR7xs-4FCwwQPmLv5l8bjWynkNTDo8XKuc2uamswb6qc3zOGTjhBovzhMh9eTgDFuYqKKcCsC80v8uIR3fAGZgUec5GOxSr4GROCgW4ziz1C_4iLAfmE7HTI9IuF3o5pb7IvaiQVNaLUuHDGBUr_9SwnPLgljR-H4Dm9l_C9vZDXZm8y3fj-609e2eQp17VTHS3cRmig9q5RY_ED43SB1bhHv3Uu-c-FkGPlugA0zFYhXnptbOmvRfXSAtVnx5ZT2aLptUgiAMBzEpVl9wfQsJ3ZdPPRy9d9J8WxlyKRzLUSBR75C4RCVEyW69EejodcdMrNjKplNbq5CLejVkw-QSlteX12b9wldw6PT7ecGvfYd-t-xoBFZ5Niqc6BmuvfOOvPDJIeo8A6OwBglzeUaN1_O&pn=2&usid=156d3ce0e2e8b83c30f56b9eb8265714&tsid&refid=46";
+
+        String url = "https://mbasic.facebook.com/search/groups/?q=keyword&source=filter&isTrending=0";
         String filterPublicGroups = "&filters=eyJwdWJsaWNfZ3JvdXBzOjAiOiJ7XCJuYW1lXCI6XCJwdWJsaWNfZ3JvdXBzXCIsXCJhcmdzXCI6XCJcIn0ifQ%3D%3D";
         if (isPublic) {
             url += filterPublicGroups;
