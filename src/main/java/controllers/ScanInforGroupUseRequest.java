@@ -5,7 +5,6 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Random;
@@ -125,6 +124,20 @@ public class ScanInforGroupUseRequest implements Runnable {
 
     @Override
     public void run() {
+        String userAgent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.93 Safari/537.36 RuxitSynthetic/1.0 v3949790320247114265 t1171836933865741988 ath2653ab72 altpriv cvcv=2 smf=0";
+
+        if (ContainsVariable.useRandomUserAgentScanInfor) {
+
+            try {
+                userAgent = getRandomUserAgent();
+            } catch (IOException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
+        } else {
+            userAgent = this.cookie.split("\\|")[1];
+        }
+
         ArrayList<String> dataToWrite = new ArrayList<>();
         String uidUser = this.cookie.split(";")[1].split("=")[1];
         System.out.println(uidUser + "running......");
@@ -193,8 +206,7 @@ public class ScanInforGroupUseRequest implements Runnable {
                 httpGet.setHeader("Sec-Fetch-Site", "none");
                 httpGet.setHeader("Sec-Fetch-User", "?1");
                 httpGet.setHeader("Upgrade-Insecure-Requests", "1");
-                httpGet.addHeader("User-Agent",
-                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36 RuxitSynthetic/1.0 v5623360035886349865 t108896256523930349 ath1fb31b7a altpriv cvcv=2 smf=0");
+                httpGet.addHeader("User-Agent", userAgent);
 
                 randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
                 HttpResponse response = httpClient.execute(httpGet);
@@ -208,13 +220,21 @@ public class ScanInforGroupUseRequest implements Runnable {
                 JsonNode jsonNode = objectMapper.readTree(jsonText);
                 // Lấy giá trị member_count từ JSON
                 if (jsonNode.has("error")) {
+                    // JsonNode errorNodeCode = jsonNode.get("error");
+                    // String errorCode = errorNodeCode.get("codcode").asText();
                     JsonNode errorNode = jsonNode.get("error");
                     String errorMessage = errorNode.get("message").asText();
+                    // System.out.println(errorCode);
+                    // if (errorCode == "368") {
+                    // System.out.println("so fast");
+                    // throw new Exception(errorMessage);
+                    // }
+
                     if (errorMessage.contains("does not exist")) {
                         memberCount = "Not Exist";
                     }
                     System.out.println(uidUser + ":  " + errorMessage);
-                    continue;
+                    // continue;
                     // throw new Exception(uidUser + ": " + errorMessage);
 
                 } else {
@@ -246,8 +266,7 @@ public class ScanInforGroupUseRequest implements Runnable {
                         httpGet2.setHeader("Sec-Fetch-Site", "none");
                         httpGet2.setHeader("Sec-Fetch-User", "?1");
                         httpGet2.setHeader("Upgrade-Insecure-Requests", "1");
-                        httpGet.addHeader("User-Agent",
-                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36 RuxitSynthetic/1.0 v5623360035886349865 t108896256523930349 ath1fb31b7a altpriv cvcv=2 smf=0");
+                        httpGet.addHeader("User-Agent", userAgent);
 
                         randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
                         HttpResponse response2 = httpClient.execute(httpGet2);
@@ -268,8 +287,10 @@ public class ScanInforGroupUseRequest implements Runnable {
                                 memberCount = "Not Exist";
                             }
                             // throw new Exception(errorMessage);
-                            System.out.println(errorMessage);
-                            continue;
+                            System.out.println("Check admins loi " + errorMessage);
+                            admins = "undefinded";
+
+                            // continue;
                         } else {
 
                             JSONArray dataArray = jsonObject.getJSONArray("data");
@@ -282,6 +303,7 @@ public class ScanInforGroupUseRequest implements Runnable {
                 }
                 line += "|" + "members: " + memberCount + "|" + "admins: " + admins;
                 System.out.println(line);
+
                 dataToWrite.add(line);
 
             }

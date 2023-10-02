@@ -115,7 +115,14 @@ public class RequestScanUID implements Runnable {
         ArrayList<String> dataNameGroups = new ArrayList<>();
 
         String threadName = Thread.currentThread().getName();
-        String uidUser = this.cookie.split(";")[1].split("=")[1];
+        // String uidUser = this.cookie.split(";")[1].split("=")[1];
+        String uidUserArr[] = this.cookie.split(";");
+        String uidUser = "";
+        for (String uid : uidUserArr) {
+            if (uid.contains("c_user")) {
+                uidUser = uid.split("=")[1];
+            }
+        }
 
         int totalUID = 0;
 
@@ -241,21 +248,33 @@ public class RequestScanUID implements Runnable {
                     System.out.println(
                             threadName + " | " + uidUser + " looking " + totalUID + " UID" + " in page " + currentPage);
                 }
+                synchronized (fileLock) {
+                    try (PrintWriter writer = new PrintWriter(
+                            new FileWriter(this.getPathFileUID(), true))) {
+                        for (String uid : dataUID) {
+                            writer.println(uid);
+                            writer.flush();
+                        }
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
+                dataUID.clear();
             }
             this.totalUID += totalUID;
-            synchronized (fileLock) {
-                try (PrintWriter writer = new PrintWriter(
-                        new FileWriter(this.getPathFileUID(), true))) {
-                    for (String uid : dataUID) {
-                        writer.println(uid);
-                        writer.flush();
-                    }
-                    // writer.println(uid);
-                    // writer.flush(); // Đảm bảo dữ liệu được ghi ngay lập tức
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
+            // synchronized (fileLock) {
+            // try (PrintWriter writer = new PrintWriter(
+            // new FileWriter(this.getPathFileUID(), true))) {
+            // for (String uid : dataUID) {
+            // writer.println(uid);
+            // writer.flush();
+            // }
+            // // writer.println(uid);
+            // // writer.flush(); // Đảm bảo dữ liệu được ghi ngay lập tức
+            // } catch (IOException e) {
+            // e.printStackTrace();
+            // }
+            // }
             synchronized (fileLockName) {
                 try (PrintWriter writer = new PrintWriter(
                         new OutputStreamWriter(new FileOutputStream(pathNameGroups, true),

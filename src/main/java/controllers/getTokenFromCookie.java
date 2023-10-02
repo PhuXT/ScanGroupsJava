@@ -1,26 +1,14 @@
 package controllers;
 
-import java.io.FileWriter;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.Random;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.apache.http.HttpHost;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.BasicCredentialsProvider;
@@ -29,8 +17,6 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.http.Header;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.util.EntityUtils;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.apache.http.HttpResponse;
 // import org.apache.http.StatusLine;
 import org.apache.http.StatusLine;
@@ -86,8 +72,16 @@ public class getTokenFromCookie implements Runnable {
 
             String linkGetUrlToken = "https://adsmanager.facebook.com/adsmanager/manage/campaigns";
 
+            String cookie = this.getCookie().split("\\|")[0];
+            String userAgent = "";
+            if (ContainsVariable.useRandomUserAgentGetToken) {
+                userAgent = getRandomUserAgent();
+            } else {
+                userAgent = this.getCookie().split("\\|")[1];
+            }
+
             HttpGet httpGet = new HttpGet(linkGetUrlToken);
-            Header cookieHeader = new BasicHeader("Cookie", this.getCookie());
+            Header cookieHeader = new BasicHeader("Cookie", cookie);
             httpGet.setHeader(cookieHeader);
             httpGet.setHeader("Referer", "https://mbasic.facebook.com/");
             httpGet.setHeader("Accept",
@@ -109,8 +103,7 @@ public class getTokenFromCookie implements Runnable {
             httpGet.setHeader("Sec-Fetch-Site", "none");
             httpGet.setHeader("Sec-Fetch-User", "?1");
             httpGet.setHeader("Upgrade-Insecure-Requests", "1");
-            httpGet.addHeader("User-Agent",
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36 RuxitSynthetic/1.0 v5623360035886349865 t108896256523930349 ath1fb31b7a altpriv cvcv=2 smf=0");
+            httpGet.addHeader("User-Agent", userAgent);
 
             randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
             HttpResponse response = httpClient.execute(httpGet);
@@ -168,7 +161,7 @@ public class getTokenFromCookie implements Runnable {
             startIndex = htmlContent.indexOf("accessToken") + 13;
             endIndex = htmlContent.indexOf(";window.__accessTokenExpirySecondsRemaining") - 1;
             String token = htmlContent.substring(startIndex, endIndex);
-            System.out.println(this.cookie + "|" + token);
+            System.out.println(cookie + "|" + userAgent + "||" + token);
 
         } catch (Exception e) {
         }
@@ -179,6 +172,22 @@ public class getTokenFromCookie implements Runnable {
         Random rand = new Random();
         int delay = rand.nextInt(maxDelay - minDelay + 1) + minDelay;
         Thread.sleep(delay);
+    }
+
+    public static String getRandomUserAgent() throws IOException {
+        BufferedReader reader = new BufferedReader(new FileReader(
+                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+        ArrayList<String> listUserAgent = new ArrayList<>();
+        String line = reader.readLine();
+        while (line != null) {
+            listUserAgent.add(line);
+            line = reader.readLine();
+            if (line == null) {
+                reader.close();
+            }
+        }
+        int index = new Random().nextInt(listUserAgent.size()) - 1;
+        return listUserAgent.get(index);
     }
 
 }
