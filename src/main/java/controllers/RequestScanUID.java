@@ -3,7 +3,6 @@ package controllers;
 import java.io.BufferedReader;
 import java.io.FileOutputStream;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
@@ -11,7 +10,10 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -19,27 +21,23 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
-import org.apache.http.HttpHost;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.config.RequestConfig;
+
+import controllers.Cons.untils.until;
+
+import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
 import org.apache.http.Header;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.util.EntityUtils;
 import org.apache.http.HttpResponse;
+import org.apache.http.ParseException;
 import org.apache.http.StatusLine;
 
 public class RequestScanUID implements Runnable {
     private String cookie;
     private String proxy;
     private String keyWords;
-    private int totalUID;
     private static final Object fileLock = new Object();
-    private static final Object fileLockName = new Object();
 
     private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
     public static String pathNameGroups = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt";
@@ -86,24 +84,13 @@ public class RequestScanUID implements Runnable {
         // int flagProxy = 0;
 
         for (int i = 0; i < listKeyWords.size(); i++) {
-            // if (flagProxy >= proxies.size() - 1) {
-            // System.out.println("Vao day");
-            // System.out.println(flagProxy);
-            // flagProxy = 0;
-            // }
             Random random = new Random();
-
-            int randomIndexPRoxy = random.nextInt(proxies.size()); // The argument specifies the upper bound (exclusive)
-
+            int randomIndexPRoxy = random.nextInt(proxies.size());
             Runnable worker = new RequestScanUID(cookies.get(i), proxies.get(randomIndexPRoxy), listKeyWords.get(i));
             executor.execute(worker);
-
-            // flagProxy++;
         }
 
-        executor.shutdown(); // Đánh dấu hoàn thành tất cả các công việc đã đưa vào ThreadPoolExecutor
         while (!executor.isTerminated()) {
-            // System.out.println("Scan ...");
         }
         System.out.println("Scan Done");
 
@@ -111,200 +98,48 @@ public class RequestScanUID implements Runnable {
 
     @Override
     public void run() {
-        ArrayList<String> dataUID = new ArrayList<>();
-        ArrayList<String> dataNameGroups = new ArrayList<>();
 
         String threadName = Thread.currentThread().getName();
-        // String uidUser = this.cookie.split(";")[1].split("=")[1];
-        String uidUserArr[] = this.cookie.split(";");
         String uidUser = "";
-        for (String uid : uidUserArr) {
-            if (uid.contains("c_user")) {
-                uidUser = uid.split("=")[1];
-            }
+        String cookieUser = "";
+        String userAgent = "";
+
+        try {
+            Map<String, String> mapInfosAccount = until.getCookie(this.cookie);
+            uidUser = mapInfosAccount.get("UID");
+            cookieUser = mapInfosAccount.get("cookie");
+            userAgent = mapInfosAccount.get("userAgent");
+        } catch (IOException e) {
+            e.printStackTrace();
         }
 
-        int totalUID = 0;
+        HttpClient httpClient = null;
+        httpClient = until.configHTTPClient(httpClient, proxy);
 
-        String[] infosProxy = proxy.split("\\:");
-        String host = infosProxy[2];
-        int port = Integer.parseInt(infosProxy[3]);
-        String proxyUsername = infosProxy[0];
-        String proxyPassword = infosProxy[1];
-        String[] listKeyWords = this.getKeyWords().split("\\|");
-        HttpHost proxy = new HttpHost(host, port);
-        BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
-        credentialsProvider.setCredentials(
-                new AuthScope(host, port),
-                new UsernamePasswordCredentials(proxyUsername, proxyPassword));
-        // PrintWriter writer = null;
-        // PrintWriter writerName = null;
-        RequestConfig requestConfig = RequestConfig.custom()
-                .setRedirectsEnabled(false) // Chặn tự động redirect
-                .build();
-        try (CloseableHttpClient httpClient = HttpClients.custom()
-                .setDefaultCredentialsProvider(credentialsProvider)
-                .setDefaultRequestConfig(RequestConfig.custom()
-                        .setSocketTimeout(5000)
-                        .setConnectTimeout(5000)
-                        .build())
-                .setProxy(proxy)
-                .setDefaultRequestConfig(requestConfig)
-                // .setRedirectStrategy(new LaxRedirectStrategy())
-                .build()) {
+        try {
 
-            String url = "";
-            String userAgent = getRandomUserAgent();
-
+            String[] listKeyWords = this.getKeyWords().split("\\|");
             for (String key : listKeyWords) {
-                int currentPage = 0;
-                for (int page = 0; page <= ContainsVariable.numberPageGetUID; page++) {
-                    // writer = new PrintWriter(
-                    // new FileWriter(this.getPathFileUID(), true));
-                    // writerName = new PrintWriter(
-                    // new OutputStreamWriter(new FileOutputStream(pathNameGroups, true), "UTF-8"));
-                    // Search
-                    if (page == 0) {
-                        url = getUrl(key, ContainsVariable.isPublic);
-                    }
-                    HttpGet httpGet = new HttpGet(url);
-                    Header cookieHeader = new BasicHeader("Cookie", this.getCookie());
-                    httpGet.setHeader(cookieHeader);
-                    httpGet.setHeader("Referer", "https://mbasic.facebook.com/");
-                    httpGet.setHeader("Accept",
-                            "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
-                    httpGet.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
-                    httpGet.setHeader("Dpr", "1");
-                    httpGet.setHeader("Sec-Ch-Prefers-Color-", "light");
-
-                    httpGet.setHeader("Sec-Ch-Ua", "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
-                    httpGet.addHeader("Sec-Ch-Ua-Full-Version-List",
-                            "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
-
-                    httpGet.setHeader("Sec-Ch-Ua-Mobile", "?0");
-                    httpGet.setHeader("Sec-Ch-Ua-Model", "");
-                    httpGet.setHeader("Sec-Ch-Ua-Platform", "Windows");
-                    httpGet.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
-                    httpGet.setHeader("Sec-Fetch-Dest", "document");
-                    httpGet.setHeader("Sec-Fetch-Mode", "navigate");
-                    httpGet.setHeader("Sec-Fetch-Site", "none");
-                    httpGet.setHeader("Sec-Fetch-User", "?1");
-                    httpGet.setHeader("Upgrade-Insecure-Requests", "1");
-                    httpGet.addHeader("User-Agent",
-                            userAgent);
-                    httpGet.setHeader("Viewport-Width", "811");
-
-                    randomSleep(ContainsVariable.maxDelayScanUID, ContainsVariable.maxDelayScanUID);
-                    HttpResponse response = httpClient.execute(httpGet);
-                    StatusLine statusLine = response.getStatusLine();
-                    int statusCode = statusLine.getStatusCode();
-                    // System.out.println(statusCode);
-
-                    if (statusCode != 200) {
-                        // writer.close();
-                        // writerName.close();
-                        throw new Exception(uidUser + "Check Point");
-                    }
-
-                    String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
-                    Document document = Jsoup.parse(htmlContent);
-                    Elements anchorTagsWithKeyword = document.select("a[href*=group_id]");
-                    for (Element anchorTag : anchorTagsWithKeyword) {
-                        String tagUrl = anchorTag.toString();
-                        String uid = tagUrl.substring(tagUrl.indexOf("group_id=") + 9,
-                                tagUrl.indexOf("&amp;is_inline"));
-
-                        // --------------
-                        dataUID.add(uid);
-
-                        // --------------
-                        // writer.println(uid);
-                        totalUID++;
-                    }
-                    // Tìm name
-                    Elements nameGroupsDiv = document.select("div.cg");
-                    for (Element nameDiv : nameGroupsDiv) {
-                        // writerName.println(nameDiv.text());
-                        // --------------
-                        dataNameGroups.add(nameDiv.text());
-
-                    }
-                    // tìm see more page
-                    Element divSeeMorePaper = document.getElementById("see_more_pager");
-                    if (divSeeMorePaper != null) {
-                        Elements links = divSeeMorePaper.select("a");
-                        for (Element link : links) {
-                            url = link.attr("href");
-                        }
-                        currentPage++;
-                    } else {
-                        System.out.println(uidUser + " searching limited " + currentPage + " page");
-                        // writer.close();
-                        // writerName.close();
-                        break;
-                    }
-                    // writer.close();
-                    // writerName.close();
-                    System.out.println(
-                            threadName + " | " + uidUser + " looking " + totalUID + " UID" + " in page " + currentPage);
-                }
+                until.randomSleep(ContainsVariable.minDelayScanUID, ContainsVariable.maxDelayScanUID);
+                Set<String> setUIDGroups = getUIDGroups(httpClient, cookieUser, key, userAgent, uidUser);
+                System.out.println(threadName + " " + uidUser + " receive " + setUIDGroups.size() + " UID");
                 synchronized (fileLock) {
                     try (PrintWriter writer = new PrintWriter(
-                            new FileWriter(this.getPathFileUID(), true))) {
-                        for (String uid : dataUID) {
-                            writer.println(uid);
+                            new OutputStreamWriter(
+                                    new FileOutputStream(
+                                            "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt", true),
+                                    StandardCharsets.UTF_8))) {
+                        for (String UID : setUIDGroups) {
+                            writer.println(UID);
                             writer.flush();
                         }
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
                 }
-                dataUID.clear();
             }
-            this.totalUID += totalUID;
-            // synchronized (fileLock) {
-            // try (PrintWriter writer = new PrintWriter(
-            // new FileWriter(this.getPathFileUID(), true))) {
-            // for (String uid : dataUID) {
-            // writer.println(uid);
-            // writer.flush();
-            // }
-            // // writer.println(uid);
-            // // writer.flush(); // Đảm bảo dữ liệu được ghi ngay lập tức
-            // } catch (IOException e) {
-            // e.printStackTrace();
-            // }
-            // }
-            synchronized (fileLockName) {
-                try (PrintWriter writer = new PrintWriter(
-                        new OutputStreamWriter(new FileOutputStream(pathNameGroups, true),
-                                StandardCharsets.UTF_8))) {
-                    for (String name : dataNameGroups) {
-                        writer.println(name);
-                        writer.flush();
-                    }
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-            System.out.println("Thread " + threadName + " |UID:" + uidUser + " has found " + totalUID);
-
-            return;
-
-        } catch (
-
-        Exception e) {
-            System.out.println("Thread " + threadName + " |UID:" + uidUser + " has found " + totalUID);
-
+        } catch (ParseException | IOException | InterruptedException e) {
             e.printStackTrace();
-        } finally {
-            System.out.println("Lỗi gì hả");
-            // if (writer != null) {
-            // writer.close();
-            // }
-            // if (writerName != null) {
-            // writerName.close();
-            // }
         }
 
     }
@@ -364,6 +199,78 @@ public class RequestScanUID implements Runnable {
         Random rand = new Random();
         int delay = rand.nextInt(maxDelay - minDelay + 1) + minDelay; // Tạo thời gian chờ ngẫu nhiên trong khoảng //
         Thread.sleep(delay);
+    }
+
+    public static Set<String> getUIDGroups(HttpClient httpClient, String cookie, String keyWord, String userAgent,
+            String uidUser) throws ParseException, IOException, InterruptedException {
+        int currentPage = 0;
+        String url = "";
+        Set<String> setUIDGroups = new HashSet<>();
+        for (int page = 0; page <= ContainsVariable.numberPageGetUID; page++) {
+            if (page == 0) {
+                url = getUrl(keyWord, ContainsVariable.isPublic);
+            }
+            HttpGet httpGet = new HttpGet(url);
+            Header cookieHeader = new BasicHeader("Cookie", cookie);
+            httpGet.setHeader(cookieHeader);
+            httpGet.setHeader("Referer", "https://mbasic.facebook.com/");
+            httpGet.setHeader("Accept",
+                    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+            httpGet.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
+            httpGet.setHeader("Dpr", "1");
+            httpGet.setHeader("Sec-Ch-Prefers-Color-", "light");
+
+            httpGet.setHeader("Sec-Ch-Ua", "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
+            httpGet.addHeader("Sec-Ch-Ua-Full-Version-List",
+                    "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
+
+            httpGet.setHeader("Sec-Ch-Ua-Mobile", "?0");
+            httpGet.setHeader("Sec-Ch-Ua-Model", "");
+            httpGet.setHeader("Sec-Ch-Ua-Platform", "Windows");
+            httpGet.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
+            httpGet.setHeader("Sec-Fetch-Dest", "document");
+            httpGet.setHeader("Sec-Fetch-Mode", "navigate");
+            httpGet.setHeader("Sec-Fetch-Site", "none");
+            httpGet.setHeader("Sec-Fetch-User", "?1");
+            httpGet.setHeader("Upgrade-Insecure-Requests", "1");
+            httpGet.addHeader("User-Agent",
+                    userAgent);
+            httpGet.setHeader("Viewport-Width", "811");
+            until.randomSleep(ContainsVariable.minDelayScanUID, ContainsVariable.maxDelayScanUID);
+            HttpResponse response = httpClient.execute(httpGet);
+            StatusLine statusLine = response.getStatusLine();
+            int statusCode = statusLine.getStatusCode();
+
+            if (statusCode != 200) {
+                System.out.println(uidUser + " Check Point ");
+                return setUIDGroups;
+            }
+
+            String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
+            Document document = Jsoup.parse(htmlContent);
+            Elements anchorTagsWithKeyword = document.select("a[href*=group_id]");
+            for (Element anchorTag : anchorTagsWithKeyword) {
+                String tagUrl = anchorTag.toString();
+                String uid = tagUrl.substring(tagUrl.indexOf("group_id=") + 9,
+                        tagUrl.indexOf("&amp;is_inline"));
+                setUIDGroups.add(uid);
+            }
+
+            // tìm see more page
+            Element divSeeMorePaper = document.getElementById("see_more_pager");
+            if (divSeeMorePaper != null) {
+                Elements links = divSeeMorePaper.select("a");
+                for (Element link : links) {
+                    url = link.attr("href");
+                }
+                currentPage++;
+            } else {
+                System.out.println(uidUser + " searching limited " + currentPage + " page");
+                break;
+            }
+        }
+
+        return setUIDGroups;
     }
 
 }

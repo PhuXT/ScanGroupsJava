@@ -2,11 +2,15 @@ package controllers;
 
 import java.io.FileWriter;
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
+import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -18,14 +22,11 @@ import org.jsoup.nodes.Element;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.apache.http.HttpHost;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.config.RequestConfig;
+import controllers.Cons.untils.until;
+
+import org.apache.http.client.ClientProtocolException;
+import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
 import org.apache.http.Header;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.util.EntityUtils;
@@ -120,210 +121,80 @@ public class ScanInforGroupUseRequest implements Runnable {
             flagProxy++;
         }
 
+        executor.shutdown();
+        while (!executor.isTerminated()) {
+        }
+        System.out.println("Scan Done");
+
     }
 
     @Override
     public void run() {
-        String userAgent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.93 Safari/537.36 RuxitSynthetic/1.0 v3949790320247114265 t1171836933865741988 ath2653ab72 altpriv cvcv=2 smf=0";
+        String cookieUser = null;
+        String userAgent = "";
+        String uidUser = "";
+        // String nameGroups = "";
+        String[] dataUID = this.dataUID.split("\\|");
+        Random random = new Random();
+        String threadName = Thread.currentThread().getName();
+        int flag = random.nextInt(100) + 120;
 
-        if (ContainsVariable.useRandomUserAgentScanInfor) {
+        System.out.println(threadName + "running.....");
+        try {
+            Map<String, String> mapInfosAccount = until.getCookie(this.cookie);
+            uidUser = mapInfosAccount.get("UID");
+            cookieUser = mapInfosAccount.get("cookie");
+            userAgent = mapInfosAccount.get("userAgent");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        HttpClient httpClient = null;
+        httpClient = until.configHTTPClient(httpClient, proxy);
 
+        int flagSleep = 0;
+        String inforGroup;
+        ArrayList<String> listInfoGr = new ArrayList<>();
+        for (String uidGroup : dataUID) {
+            flagSleep++;
             try {
-                userAgent = getRandomUserAgent();
-            } catch (IOException e) {
-                // TODO Auto-generated catch block
+                until.randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
+            } catch (InterruptedException e) {
                 e.printStackTrace();
             }
-        } else {
-            userAgent = this.cookie.split("\\|")[1];
-        }
-
-        ArrayList<String> dataToWrite = new ArrayList<>();
-        String uidUser = this.cookie.split(";")[1].split("=")[1];
-        System.out.println(uidUser + "running......");
-        String[] infosProxy = proxy.split("\\:");
-        String host = infosProxy[2];
-        int port = Integer.parseInt(infosProxy[3]);
-        String proxyUsername = infosProxy[0];
-        String proxyPassword = infosProxy[1];
-        HttpHost proxy = new HttpHost(host, port);
-        BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
-        credentialsProvider.setCredentials(
-                new AuthScope(host, port),
-                new UsernamePasswordCredentials(proxyUsername, proxyPassword));
-        // PrintWriter writer = null;
-        // BufferedWriter writer = null;
-        RequestConfig requestConfig = RequestConfig.custom()
-                .setRedirectsEnabled(false) // Chặn tự động redirect
-                .build();
-        try (CloseableHttpClient httpClient = HttpClients.custom()
-                .setDefaultCredentialsProvider(credentialsProvider)
-                .setDefaultRequestConfig(RequestConfig.custom()
-                        .setSocketTimeout(10000)
-                        .setConnectTimeout(10000)
-                        .build())
-                .setProxy(proxy)
-                .setDefaultRequestConfig(requestConfig)
-                // .setRedirectStrategy(new LaxRedirectStrategy())
-                .build()) {
-            // writer = new PrintWriter(
-            // new FileWriter(this.getPathFileUID(), true));
-
-            // writer = new BufferedWriter(new FileWriter(this.getPathFileUID(), true));
-            String[] dataUID = this.getDataUID().split("\\|");
-
-            for (String uid : dataUID) {
-                String line = uid;
-                String memberCount = "undefined";
-                String admins = "undefined";
-
-                String urlName = "https://graph.facebook.com/v17.0/GroupsID?fields=member_count&access_token=AccessToken";
-                String urlAdmin = "https://graph.facebook.com/v17.0/GroupsID/admins?access_token=AccessToken";
-                urlName = urlName.replace("GroupsID", uid);
-                urlName = urlName.replace("AccessToken", token);
-                urlAdmin = urlAdmin.replace("GroupsID", uid);
-                urlAdmin = urlAdmin.replace("AccessToken", token);
-                HttpGet httpGet = new HttpGet(urlName);
-                Header cookieHeader = new BasicHeader("Cookie", this.getCookie());
-                httpGet.setHeader(cookieHeader);
-                httpGet.setHeader("Referer", "https://mbasic.facebook.com/");
-                httpGet.setHeader("Accept",
-                        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
-                httpGet.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
-                httpGet.setHeader("Dpr", "1");
-                httpGet.setHeader("Sec-Ch-Prefers-Color-", "light");
-
-                httpGet.setHeader("Sec-Ch-Ua", "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
-                httpGet.addHeader("Sec-Ch-Ua-Full-Version-List",
-                        "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
-
-                httpGet.setHeader("Sec-Ch-Ua-Mobile", "?0");
-                httpGet.setHeader("Sec-Ch-Ua-Model", "");
-                httpGet.setHeader("Sec-Ch-Ua-Platform", "Windows");
-                httpGet.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
-                httpGet.setHeader("Sec-Fetch-Dest", "document");
-                httpGet.setHeader("Sec-Fetch-Mode", "navigate");
-                httpGet.setHeader("Sec-Fetch-Site", "none");
-                httpGet.setHeader("Sec-Fetch-User", "?1");
-                httpGet.setHeader("Upgrade-Insecure-Requests", "1");
-                httpGet.addHeader("User-Agent", userAgent);
-
-                randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
-                HttpResponse response = httpClient.execute(httpGet);
-
-                String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
-                Document document = Jsoup.parse(htmlContent);
-                Element body = document.body();
-                String jsonText = body.text();
-                // Sử dụng ObjectMapper để phân tích chuỗi JSON
-                ObjectMapper objectMapper = new ObjectMapper();
-                JsonNode jsonNode = objectMapper.readTree(jsonText);
-                // Lấy giá trị member_count từ JSON
-                if (jsonNode.has("error")) {
-                    // JsonNode errorNodeCode = jsonNode.get("error");
-                    // String errorCode = errorNodeCode.get("codcode").asText();
-                    JsonNode errorNode = jsonNode.get("error");
-                    String errorMessage = errorNode.get("message").asText();
-                    // System.out.println(errorCode);
-                    // if (errorCode == "368") {
-                    // System.out.println("so fast");
-                    // throw new Exception(errorMessage);
-                    // }
-
-                    if (errorMessage.contains("does not exist")) {
-                        memberCount = "Not Exist";
-                    }
-                    System.out.println(uidUser + ":  " + errorMessage);
-                    // continue;
-                    // throw new Exception(uidUser + ": " + errorMessage);
-
-                } else {
-
-                    int memberCountInt = jsonNode.get("member_count").asInt();
-                    memberCount = memberCountInt + "";
-                    if (memberCountInt >= ContainsVariable.memberCountInGroups) {
-                        HttpGet httpGet2 = new HttpGet(urlAdmin);
-                        Header cookieHeader2 = new BasicHeader("Cookie", this.getCookie());
-                        httpGet2.setHeader(cookieHeader2);
-                        httpGet2.setHeader("Referer", "https://mbasic.facebook.com/");
-                        httpGet2.setHeader("Accept",
-                                "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
-                        httpGet2.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
-                        httpGet2.setHeader("Dpr", "1");
-                        httpGet2.setHeader("Sec-Ch-Prefers-Color-", "light");
-
-                        httpGet2.setHeader("Sec-Ch-Ua",
-                                "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
-                        httpGet2.addHeader("Sec-Ch-Ua-Full-Version-List",
-                                "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
-
-                        httpGet2.setHeader("Sec-Ch-Ua-Mobile", "?0");
-                        httpGet2.setHeader("Sec-Ch-Ua-Model", "");
-                        httpGet2.setHeader("Sec-Ch-Ua-Platform", "Windows");
-                        httpGet2.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
-                        httpGet2.setHeader("Sec-Fetch-Dest", "document");
-                        httpGet2.setHeader("Sec-Fetch-Mode", "navigate");
-                        httpGet2.setHeader("Sec-Fetch-Site", "none");
-                        httpGet2.setHeader("Sec-Fetch-User", "?1");
-                        httpGet2.setHeader("Upgrade-Insecure-Requests", "1");
-                        httpGet.addHeader("User-Agent", userAgent);
-
-                        randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
-                        HttpResponse response2 = httpClient.execute(httpGet2);
-
-                        String htmlContent2 = EntityUtils.toString(response2.getEntity(), "UTF-8");
-                        Document document2 = Jsoup.parse(htmlContent2);
-                        Element body2 = document2.body();
-                        String jsonText2 = body2.text();
-                        JSONObject jsonObject = new JSONObject(jsonText2);
-
-                        objectMapper = new ObjectMapper();
-                        jsonNode = objectMapper.readTree(jsonText2);
-                        // Lấy giá trị member_count từ JSON
-                        if (jsonNode.has("error")) {
-                            JsonNode errorNode = jsonNode.get("error");
-                            String errorMessage = errorNode.get("message").asText();
-                            if (errorMessage.contains("does not exist")) {
-                                memberCount = "Not Exist";
-                            }
-                            // throw new Exception(errorMessage);
-                            System.out.println("Check admins loi " + errorMessage);
-                            admins = "undefinded";
-
-                            // continue;
-                        } else {
-
-                            JSONArray dataArray = jsonObject.getJSONArray("data");
-
-                            int adminsCount = dataArray.length();
-                            admins = adminsCount + "";
+            inforGroup = getInforGroup(httpClient, uidGroup, uidUser, cookieUser, this.token, userAgent);
+            if (inforGroup != "") {
+                listInfoGr.add(inforGroup);
+            }
+            // int flag = random.nextInt(100) + 120;
+            if (flagSleep >= flag) {
+                synchronized (fileWriteLock) {
+                    try (PrintWriter writer = new PrintWriter(
+                            new OutputStreamWriter(
+                                    new FileOutputStream(
+                                            "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt", true),
+                                    StandardCharsets.UTF_8))) {
+                        for (String infosGr : listInfoGr) {
+                            writer.println(infosGr);
+                            writer.flush();
                         }
+                    } catch (IOException e) {
+                        e.printStackTrace();
                     }
-
                 }
-                line += "|" + "members: " + memberCount + "|" + "admins: " + admins;
-                System.out.println(line);
 
-                dataToWrite.add(line);
-
-            }
-
-            // writer = new BufferedWriter(new FileWriter(this.getPathFileUID(), true));
-
-            // writer.close();
-            try (BufferedWriter writer = new BufferedWriter(new FileWriter(this.getPathFileUID(), true))) {
-
-                for (String line : dataToWrite) {
-                    writer.write(line);
-                    writer.newLine();
+                try {
+                    System.out.println(uidUser + "is in sleep mode...");
+                    until.randomSleep(20000, 40000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
                 }
+                System.out.println(uidUser + "|" + listInfoGr.size());
+                flagSleep = 0;
+                listInfoGr.clear();
+                flag = random.nextInt(100) + 120;
             }
-
-        } catch (Exception e) {
-            e.getMessage();
-        } finally {
-
         }
+
     }
 
     public static ArrayList<String> splitUID(int lineSplit, String path) throws IOException {
@@ -373,15 +244,140 @@ public class ScanInforGroupUseRequest implements Runnable {
         Thread.sleep(delay);
     }
 
-    public static void writeToFile(String filePath, String content) {
-        synchronized (fileWriteLock) {
-            try (FileWriter fileWriter = new FileWriter(filePath, true)) {
-                fileWriter.write(content);
-                fileWriter.write(System.lineSeparator()); // Xuống dòng để ghi dữ liệu mới trên dòng mới
-            } catch (IOException e) {
-                e.printStackTrace();
+    public static String getInforGroup(HttpClient httpClient, String uidGroup, String uidUser, String cookieUser,
+            String token,
+            String userAgent) {
+
+        String inforGroup = uidGroup;
+        String memberCount = "";
+        String adminCount = "undefined";
+        String urlName = "https://graph.facebook.com/v17.0/GroupsID?fields=member_count&access_token=AccessToken";
+        String urlAdmin = "https://graph.facebook.com/v17.0/GroupsID/admins?access_token=AccessToken";
+        urlName = urlName.replace("GroupsID", uidGroup);
+        urlName = urlName.replace("AccessToken", token);
+        urlAdmin = urlAdmin.replace("GroupsID", uidGroup);
+        urlAdmin = urlAdmin.replace("AccessToken", token);
+        HttpGet httpGet = new HttpGet(urlName);
+        Header cookieHeader = new BasicHeader("Cookie", cookieUser);
+        httpGet.setHeader(cookieHeader);
+        httpGet.setHeader("Referer", "https://facebook.com/");
+        httpGet.setHeader("Accept",
+                "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+        httpGet.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
+        httpGet.setHeader("Dpr", "1");
+        httpGet.setHeader("Sec-Ch-Prefers-Color-", "light");
+
+        httpGet.setHeader("Sec-Ch-Ua", "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
+        httpGet.addHeader("Sec-Ch-Ua-Full-Version-List",
+                "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
+
+        httpGet.setHeader("Sec-Ch-Ua-Mobile", "?0");
+        httpGet.setHeader("Sec-Ch-Ua-Model", "");
+        httpGet.setHeader("Sec-Ch-Ua-Platform", "Windows");
+        httpGet.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
+        httpGet.setHeader("Sec-Fetch-Dest", "document");
+        httpGet.setHeader("Sec-Fetch-Mode", "navigate");
+        httpGet.setHeader("Sec-Fetch-Site", "none");
+        httpGet.setHeader("Sec-Fetch-User", "?1");
+        httpGet.setHeader("Upgrade-Insecure-Requests", "1");
+        httpGet.addHeader("User-Agent", userAgent);
+
+        try {
+            HttpResponse response = httpClient.execute(httpGet);
+            String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
+            Document document = Jsoup.parse(htmlContent);
+            Element body = document.body();
+            String jsonText = body.text();
+            ObjectMapper objectMapper = new ObjectMapper();
+            JsonNode jsonNode = objectMapper.readTree(jsonText);
+            if (jsonNode.has("error")) {
+                JsonNode errorNode = jsonNode.get("error");
+                String errorMessage = errorNode.get("message").asText();
+
+                if (errorMessage.contains("going too fast")) {
+                    throw new Exception(uidUser + " going too fast");
+                }
+                if (errorMessage.contains("Invalid request")) {
+                    throw new Exception(uidUser + " Invalid request");
+                }
+                if (errorMessage.contains("does not exist")) {
+                    memberCount = "Not Exist";
+                } else {
+                    // Xử lí chưa hết lỗi ở đây
+                    System.out.println(uidUser + ":  " + errorMessage);
+                    return "";
+                }
+
+            } else {
+                int memberCountInt = jsonNode.get("member_count").asInt();
+                memberCount = memberCountInt + "";
+                if (memberCountInt >= ContainsVariable.memberCountInGroups) {
+                    HttpGet httpGet2 = new HttpGet(urlAdmin);
+                    cookieHeader = new BasicHeader("Cookie", cookieUser);
+                    httpGet2.setHeader(cookieHeader);
+                    httpGet2.setHeader("Referer", "https://mbasic.facebook.com/");
+                    httpGet2.setHeader("Accept",
+                            "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+                    httpGet2.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
+                    httpGet2.setHeader("Dpr", "1");
+                    httpGet2.setHeader("Sec-Ch-Prefers-Color-", "light");
+
+                    httpGet2.setHeader("Sec-Ch-Ua",
+                            "Chromium;v=116, \"Not)A;Brand\";v=24, \"Google Chrome\";v=116");
+                    httpGet2.addHeader("Sec-Ch-Ua-Full-Version-List",
+                            "\"Chromium\";v=\"116.0.5845.111\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.111\"");
+                    httpGet2.setHeader("Sec-Ch-Ua-Mobile", "?0");
+                    httpGet2.setHeader("Sec-Ch-Ua-Model", "");
+                    httpGet2.setHeader("Sec-Ch-Ua-Platform", "Windows");
+                    httpGet2.setHeader("Sec-Ch-Ua-Platform-Version", "10.0.0");
+                    httpGet2.setHeader("Sec-Fetch-Dest", "document");
+                    httpGet2.setHeader("Sec-Fetch-Mode", "navigate");
+                    httpGet2.setHeader("Sec-Fetch-Site", "none");
+                    httpGet2.setHeader("Sec-Fetch-User", "?1");
+                    httpGet2.setHeader("Upgrade-Insecure-Requests", "1");
+                    httpGet.addHeader("User-Agent", userAgent);
+
+                    randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
+                    HttpResponse response2 = httpClient.execute(httpGet2);
+
+                    String htmlContent2 = EntityUtils.toString(response2.getEntity(), "UTF-8");
+                    Document document2 = Jsoup.parse(htmlContent2);
+                    Element body2 = document2.body();
+                    String jsonText2 = body2.text();
+                    JSONObject jsonObject = new JSONObject(jsonText2);
+
+                    objectMapper = new ObjectMapper();
+                    jsonNode = objectMapper.readTree(jsonText2);
+                    if (jsonNode.has("error")) {
+                        JsonNode errorNode = jsonNode.get("error");
+                        String errorMessage = errorNode.get("message").asText();
+                        System.out.println("Check admins loi " + errorMessage);
+                        adminCount = "checkpoint";
+                    } else {
+                        JSONArray dataArray = jsonObject.getJSONArray("data");
+                        int adminsCount = dataArray.length();
+                        adminCount = adminsCount + "";
+                    }
+                }
+
             }
+        } catch (InterruptedException e) {
+            e.getMessage();
+        } catch (ClientProtocolException e) {
+            e.getMessage();
+
+        } catch (IOException e) {
+            e.getMessage();
+
+        } catch (Exception e) {
+            e.getMessage();
+
         }
+        if (memberCount != "") {
+            inforGroup += "|members: " + memberCount + "|admins: " + adminCount;
+            return inforGroup;
+        }
+        return "";
     }
 
 }

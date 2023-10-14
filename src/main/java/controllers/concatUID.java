@@ -16,7 +16,7 @@ public class concatUID {
         PrintWriter witer = new PrintWriter(
                 new FileWriter("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt", true));
         ArrayList<String> arrUID = new ArrayList<>();
-        for (int i = 1; i <= 152; i++) {
+        for (int i = 1; i <= 18; i++) {
             String linkFileUID = "D:\\TEMPPPPPPPPPPPPPPPPPPPPP\\nameFile.txt";
 
             linkFileUID = linkFileUID.replace("nameFile", i + "");

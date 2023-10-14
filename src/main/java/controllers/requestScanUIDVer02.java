@@ -112,9 +112,9 @@ public class requestScanUIDVer02 implements Runnable {
             System.out.println(uidUser + " get fb_dtsg success");
             String[] arrKeyWords = this.keyWords.split("\\|");
             for (int i = 0; i < arrKeyWords.length; i++) {
-                until.randomSleep(10000, 35000);
+                until.randomSleep(5000, 10000);
                 dataUID = getUIDGroups(httpClient, arrKeyWords[i], cookie, userAgent, uidUser, fb_dtsg,
-                        jazoest, ContainsVariable.countUID);
+                        jazoest, ContainsVariable.countUID, threadName);
                 synchronized (fileLockName) {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
@@ -176,7 +176,7 @@ public class requestScanUIDVer02 implements Runnable {
     }
 
     public Set<String> getUIDGroups(HttpClient httpClient, String keyword, String cookie, String userAgent,
-            String UID, String FBDTSG, String jazoest, int countUID)
+            String UID, String FBDTSG, String jazoest, int countUID, String threadName)
             throws Exception {
         String linkGetUID = "https://www.facebook.com/search/groups/?q=KEY";
         String filter = "&filters=eyJwdWJsaWNfZ3JvdXBzOjAiOiJ7XCJuYW1lXCI6XCJwdWJsaWNfZ3JvdXBzXCIsXCJhcmdzXCI6XCJcIn0ifQ%3D%3D";
@@ -265,7 +265,7 @@ public class requestScanUIDVer02 implements Runnable {
         System.out.println(UID + "Get cursor success");
         // Requet GRaph quet uid
         for (int i = 0; i <= countPage; i++) {
-            until.randomSleep(100, 2000);
+            until.randomSleep(1000, 3000);
             HttpPost httpPost = new HttpPost("https://www.facebook.com/api/graphql");
             cookieHeader = new BasicHeader("Cookie", cookie);
             httpPost.setHeader(cookieHeader);
@@ -328,11 +328,13 @@ public class requestScanUIDVer02 implements Runnable {
                 groupName = (String) inforNameAndUID.get("name");
                 groupURL = (String) inforNameAndUID.get("url");
                 groupsMember = inforMembersAndStatus.split("·")[1];
-                if (groupsMember.contains("K") || groupsMember.contains("mil")) {
+                if (groupsMember.contains("K") || groupsMember.contains("mil") || groupsMember.contains("rb")) {
                     if (groupsMember.contains(",") || groupsMember.contains(".") || groupsMember.contains("\\,")
                             || groupsMember.contains("\\.")) {
                         groupsMember = groupsMember.replace("K", "00");
                         groupsMember = groupsMember.replace(" mil", "00");
+                        groupsMember = groupsMember.replace(" rb", "00");
+                        groupsMember = groupsMember.replace("rb", "00");
 
                         groupsMember = groupsMember.replace(".", "");
                         groupsMember = groupsMember.replace(",", "");
@@ -341,17 +343,17 @@ public class requestScanUIDVer02 implements Runnable {
                     } else {
                         groupsMember = groupsMember.replace("K", "000");
                         groupsMember = groupsMember.replace(" mil", "000");
+                        groupsMember = groupsMember.replace(" rb", "000");
+                        groupsMember = groupsMember.replace("rb", "00");
 
                     }
                 }
                 if (groupsMember.contains("M") || groupsMember.contains("triệu") || groupsMember.contains("Triệu")) {
-                    if (groupsMember.contains(",") || groupsMember.contains(".") || groupsMember.contains("\\,")
-                            || groupsMember.contains("\\.")) {
-                        groupsMember = "1000000";
-                    }
+                    groupsMember = "1000000";
                 }
                 groupsMember = groupsMember.replace("members", "").trim();
                 groupsMember = groupsMember.replace("thành viên", "").trim();
+                groupsMember = groupsMember.replace("anggota", "").trim();
 
                 cursor = (String) data.getJSONObject("page_info").get("end_cursor");
                 hasNextPage = (Boolean) data.getJSONObject("page_info").get("has_next_page");
@@ -360,11 +362,13 @@ public class requestScanUIDVer02 implements Runnable {
                 if (hasNextPage == false) {
                     return setDetailsInforsGroups;
                 }
-                System.out.println(inforMembersAndStatus);
+                // System.out.println(threadName + " finding: " + inforMembersAndStatus);
+                // System.out.println(threadName + " receiving: " +
+                // setDetailsInforsGroups.size());
 
             }
         }
-        System.out.println(UID + " receive " + setDetailsInforsGroups.size());
+        System.out.println(UID + " received " + setDetailsInforsGroups.size());
 
         return setDetailsInforsGroups;
     }

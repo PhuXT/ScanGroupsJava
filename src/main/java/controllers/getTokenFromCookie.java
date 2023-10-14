@@ -54,8 +54,8 @@ public class getTokenFromCookie implements Runnable {
 
     @Override
     public void run() {
-        String uidUser = this.cookie.split(";")[1].split("=")[1];
-        System.out.println(uidUser + "running......");
+        // String uidUser = this.cookie.split(";")[1].split("=")[1];
+        // System.out.println(uidUser + "running......");
         BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
 
         PrintWriter writer = null;
@@ -144,10 +144,9 @@ public class getTokenFromCookie implements Runnable {
             httpGet.setHeader("Sec-Fetch-Site", "none");
             httpGet.setHeader("Sec-Fetch-User", "?1");
             httpGet.setHeader("Upgrade-Insecure-Requests", "1");
-            httpGet.addHeader("User-Agent",
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36 RuxitSynthetic/1.0 v5623360035886349865 t108896256523930349 ath1fb31b7a altpriv cvcv=2 smf=0");
+            httpGet.addHeader("User-Agent", userAgent);
 
-            randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
+            randomSleep(5000, 30000);
             response = httpClient.execute(httpGet);
 
             statusLine = response.getStatusLine();
