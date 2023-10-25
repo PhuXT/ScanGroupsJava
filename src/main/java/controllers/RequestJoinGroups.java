@@ -102,6 +102,7 @@ public class RequestJoinGroups implements Runnable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+
         HttpClient httpClient = null;
         httpClient = until.configHTTPClient(httpClient, proxy);
         Map<String, String> mapInforDTSG;
@@ -111,17 +112,27 @@ public class RequestJoinGroups implements Runnable {
             mapInforDTSG = until.getFBDTSG(httpClient, cookie, userAgent);
             jazoest = mapInforDTSG.get("jazoest");
             fb_dtsg = mapInforDTSG.get("fb_dtsg");
-            System.out.println(uidUser + " get fb_dtsg success");
-            // 100041455669179| 196282630897441| Become Admin: False| ReCheck
-            // 100013265261573|Joined: 352034916290626| Become Admin: False
+            // System.out.println(uidUser + " get fb_dtsg success");
+
+            // Ngam trong facebook
+            until.randomSleep(30000, 60000);
+            // End Ngam
 
             if (this.getListUIDNoAdmins() == "") {
+                until.randomSleep(3000, 10000);
                 Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser, userAgent, uidUser, fb_dtsg,
                         jazoest);
+                // System.out.println(uidUser + " ReCheck " + setGroupsReCheck.size());
+
                 for (String gr : setGroupsReCheck) {
                     until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
+                    // Fix lai o day
                     statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
                             jazoest);
+                    if (statusCheckAdmin == "khong xac dinh") {
+                        statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
+                                jazoest) + " Lan 2";
+                    }
                     lineCheck = uidUser + "| " + gr + "| Become Admin: " + statusCheckAdmin;
                     synchronized (fileWriteLock) {
 
@@ -144,13 +155,18 @@ public class RequestJoinGroups implements Runnable {
             } else {
                 String arrUIDGroup[] = this.getListUIDNoAdmins().split("\\|");
                 for (int i = 0; i < arrUIDGroup.length; i++) {
-                    // 100041455669179|Joined: 1474557619499213| Become Admin: True checkpoint
-                    until.randomSleep(60000, 100000);
-                    statusJoinGroup = joinGroups(httpClient, arrUIDGroup[i], cookieUser, userAgent, fb_dtsg, jazoest);
+                    until.randomSleep(70000, 110000);
+                    statusJoinGroup = joinGroups(httpClient, arrUIDGroup[i], uidUser, cookieUser, userAgent, fb_dtsg,
+                            jazoest);
                     if (statusJoinGroup == "true") {
                         until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
                         statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i], uidUser, cookieUser, userAgent,
                                 fb_dtsg, jazoest);
+                        if (statusCheckAdmin == "khong xac dinh") {
+                            statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i], uidUser, cookieUser, userAgent,
+                                    fb_dtsg,
+                                    jazoest) + " Lan 2";
+                        }
                         lineCheck = uidUser + "|" + "Joined: " + arrUIDGroup[i] + "|Become Admin: "
                                 + statusCheckAdmin;
                     } else {
@@ -176,6 +192,7 @@ public class RequestJoinGroups implements Runnable {
                 }
 
                 // Sau khi join Recheck lai
+                until.randomSleep(3000, 15000);
                 Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser, userAgent, uidUser, fb_dtsg,
                         jazoest);
                 System.out.println(uidUser + " ReCheck " + setGroupsReCheck.size());
@@ -183,6 +200,10 @@ public class RequestJoinGroups implements Runnable {
                     until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
                     statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
                             jazoest);
+                    if (statusCheckAdmin == "khong xac dinh") {
+                        statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
+                                jazoest) + " Lan 2";
+                    }
                     lineCheck = uidUser + "| " + gr + "| Become Admin: " + statusCheckAdmin + " Sau join";
                     synchronized (fileWriteLock) {
 
@@ -206,8 +227,7 @@ public class RequestJoinGroups implements Runnable {
             }
 
         } catch (Exception e) {
-            System.out.println(e.getMessage());
-            e.printStackTrace();
+            System.out.println(uidUser + "|" + e.getMessage());
         }
     }
 
@@ -229,9 +249,7 @@ public class RequestJoinGroups implements Runnable {
             int randomIndexPRoxy = random.nextInt(proxies.size());
             String listStringUIDGroups = "";
             if (i <= listUIDSplit.size() - 1) {
-                System.out.println("vao day");
                 listStringUIDGroups = listUIDSplit.get(i);
-                System.out.println(listStringUIDGroups);
             }
             Runnable worker = new RequestJoinGroups(cookies.get(i),
                     proxies.get(randomIndexPRoxy),
@@ -297,7 +315,8 @@ public class RequestJoinGroups implements Runnable {
         return partsUID;
     }
 
-    public String joinGroups(HttpClient httpClient, String uidGroups, String cookie, String userAgent, String fb_dtsg,
+    public String joinGroups(HttpClient httpClient, String uidGroups, String uidUser, String cookie, String userAgent,
+            String fb_dtsg,
             String jazoest) throws ClientProtocolException, IOException {
         String urlJoinGroup = "https://mbasic.facebook.com/a/group/join/?group_id=UID";
         urlJoinGroup = urlJoinGroup.replace("UID", uidGroups);
@@ -312,13 +331,12 @@ public class RequestJoinGroups implements Runnable {
         httpPost.setHeader("dpr", "1");
         httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
         httpPost.setHeader("sec-ch-ua",
-                "\"Chromium\";v=\"116\", \"Not)A;Brand\";v=\"24\", \"Google Chrome\";v=\"116\"");
-        httpPost.setHeader("sec-ch-ua-full-version-list",
-                "\"Chromium\";v=\"116.0.5845.141\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.141\"");
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
         httpPost.setHeader("sec-ch-ua-mobile", "?0");
         httpPost.setHeader("sec-ch-ua-model", "\"\"");
         httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
-        httpPost.setHeader("sec-ch-ua-platform-version", "\"10.0.0\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
         httpPost.setHeader("sec-fetch-dest", "document");
         httpPost.setHeader("sec-fetch-mode", "navigate");
         httpPost.setHeader("sec-fetch-site", "none");
@@ -347,6 +365,10 @@ public class RequestJoinGroups implements Runnable {
         if (urlRidirect.contains("groups")) {
             return "true";
         } else {
+            System.out.println("_________________");
+            System.out.println(uidUser + "|Not Join " + uidGroups);
+            System.out.println(urlRidirect);
+            System.out.println("_________________");
             return "false";
         }
 
@@ -369,14 +391,12 @@ public class RequestJoinGroups implements Runnable {
         httpGet.setHeader("cache-control", "max-age=0");
         httpGet.setHeader("dpr", "1");
         httpGet.setHeader("sec-ch-prefers-color-scheme", "light");
-        httpGet.setHeader("sec-ch-ua",
-                "\"Chromium\";v=\"116\", \"Not)A;Brand\";v=\"24\", \"Google Chrome\";v=\"116\"");
-        httpGet.setHeader("sec-ch-ua-full-version-list",
-                "\"Chromium\";v=\"116.0.5845.141\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.141\"");
+        httpGet.setHeader("sec-ch-ua", "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpGet.setHeader("sec-ch-ua-full-version-list", "");
         httpGet.setHeader("sec-ch-ua-mobile", "?0");
         httpGet.setHeader("sec-ch-ua-model", "\"\"");
         httpGet.setHeader("sec-ch-ua-platform", "\"Windows\"");
-        httpGet.setHeader("sec-ch-ua-platform-version", "\"10.0.0\"");
+        httpGet.setHeader("sec-ch-ua-platform-version", "\"\"");
         httpGet.setHeader("sec-fetch-dest", "document");
         httpGet.setHeader("sec-fetch-mode", "navigate");
         httpGet.setHeader("sec-fetch-site", "none");
@@ -416,7 +436,7 @@ public class RequestJoinGroups implements Runnable {
                 }
 
             } catch (Exception e) {
-                e.printStackTrace();
+                System.out.println(uidUser + " " + e.getMessage());
             }
         }
 
@@ -439,13 +459,12 @@ public class RequestJoinGroups implements Runnable {
             httpPost.setHeader("dpr", "1");
             httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
             httpPost.setHeader("sec-ch-ua",
-                    "\"Chromium\";v=\"116\", \"Not)A;Brand\";v=\"24\", \"Google Chrome\";v=\"116\"");
-            httpPost.setHeader("sec-ch-ua-full-version-list",
-                    "\"Chromium\";v=\"116.0.5845.141\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.141\"");
+                    "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+            httpPost.setHeader("sec-ch-ua-full-version-list", "");
             httpPost.setHeader("sec-ch-ua-mobile", "?0");
             httpPost.setHeader("sec-ch-ua-model", "\"\"");
             httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
-            httpPost.setHeader("sec-ch-ua-platform-version", "\"10.0.0\"");
+            httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
             httpPost.setHeader("sec-fetch-dest", "empty");
             httpPost.setHeader("sec-fetch-mode", "cors");
             httpPost.setHeader("sec-fetch-site", "same-origin");
@@ -460,12 +479,12 @@ public class RequestJoinGroups implements Runnable {
 
             HttpEntity entity2 = new StringEntity(bodyRequestSeeMoreUIDNoAdmins);
             httpPost.setEntity(entity2);
-            randomSleep(2000, 9000);
+            randomSleep(3000, 10000);
             response = httpClient.execute(httpPost);
 
             String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
             if (htmlContent.contains("error")) {
-                System.out.println("Phan nay chua check duoc loi");
+                System.out.println(uidUser + " Phan nay chua check duoc loi");
                 return setGroupsReCheck;
             }
 
@@ -490,7 +509,9 @@ public class RequestJoinGroups implements Runnable {
                 endCursor = pageInfors.optString("end_cursor");
 
             } catch (Exception e) {
+                System.out.println(uidUser + " ERROR");
                 e.printStackTrace();
+                break;
             }
 
         }
@@ -500,7 +521,8 @@ public class RequestJoinGroups implements Runnable {
         return setGroupsReCheck;
     }
 
-    public String becomeAdmin(HttpClient httpClient, String uidGroup, String uidUser, String cookie, String userAgent,
+    public String becomeAdmin(HttpClient httpClient, String uidGroup, String uidUser, String cookie,
+            String userAgent,
             String fb_dtsg,
             String jazoest) throws ClientProtocolException, IOException {
         String urlClaimGroups = "https://www.facebook.com/api/graphql/";
@@ -516,13 +538,12 @@ public class RequestJoinGroups implements Runnable {
         httpPost.setHeader("dpr", "1");
         httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
         httpPost.setHeader("sec-ch-ua",
-                "\"Chromium\";v=\"116\", \"Not)A;Brand\";v=\"24\", \"Google Chrome\";v=\"116\"");
-        httpPost.setHeader("sec-ch-ua-full-version-list",
-                "\"Chromium\";v=\"116.0.5845.141\", \"Not)A;Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"116.0.5845.141\"");
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
         httpPost.setHeader("sec-ch-ua-mobile", "?0");
         httpPost.setHeader("sec-ch-ua-model", "\"\"");
         httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
-        httpPost.setHeader("sec-ch-ua-platform-version", "\"10.0.0\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
         httpPost.setHeader("sec-fetch-dest", "empty");
         httpPost.setHeader("sec-fetch-mode", "cors");
         httpPost.setHeader("sec-fetch-site", "same-origin");
@@ -535,15 +556,10 @@ public class RequestJoinGroups implements Runnable {
         httpPost.setHeader("x-asbd-id", "129477");
         httpPost.setHeader("x-fb-friendly-name", "GroupsCometMembersInviteAdminMutation");
 
-        // Body Request
-        // String requestBody =
-        // "av=UIDUSER&__user=UIDUSER&__a=1&__req=2q&__hs=19606.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__rev=1008464652&__s=z7nz74:ysvi4d:5bbpvf&__hsi=7275659619784797715&__dyn=7AzHK4HzEmgDx-5Q1ryaxG4QjFwLBwopU98nwgUao4ubyQdwSAxacyUco5S3O2Saxa1NwJwpUe8hw8u5UB0fi0LVEtwMw5Qx278bbwto88422y11xmfz822wtU4a3a4oaEnxO0Bo4O2-2l2Utwwg4u0Mo4G1hx-3m1mzXw8W58jwGzEjzFU5e7oqBwJK2W5olwUwOzEjUlDw-wUwxwhFVovUy2a0SEuBwFKq2-azqwqo4i223908O3216xi4UdUcojxK2B0LwNwJwxyo566k1FwgU4q3G&__csr=gBk2l5l5lbOil5N5Et8Y9TvPT2Rl24AHNeBQ_d9-xneyQgG_sWlETisCGO-JayWvKRBpa_VmRqCAihrUx15ujRCCi8l9pGLiF4Fya8QAWlnjJ_K4GGjAfDqlVbZ24WhdDhtpJrG8KQajnx6QEHmu4i0wgx2HQBpuGGFaXWFbzawJKqGGUtCAJpqLJ28Wia-udGiZ4gPAy8OWghxyEKtfKcjypQil4h8OQhoG8LU9u4oS5FA9z4-miroWteibF344WBG6AHUO9gborK8ABxKbpUWUkyF9UyfAFe9DyEqBzUpyoG-ahUW6EK7kexHh9te44p4K5EF164kuUrxGfy-EycyUO6EpGAiaxS6U8V8ixzyEnLAyryoaWVUkxu2C2K260aBw30k04wo5i0tC0fiIw1C8WaCw7Mw8q06e9YB1OE1JE1ro1eU07wxe0ejw1lfde0c0w2oOkaxKvwFyu4kbxCKeyF2x2EgMF45ga8989E-5E1Io2Jw4QgK3i2OE1kNZ2h0ll9P0qE14U1OpIWx25U6-48J05iwbi17wgUao6i5ojQ8w5kwtawcJ077xi1rw2H8y8g8kfzoGq087ohw2580Aa0IGa8w4Rwdq8waSrg0GauUlxC9o2gP02U2w8q0dNxBybQ8Vx85K0my0sa05bx0c82lguwur8cwSwCKbyuHxwyK2G2C9wmU1xE4S320ugGDgC0baGEV0k8621oyE1FolwJwavg36w7iFG49Q3e1Z80BA0BU5a4A0nadxPFe&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&lsd=1BS2VdEv8OeOm2CWvwUuOr&__spin_r=SPINR&__spin_b=trunk&__spin_t=SPINT&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometMembersInviteAdminMutation&variables={\"groupID\":\"GROUPIDD\",\"memberID\":\"UIDUSER\",\"input\":{\"admin_type\":\"admin\",\"group_id\":\"GROUPIDD\",\"source\":\"member_list\",\"user_id\":\"UIDUSER\",\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"3\"},\"scale\":1,\"isContextualProfile\":false}&server_timestamps=true&doc_id=6468861103232606";
         String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=2q&__hs=19606.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__rev=1008464652&__s=z7nz74:ysvi4d:5bbpvf&__hsi=7275659619784797715&__dyn=7AzHK4HzEmgDx-5Q1ryaxG4QjFwLBwopU98nwgUao4ubyQdwSAxacyUco5S3O2Saxa1NwJwpUe8hw8u5UB0fi0LVEtwMw5Qx278bbwto88422y11xmfz822wtU4a3a4oaEnxO0Bo4O2-2l2Utwwg4u0Mo4G1hx-3m1mzXw8W58jwGzEjzFU5e7oqBwJK2W5olwUwOzEjUlDw-wUwxwhFVovUy2a0SEuBwFKq2-azqwqo4i223908O3216xi4UdUcojxK2B0LwNwJwxyo566k1FwgU4q3G&__csr=gBk2l5l5lbOil5N5Et8Y9TvPT2Rl24AHNeBQ_d9-xneyQgG_sWlETisCGO-JayWvKRBpa_VmRqCAihrUx15ujRCCi8l9pGLiF4Fya8QAWlnjJ_K4GGjAfDqlVbZ24WhdDhtpJrG8KQajnx6QEHmu4i0wgx2HQBpuGGFaXWFbzawJKqGGUtCAJpqLJ28Wia-udGiZ4gPAy8OWghxyEKtfKcjypQil4h8OQhoG8LU9u4oS5FA9z4-miroWteibF344WBG6AHUO9gborK8ABxKbpUWUkyF9UyfAFe9DyEqBzUpyoG-ahUW6EK7kexHh9te44p4K5EF164kuUrxGfy-EycyUO6EpGAiaxS6U8V8ixzyEnLAyryoaWVUkxu2C2K260aBw30k04wo5i0tC0fiIw1C8WaCw7Mw8q06e9YB1OE1JE1ro1eU07wxe0ejw1lfde0c0w2oOkaxKvwFyu4kbxCKeyF2x2EgMF45ga8989E-5E1Io2Jw4QgK3i2OE1kNZ2h0ll9P0qE14U1OpIWx25U6-48J05iwbi17wgUao6i5ojQ8w5kwtawcJ077xi1rw2H8y8g8kfzoGq087ohw2580Aa0IGa8w4Rwdq8waSrg0GauUlxC9o2gP02U2w8q0dNxBybQ8Vx85K0my0sa05bx0c82lguwur8cwSwCKbyuHxwyK2G2C9wmU1xE4S320ugGDgC0baGEV0k8621oyE1FolwJwavg36w7iFG49Q3e1Z80BA0BU5a4A0nadxPFe&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&lsd=1BS2VdEv8OeOm2CWvwUuOr&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometMembersInviteAdminMutation&variables={\"groupID\":\"GROUPIDD\",\"memberID\":\"UIDUSER\",\"input\":{\"admin_type\":\"admin\",\"group_id\":\"GROUPIDD\",\"source\":\"member_list\",\"user_id\":\"UIDUSER\",\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"3\"},\"scale\":1,\"isContextualProfile\":false}&server_timestamps=true&doc_id=6468861103232606";
 
         requestBody = requestBody.replace("UIDUSER", uidUser);
         requestBody = requestBody.replace("FBJAZOEST", jazoest);
-        // requestBody = requestBody.replace("SPINR", spinR);
-        // requestBody = requestBody.replace("SPINT", spinT);
         requestBody = requestBody.replace("GROUPIDD", uidGroup);
         requestBody = requestBody.replace("FBDTSG", fb_dtsg);
 
@@ -552,6 +568,10 @@ public class RequestJoinGroups implements Runnable {
 
         HttpResponse response = httpClient.execute(httpPost);
         String responseBody = EntityUtils.toString(response.getEntity());
+
+        // Check lai
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
         if (responseBody.contains("A server error field_exception occured.")) {
             return "false";
         } else if (responseBody.contains("Please review your account")) {

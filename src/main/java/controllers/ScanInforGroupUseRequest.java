@@ -184,7 +184,7 @@ public class ScanInforGroupUseRequest implements Runnable {
 
                 try {
                     System.out.println(uidUser + "is in sleep mode...");
-                    until.randomSleep(20000, 40000);
+                    until.randomSleep(20000, 50000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
@@ -285,6 +285,7 @@ public class ScanInforGroupUseRequest implements Runnable {
         try {
             HttpResponse response = httpClient.execute(httpGet);
             String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
+            System.out.println(htmlContent);
             Document document = Jsoup.parse(htmlContent);
             Element body = document.body();
             String jsonText = body.text();
@@ -294,7 +295,7 @@ public class ScanInforGroupUseRequest implements Runnable {
                 JsonNode errorNode = jsonNode.get("error");
                 String errorMessage = errorNode.get("message").asText();
 
-                if (errorMessage.contains("going too fast")) {
+                if (errorMessage.contains("going too fast") || errorMessage.contains("nhanh")) {
                     throw new Exception(uidUser + " going too fast");
                 }
                 if (errorMessage.contains("Invalid request")) {
@@ -309,6 +310,8 @@ public class ScanInforGroupUseRequest implements Runnable {
                 }
 
             } else {
+                System.out.println(htmlContent);
+
                 int memberCountInt = jsonNode.get("member_count").asInt();
                 memberCount = memberCountInt + "";
                 if (memberCountInt >= ContainsVariable.memberCountInGroups) {

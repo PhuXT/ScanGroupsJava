@@ -21,19 +21,19 @@ public class ContainsVariable {
 
     public static boolean useRandomUserAgentScanInfor = false;
     public static int threadRequestScanInforGroups = 1000;
-    public static int memberCountInGroups = 8000;
-    public static int count_UIDCheck = 11500;
-    public static int minDelayScanInfor = 500;
-    public static int maxDelayScamInfor = 1500;
+    public static int memberCountInGroups = 25000;
+    public static int count_UIDCheck = 150;
+    public static int minDelayScanInfor = 100;
+    public static int maxDelayScamInfor = 1000;
     public static int countMembersGetName = 50000;
 
     // Claim Groups
     public static boolean useRandomUserAgentClaimGroups = false;
     public static boolean usePRoxyClaimGroups = true;
-    public static int threadRequestJoinAndClaimGroups = 500;
-    public static int numberOfGroupsNeededToJoin = 6;
+    public static int threadRequestJoinAndClaimGroups = 50;
+    public static int numberOfGroupsNeededToJoin = 1;
     public static int minDelay = 5000;
-    public static int maxDelay = 10000;
+    public static int maxDelay = 20000;
 
     // GetToken
     public static boolean useRandomUserAgentGetToken = false;
