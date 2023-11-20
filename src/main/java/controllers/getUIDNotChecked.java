@@ -39,6 +39,7 @@ public class getUIDNotChecked {
     // }
 
     private static void timUIDChuaCheckInfo() {
+        // DataUIDVietUS.txt
         String filePath1 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
         String filePath2 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
 

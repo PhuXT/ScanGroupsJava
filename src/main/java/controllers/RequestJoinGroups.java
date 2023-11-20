@@ -36,6 +36,7 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
+import org.checkerframework.checker.units.qual.g;
 // import org.apache.http.util.ExceptionUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -120,19 +121,39 @@ public class RequestJoinGroups implements Runnable {
 
             if (this.getListUIDNoAdmins() == "") {
                 until.randomSleep(3000, 10000);
-                Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser, userAgent, uidUser, fb_dtsg,
-                        jazoest);
-                // System.out.println(uidUser + " ReCheck " + setGroupsReCheck.size());
+                // Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser,
+                // userAgent, uidUser, fb_dtsg,
+                // jazoest);
+                Set<String> setGroupsReCheck = new HashSet<>();
+                try {
+                    setGroupsReCheck = until.getGroupsJoined(httpClient, cookieUser, userAgent, uidUser, 5000,
+                            fb_dtsg, jazoest);
+                } catch (Exception e) {
+                    e.getMessage();
+                    e.printStackTrace();
+                }
+
+                System.out.println(uidUser + " ReCheck " + setGroupsReCheck.size());
 
                 for (String gr : setGroupsReCheck) {
                     until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
                     // Fix lai o day
-                    statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
+                    statusCheckAdmin = becomeAdmin(httpClient, gr.split("\\|")[0], uidUser, cookieUser, userAgent,
+                            fb_dtsg,
                             jazoest);
                     if (statusCheckAdmin == "khong xac dinh") {
-                        statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
+                        statusCheckAdmin = becomeAdmin(httpClient, gr.split("\\|")[0], uidUser, cookieUser, userAgent,
+                                fb_dtsg,
                                 jazoest) + " Lan 2";
                     }
+                    if (statusCheckAdmin == "true") {
+                        Map<String, String> mapInforGroup = until.scanInforGroup(httpClient, cookieUser, userAgent,
+                                gr,
+                                uidUser, fb_dtsg, jazoest);
+                        String memberCount = mapInforGroup.get("MEMBER_COUNT");
+                        statusCheckAdmin += "|members: " + memberCount;
+                    }
+
                     lineCheck = uidUser + "| " + gr + "| Become Admin: " + statusCheckAdmin;
                     synchronized (fileWriteLock) {
 
@@ -155,23 +176,64 @@ public class RequestJoinGroups implements Runnable {
             } else {
                 String arrUIDGroup[] = this.getListUIDNoAdmins().split("\\|");
                 for (int i = 0; i < arrUIDGroup.length; i++) {
-                    until.randomSleep(70000, 110000);
-                    statusJoinGroup = joinGroups(httpClient, arrUIDGroup[i], uidUser, cookieUser, userAgent, fb_dtsg,
-                            jazoest);
-                    if (statusJoinGroup == "true") {
+                    until.randomSleep(70000, 300000);
+                    Map<String, String> inforJoinGroup = until.joinGroups(httpClient, cookieUser, userAgent,
+                            arrUIDGroup[i], uidUser, fb_dtsg, jazoest);
+                    statusJoinGroup = inforJoinGroup.get("STATUS");
+                    if (statusJoinGroup.equals("true")) {
                         until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
-                        statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i], uidUser, cookieUser, userAgent,
+                        statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i].split("\\|")[0], uidUser,
+                                cookieUser, userAgent,
                                 fb_dtsg, jazoest);
                         if (statusCheckAdmin == "khong xac dinh") {
-                            statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i], uidUser, cookieUser, userAgent,
+                            statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i].split("\\|")[0], uidUser,
+                                    cookieUser, userAgent,
                                     fb_dtsg,
-                                    jazoest) + " Lan 2";
+                                    jazoest);
+                        }
+                        if (statusCheckAdmin == "true") {
+                            Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
+                                    cookieUser, userAgent,
+                                    arrUIDGroup[i],
+                                    uidUser, fb_dtsg, jazoest);
+                            String memberCount = mapInforGroup.get("MEMBER_COUNT");
+                            statusCheckAdmin += "| members" + memberCount;
                         }
                         lineCheck = uidUser + "|" + "Joined: " + arrUIDGroup[i] + "|Become Admin: "
                                 + statusCheckAdmin;
                     } else {
-                        lineCheck = uidUser + "|" + "Not Join: " + arrUIDGroup[i];
+                        String errorMessage = inforJoinGroup.get("MESSAGE");
+                        lineCheck = uidUser + "|" + "Not Join: " + arrUIDGroup[i] + "| " + errorMessage;
                     }
+
+                    // Join bang mbascic
+                    // statusJoinGroup = joinGroups(httpClient, arrUIDGroup[i], uidUser, cookieUser,
+                    // userAgent, fb_dtsg,
+                    // jazoest);
+                    // if (statusJoinGroup == "true") {
+                    // until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
+                    // statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i], uidUser,
+                    // cookieUser, userAgent,
+                    // fb_dtsg, jazoest);
+                    // if (statusCheckAdmin == "khong xac dinh") {
+                    // statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i], uidUser,
+                    // cookieUser, userAgent,
+                    // fb_dtsg,
+                    // jazoest);
+                    // }
+                    // if (statusCheckAdmin == "true") {
+                    // Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
+                    // cookieUser, userAgent,
+                    // arrUIDGroup[i],
+                    // uidUser, fb_dtsg, jazoest);
+                    // String memberCount = mapInforGroup.get("MEMBER_COUNT");
+                    // statusCheckAdmin += "| members" + memberCount;
+                    // }
+                    // lineCheck = uidUser + "|" + "Joined: " + arrUIDGroup[i] + "|Become Admin: "
+                    // + statusCheckAdmin;
+                    // } else {
+                    // lineCheck = uidUser + "|" + "Not Join: " + arrUIDGroup[i];
+                    // }
 
                     synchronized (fileWriteLock) {
                         try (PrintWriter writer = new PrintWriter(
@@ -189,21 +251,42 @@ public class RequestJoinGroups implements Runnable {
                         }
                     }
 
+                    // END Join bang mbascic
+
                 }
 
                 // Sau khi join Recheck lai
                 until.randomSleep(3000, 15000);
-                Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser, userAgent, uidUser, fb_dtsg,
-                        jazoest);
+                // Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser,
+                // userAgent, uidUser, fb_dtsg,
+                // jazoest);
+                Set<String> setGroupsReCheck = new HashSet<>();
+                try {
+                    setGroupsReCheck = until.getGroupsJoined(httpClient, cookieUser, userAgent, uidUser, 3000,
+                            fb_dtsg, jazoest);
+                } catch (Exception e) {
+                    e.getMessage();
+                    e.printStackTrace();
+                }
                 System.out.println(uidUser + " ReCheck " + setGroupsReCheck.size());
                 for (String gr : setGroupsReCheck) {
                     until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
-                    statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
+                    statusCheckAdmin = becomeAdmin(httpClient, gr.split("\\|")[0], uidUser, cookieUser, userAgent,
+                            fb_dtsg,
                             jazoest);
                     if (statusCheckAdmin == "khong xac dinh") {
-                        statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
+                        statusCheckAdmin = becomeAdmin(httpClient, gr.split("\\|")[0], uidUser, cookieUser, userAgent,
+                                fb_dtsg,
                                 jazoest) + " Lan 2";
                     }
+                    if (statusCheckAdmin == "true") {
+                        Map<String, String> mapInforGroup = until.scanInforGroup(httpClient, cookieUser, userAgent,
+                                gr,
+                                uidUser, fb_dtsg, jazoest);
+                        String memberCount = mapInforGroup.get("MEMBER_COUNT");
+                        statusCheckAdmin += "| members" + memberCount;
+                    }
+
                     lineCheck = uidUser + "| " + gr + "| Become Admin: " + statusCheckAdmin + " Sau join";
                     synchronized (fileWriteLock) {
 
@@ -227,12 +310,14 @@ public class RequestJoinGroups implements Runnable {
             }
 
         } catch (Exception e) {
+
             System.out.println(uidUser + "|" + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     // Main --------------------------
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, InterruptedException {
         String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookiesClaimAdmin.txt";
         String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
         String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdmins.txt";
@@ -244,6 +329,7 @@ public class RequestJoinGroups implements Runnable {
         ArrayList<String> uidGroupsCheckedError = new ArrayList<>();
 
         for (int i = 0; i <= cookies.size() - 1; i++) {
+            until.randomSleep(1000, 5000);
             Random random = new Random();
 
             int randomIndexPRoxy = random.nextInt(proxies.size());
@@ -437,6 +523,7 @@ public class RequestJoinGroups implements Runnable {
 
             } catch (Exception e) {
                 System.out.println(uidUser + " " + e.getMessage());
+                e.printStackTrace();
             }
         }
 

@@ -86,28 +86,34 @@ public class RequestScanInforGroupsCookie implements Runnable {
         return this.proxy;
     }
 
-    public RequestScanInforGroupsCookie(String cookie, String token, String listUID, String proxy) {
+    public RequestScanInforGroupsCookie(String cookie, String listUID, String proxy) {
         this.cookie = cookie;
-        this.token = token;
         this.dataUID = listUID;
         this.proxy = proxy;
 
     }
 
     public static void main(String[] args) throws IOException {
+        System.out.println("bat dau chay");
         String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanInfoGroups.txt";
         String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups.txt";
         String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
         String fileToken = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Tokens.txt";
 
+        System.out.println("bat dau chay 1");
+
         ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestScanInforGroups);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
         ArrayList<String> tokens = FileIO.ConverFileToList(fileToken);
+        System.out.println("bat dau chay2");
+
         int flagCookieToken = 0;
         int flagProxy = 0;
 
+        System.out.println(ContainsVariable.count_UIDCheck);
         ArrayList<String> dataUIDSplit = splitUID(ContainsVariable.count_UIDCheck, fileUID);
+        System.out.println(dataUIDSplit.size());
         for (int i = 0; i < dataUIDSplit.size(); i++) {
             if (flagCookieToken == (cookies.size() - 1)) {
                 flagCookieToken = 0;
@@ -116,7 +122,6 @@ public class RequestScanInforGroupsCookie implements Runnable {
                 flagProxy = 0;
             }
             Runnable worker = new RequestScanInforGroupsCookie(cookies.get(flagCookieToken),
-                    tokens.get(flagCookieToken),
                     dataUIDSplit.get(i), proxies.get(flagProxy));
             executor.execute(worker);
             flagCookieToken++;
@@ -132,6 +137,7 @@ public class RequestScanInforGroupsCookie implements Runnable {
 
     @Override
     public void run() {
+        System.out.println("vào d");
         String cookieUser = null;
         String userAgent = "";
         String uidUser = "";
@@ -163,12 +169,15 @@ public class RequestScanInforGroupsCookie implements Runnable {
             fb_dtsg = mapInforDTSG.get("fb_dtsg");
         } catch (Exception e) {
             System.out.println(uidUser + "| " + e.getMessage());
+            return;
+
         }
 
         int flagSleep = 0;
         String inforGroup = "";
         ArrayList<String> listInfoGr = new ArrayList<>();
         for (String uidGroup : dataUID) {
+            inforGroup = "";
             flagSleep++;
             try {
                 until.randomSleep(ContainsVariable.minDelayScanInfor,
@@ -183,13 +192,14 @@ public class RequestScanInforGroupsCookie implements Runnable {
                 String memberCount = mapInforGroup.get("MEMBER_COUNT");
                 String adminCount = mapInforGroup.get("ADMIN_COUNT");
                 String hasBecomeAdmin = mapInforGroup.get("BECOME_ADMIN");
-                System.out.println(memberCount + adminCount + hasBecomeAdmin);
+                System.out.println(memberCount + "|" + adminCount + "|" + hasBecomeAdmin);
                 if (memberCount != "" || adminCount != "" | memberCount != null | adminCount != null) {
-                    inforGroup = uidGroup + "|members: " + memberCount + "|admins: " + adminCount;
+                    inforGroup = uidGroup + "|members: " + memberCount + "|admins: " + adminCount + "|hasAdmin: "
+                            + hasBecomeAdmin;
                 }
 
             } catch (Exception e) {
-                // TODO Auto-generated catch block
+                System.out.println(uidUser + e.getMessage());
                 e.printStackTrace();
             }
             if (inforGroup != "") {
@@ -228,6 +238,31 @@ public class RequestScanInforGroupsCookie implements Runnable {
     }
 
     public static ArrayList<String> splitUID(int lineSplit, String path) throws IOException {
+        BufferedReader reader = new BufferedReader(new FileReader(path));
+        String line;
+        String currentPartUID = "";
+        ArrayList<String> partsUID = new ArrayList<>();
+        int lineCount = 0;
+        while (true) {
+            line = reader.readLine();
+            if (line == null) {
+                partsUID.add(currentPartUID);
+                break;
+            }
+            currentPartUID += line + "|";
+            lineCount++;
+            if (lineCount == lineSplit) {
+                partsUID.add(currentPartUID);
+                currentPartUID = "";
+                lineCount = 0;
+            }
+
+        }
+        reader.close();
+        return partsUID;
+    }
+
+    public static ArrayList<String> splitUID2(int lineSplit, String path) throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(path));
         String line;
         String currentPartUID = "";

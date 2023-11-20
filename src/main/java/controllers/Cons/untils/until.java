@@ -6,8 +6,10 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
@@ -26,6 +28,7 @@ import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.util.EntityUtils;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -91,8 +94,8 @@ public class until {
             httpClient = HttpClients.custom()
                     .setDefaultCredentialsProvider(credentialsProvider)
                     .setDefaultRequestConfig(RequestConfig.custom()
-                            .setSocketTimeout(60000)
-                            .setConnectTimeout(60000)
+                            .setSocketTimeout(90000)
+                            .setConnectTimeout(90000)
                             .build())
                     .setProxy(proxyConfig)
                     .setDefaultRequestConfig(requestConfig)
@@ -101,8 +104,8 @@ public class until {
 
         } else {
             RequestConfig requestConfig = RequestConfig.custom()
-                    .setConnectTimeout(60000)
-                    .setSocketTimeout(60000)
+                    .setConnectTimeout(90000)
+                    .setSocketTimeout(90000)
                     .setRedirectsEnabled(false).build(); // Chặn tự động redirect
             httpClient = HttpClients.custom()
                     .setDefaultRequestConfig(requestConfig)
@@ -175,16 +178,17 @@ public class until {
 
         String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
         Document doc = Jsoup.parse(htmlContent);
-        Element inputElement = doc.select("input[name=fb_dtsg]").first();
-        if (inputElement != null) {
-            fb_dtsg = inputElement.attr("value");
-            inputElement = doc.select("input[name=jazoest]").first();
-            jazoest = inputElement.attr("value");
+        Element inputElementFBDTSG = doc.select("input[name=fb_dtsg]").first();
+        Element inputElementJAZOEST = doc.select("input[name=jazoest]").first();
+
+        if (inputElementFBDTSG != null && inputElementJAZOEST != null) {
+            fb_dtsg = inputElementFBDTSG.attr("value");
+            jazoest = inputElementJAZOEST.attr("value");
             mapInforDTSG.put("jazoest", jazoest);
             mapInforDTSG.put("fb_dtsg", fb_dtsg);
         } else {
             until.randomSleep(5000, 10000);
-            urlGetFBDTSG = "https://mbasic.facebook.com/groups/699948463503110";
+            urlGetFBDTSG = "https://mbasic.facebook.com/profile.php";
             httpGet = new HttpGet(urlGetFBDTSG);
             cookieHeader = new BasicHeader("Cookie", cookie);
             httpGet.setHeader(cookieHeader);
@@ -243,10 +247,13 @@ public class until {
             htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
             if (htmlContent != null) {
                 doc = Jsoup.parse(htmlContent);
-                inputElement = doc.select("input[name=fb_dtsg]").first();
-                fb_dtsg = inputElement.attr("value");
-                inputElement = doc.select("input[name=jazoest]").first();
-                jazoest = inputElement.attr("value");
+                if (!htmlContent.contains("jazoest")) {
+                    System.out.println(htmlContent.contains("jazoest") + "dau ra day" + statusCode + urlRiderect);
+                }
+                inputElementFBDTSG = doc.select("input[name=fb_dtsg]").first();
+                fb_dtsg = inputElementFBDTSG.attr("value");
+                inputElementJAZOEST = doc.select("input[name=jazoest]").first();
+                jazoest = inputElementJAZOEST.attr("value");
                 mapInforDTSG.put("jazoest", jazoest);
                 mapInforDTSG.put("fb_dtsg", fb_dtsg);
             } else {
@@ -266,6 +273,8 @@ public class until {
     public static Map<String, String> scanInforGroup(HttpClient httpClient, String cookieUser, String userAgent,
             String uidGroup,
             String uidUser, String fb_dtsg, String jazoest) throws Exception {
+        Map<String, String> mapInforGr = new HashMap<>();
+
         String urlClaimGroups = "https://www.facebook.com/api/graphql/";
         String urlReferRer = "https://www.facebook.com/groups/UID";
         urlReferRer = urlReferRer.replace("UID", uidGroup);
@@ -311,28 +320,176 @@ public class until {
         String responeString = EntityUtils.toString(response.getEntity());
 
         JSONObject jsonObject;
-        if (responeString.contains("error")) {
-            responeString.replace("for (;;);", "");
+        if (responeString.contains("error2222")) {
+            // responeString.replace("for (;;);", "");
+            // jsonObject = new JSONObject(responeString);
+            // int keyError = jsonObject.getInt("error");
+            // String errorDes = jsonObject.getString("errorDescription");
+            // throw new Exception(uidUser + " |KEY ERROR: " + keyError + " |DES: " +
+            // errorDes);
+            System.out.println("Loi truy van");
+        } else {
             jsonObject = new JSONObject(responeString);
-            int keyError = jsonObject.getInt("error");
-            String errorDes = jsonObject.getString("errorDescription");
-            throw new Exception(uidUser + " |KEY ERROR: " + keyError + " |DES: " + errorDes);
+            JSONObject inforGroupsJson = jsonObject.getJSONObject("data").getJSONObject("group");
+            Boolean becomAdmin = false;
+            int memberCount = inforGroupsJson.getJSONObject("group_member_profiles").getInt("count");
+            int adminCount = inforGroupsJson.getJSONObject("admin_and_moderator_profiles").getInt("count");
+            if (!inforGroupsJson.get("if_viewer_can_claim_adminship").toString().equals("null")) {
+                becomAdmin = true;
+            }
+            Object hasBecomAdmin = inforGroupsJson.get("if_viewer_can_claim_adminship");
+            mapInforGr.put("MEMBER_COUNT", memberCount + "");
+            mapInforGr.put("ADMIN_COUNT", adminCount + "");
+            mapInforGr.put("BECOME_ADMIN", becomAdmin + "");
         }
-        jsonObject = new JSONObject(responeString);
-        JSONObject inforGroupsJson = jsonObject.getJSONObject("data").getJSONObject("group");
-        Boolean becomAdmin = false;
-        int memberCount = inforGroupsJson.getJSONObject("group_member_profiles").getInt("count");
-        int adminCount = inforGroupsJson.getJSONObject("admin_and_moderator_profiles").getInt("count");
-        if (!inforGroupsJson.get("if_viewer_can_claim_adminship").toString().equals("null")) {
-            becomAdmin = true;
-        }
-        Object hasBecomAdmin = inforGroupsJson.get("if_viewer_can_claim_adminship");
-        Map<String, String> mapInforGr = new HashMap<>();
-        mapInforGr.put("MEMBER_COUNT", memberCount + "");
-        mapInforGr.put("ADMIN_COUNT", adminCount + "");
-        mapInforGr.put("BECOME_ADMIN", becomAdmin + "");
 
         return mapInforGr;
+    }
+
+    public static Map<String, String> joinGroups(HttpClient httpClient, String cookieUser, String userAgent,
+            String uidGroup,
+            String uidUser, String fb_dtsg, String jazoest) throws ClientProtocolException, IOException {
+        Map<String, String> mapInforJoinGr = new HashMap<>();
+
+        String urlJoinGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlJoinGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookieUser);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "GroupCometJoinForumMutation");
+        String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=r&__hs=19665.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__rev=1009699624&__s=vcvfy5:nmdpew:x1jr31&__hsi=7297686057724975740&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&lsd=9nMBfKlNLoTNd_AMdfxW30&__aaid=0&__spin_b=trunk&qpl_active_flow_ids=431626709&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupCometJoinForumMutation&variables={\"feedType\":\"DISCUSSION\",\"groupID\":\"GROUPIDD\",\"imageMediaType\":\"image/x-auto\",\"input\":{\"action_source\":\"GROUP_MALL\",\"attribution_id_v2\":\"CometGroupMembersAdminsRoot.react,comet.group.members.admins,via_cold_start,1699124943073,395812,,\",\"group_id\":\"GROUPIDD\",\"group_share_tracking_params\":{\"app_id\":\"2220391788200892\",\"exp_id\":\"undefined\",\"is_from_share\":false},\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"1\"},\"inviteShortLinkKey\":null,\"isChainingRecommendationUnit\":false,\"scale\":1,\"source\":\"GROUP_MALL\",\"renderLocation\":\"group_mall\",\"__relay_internal__pv__GroupsCometGroupChatLazyLoadLastMessageSnippetrelayprovider\":false}&server_timestamps=true&doc_id=7207621629270215&fb_api_analytics_tags=[\"qpl_active_flow_ids=431626709\"]";
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity = new StringEntity(requestBody);
+        httpPost.setEntity(entity);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
+        String responeString = EntityUtils.toString(response.getEntity());
+
+        JSONObject jsonObject;
+        mapInforJoinGr.put("UIDUSER", uidUser);
+        mapInforJoinGr.put("UIDGROUP", uidGroup);
+        if (statusCode != 200) {
+            mapInforJoinGr.put("STATUS", "false");
+            mapInforJoinGr.put("MESSAGE", statusCode + " Loi join group chua check");
+            return mapInforJoinGr;
+        }
+        if (responeString.contains("errors")) {
+
+            jsonObject = new JSONObject(responeString);
+            JSONArray arrErrors = jsonObject.getJSONArray("errors");
+            String errorSummary = arrErrors.getJSONObject(0).getString("summary") != null
+                    ? arrErrors.getJSONObject(0).getString("summary")
+                    : "Loi chua check duoc, khong co sumary";
+            mapInforJoinGr.put("STATUS", "false");
+            mapInforJoinGr.put("MESSAGE", errorSummary);
+
+            return mapInforJoinGr;
+
+        } else if (responeString.contains("group_request_to_join") && responeString.contains("viewer")) {
+            mapInforJoinGr.put("STATUS", "true");
+            return mapInforJoinGr;
+
+        } else {
+            mapInforJoinGr.put("STATUS", "false");
+            mapInforJoinGr.put("MESSAGE", "Loi join groups until chua check");
+            return mapInforJoinGr;
+        }
+    }
+
+    public static Set<String> getGroupsJoined(HttpClient httpClient, String cookieUser, String userAgent,
+            String uidUser, int count, String fb_dtsg, String jazoest) throws Exception {
+        Set<String> setGroupsJoined = new HashSet<>();
+        String urlGraph = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/joins/?nav_source=tab";
+        HttpPost httpPost = new HttpPost(urlGraph);
+        Header cookieHeader = new BasicHeader("Cookie", cookieUser);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "GroupsCometAllJoinedGroupsSectionPaginationQuery");
+        // httpPost.setHeader("x-fb-lsd", "nwQfcZOVnWskPHqmYflgzK");
+        String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=v&__hs=19680.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__rev=1009980116&__hsi=7303048037921209054&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__aaid=0&__spin_r=1009980116&__spin_b=trunk&__spin_t=1700373375&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAllJoinedGroupsSectionPaginationQuery&variables={\"count\":COUNT,\"cursor\":null,\"ordering\":[\"viewer_added\"],\"scale\":1}&server_timestamps=true&doc_id=6009728632468556";
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("COUNT", count + "");
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity = new StringEntity(requestBody);
+        httpPost.setEntity(entity);
+        HttpResponse response = httpClient.execute(httpPost);
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
+        String responeString = EntityUtils.toString(response.getEntity());
+        // if (responeString.contains("error") || statusCode != 200) {
+        // throw new Exception("Loi get list groups join");
+        // }
+
+        System.out.println("___________________________");
+        System.out.println(responeString.contains("error"));
+        System.out.println(statusCode);
+        System.out.println(responeString);
+        System.out.println("___________________________");
+
+        JSONObject jsonObject = new JSONObject(responeString);
+        JSONArray arrayGroupsJoined = new JSONArray(
+                jsonObject.getJSONObject("data").getJSONObject("viewer").getJSONObject("all_joined_groups")
+                        .getJSONObject("tab_groups_list").getJSONArray("edges"));
+        for (int i = 0; i < arrayGroupsJoined.length(); i++) {
+            JSONObject node = arrayGroupsJoined.getJSONObject(i).getJSONObject("node");
+            String id = node.getString("id");
+            String name = node.getString("name");
+            String inforGroup = id + "|name: " + name;
+            setGroupsJoined.add(inforGroup);
+        }
+        return setGroupsJoined;
+
     }
 
 }

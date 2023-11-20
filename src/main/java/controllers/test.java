@@ -1,74 +1,67 @@
 package controllers;
 
-import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
-import org.json.JSONArray;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.UUID;
+
 public class test {
-    public static void main(String[] args) throws IOException {
-        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups.txt";
-        ArrayList<String> dataUIDSplit = splitUID(ContainsVariable.count_UIDCheck, fileUID);
-        System.out.println(dataUIDSplit);
 
-        ArrayList<String> arlist = new ArrayList<>();
-        BufferedReader reader = new BufferedReader(new FileReader(
-                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt"));
-        String line = null;
-        while ((line = reader.readLine()) != null) {
-            if (!line.contains("members: undefined")) {
-                arlist.add(line);
-            }
-        }
+    public static void main(String[] args) {
+        String imageUrl = "URL_CUA_ANH"; // Thay thế URL_CUA_ANH bằng URL thực tế của ảnh bạn muốn tải về.
 
-        try (PrintWriter writer = new PrintWriter(
-                new OutputStreamWriter(
-                        new FileOutputStream(
-                                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUnique.txt", true),
-                        StandardCharsets.UTF_8))) {
-            for (String UID : dataUIDSplit) {
-                writer.println(UID);
-                writer.flush();
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            for (int i = 0; i <= 20000; i++) {
+                HttpGet httpGet = new HttpGet(
+                        "https://this-person-does-not-exist.com/new?time=1699073374041&gender=male&age=26-35&etnic=black");
+                // HttpGet httpGet = new HttpGet("https://thispersondoesnotexist.com/");
+                HttpResponse response = httpClient.execute(httpGet);
+                HttpEntity entity = response.getEntity();
+                // Phần này thêm vào cho web khác
+                String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
+                JSONObject json = new JSONObject(htmlContent);
+                String url = json.getString("src");
+                String fullURL = "https://this-person-does-not-exist.comTEPP";
+                fullURL = fullURL.replace("TEPP", url);
+                httpGet = new HttpGet(fullURL);
+                response = httpClient.execute(httpGet);
+                entity = response.getEntity();
+                // Phần này thêm vào cho web khác
+
+                if (entity != null) {
+                    // Lấy dữ liệu của ảnh từ response
+                    byte[] imageBytes = EntityUtils.toByteArray(entity);
+
+                    // Tạo tên tệp duy nhất dựa trên thời gian và UUID
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
+                    String timestamp = sdf.format(new Date());
+                    String randomId = UUID.randomUUID().toString();
+                    String fileName = "D:\\TEMPPPPPPPPPPPPPPPPPPPPP\\Anh2\\image_" + timestamp + "_" + randomId
+                            + ".jpg";
+
+                    // Định đường dẫn lưu ảnh
+                    File imageFile = new File(fileName);
+
+                    // Ghi dữ liệu ảnh vào tệp
+                    try (FileOutputStream fos = new FileOutputStream(imageFile)) {
+                        fos.write(imageBytes);
+                    }
+
+                    System.out.println("Đã tải ảnh thành công và lưu vào: " + imageFile.getAbsolutePath());
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();
         }
-
     }
-
-    public static ArrayList<String> splitUID(int lineSplit, String path) throws IOException {
-        BufferedReader reader = new BufferedReader(new FileReader(path));
-        String line;
-        String currentPartUID = "";
-        ArrayList<String> partsUID = new ArrayList<>();
-        int lineCount = 0;
-        while (true) {
-            line = reader.readLine();
-            if (line == null) {
-                partsUID.add(currentPartUID);
-                break;
-            }
-            currentPartUID += line + "|";
-            lineCount++;
-            if (lineCount == lineSplit) {
-                partsUID.add(currentPartUID);
-                currentPartUID = "";
-                lineCount = 0;
-            }
-
-        }
-        reader.close();
-        return partsUID;
-    }
-
 }

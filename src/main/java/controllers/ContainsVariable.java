@@ -9,7 +9,7 @@ public class ContainsVariable {
 
     // ScanUID
 
-    public static int threadRequestScanUID = 100;
+    public static int threadRequestScanUID = 3;
     public static int numberPageGetUID = 50;
     public static int minDelayScanUID = 5000;
     public static int maxDelayScanUID = 40000;
@@ -20,20 +20,20 @@ public class ContainsVariable {
     // Scan Infor Groups
 
     public static boolean useRandomUserAgentScanInfor = false;
-    public static int threadRequestScanInforGroups = 1000;
-    public static int memberCountInGroups = 25000;
-    public static int count_UIDCheck = 150;
-    public static int minDelayScanInfor = 100;
-    public static int maxDelayScamInfor = 1000;
+    public static int threadRequestScanInforGroups = 60;
+    public static int memberCountInGroups = 10000;
+    public static int count_UIDCheck = 15000;
+    public static int minDelayScanInfor = 300;
+    public static int maxDelayScamInfor = 1200;
     public static int countMembersGetName = 50000;
 
     // Claim Groups
     public static boolean useRandomUserAgentClaimGroups = false;
     public static boolean usePRoxyClaimGroups = true;
-    public static int threadRequestJoinAndClaimGroups = 50;
-    public static int numberOfGroupsNeededToJoin = 1;
+    public static int threadRequestJoinAndClaimGroups = 500;
+    public static int numberOfGroupsNeededToJoin = 7;
     public static int minDelay = 5000;
-    public static int maxDelay = 20000;
+    public static int maxDelay = 35000;
 
     // GetToken
     public static boolean useRandomUserAgentGetToken = false;
