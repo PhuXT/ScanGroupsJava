@@ -1,67 +1,101 @@
 package controllers;
 
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
-import org.json.JSONObject;
-
-import java.io.File;
-import java.io.FileOutputStream;
+import java.awt.AWTException;
+import java.awt.Robot;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.UUID;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.awt.MouseInfo;
+import java.awt.Point;
 
 public class test {
+    public static void main(String[] args) throws InterruptedException {
+        ArrayList<String> listKeyWords = FileIO
+                .ConverFileToList("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWordNotFind.txt");
 
-    public static void main(String[] args) {
-        String imageUrl = "URL_CUA_ANH"; // Thay thế URL_CUA_ANH bằng URL thực tế của ảnh bạn muốn tải về.
+        for (int i = 0; i < listKeyWords.size(); i++) {
+            try {
+                // Tạo đối tượng Robot
+                Robot robot = new Robot();
 
-        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            for (int i = 0; i <= 20000; i++) {
-                HttpGet httpGet = new HttpGet(
-                        "https://this-person-does-not-exist.com/new?time=1699073374041&gender=male&age=26-35&etnic=black");
-                // HttpGet httpGet = new HttpGet("https://thispersondoesnotexist.com/");
-                HttpResponse response = httpClient.execute(httpGet);
-                HttpEntity entity = response.getEntity();
-                // Phần này thêm vào cho web khác
-                String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
-                JSONObject json = new JSONObject(htmlContent);
-                String url = json.getString("src");
-                String fullURL = "https://this-person-does-not-exist.comTEPP";
-                fullURL = fullURL.replace("TEPP", url);
-                httpGet = new HttpGet(fullURL);
-                response = httpClient.execute(httpGet);
-                entity = response.getEntity();
-                // Phần này thêm vào cho web khác
+                // Đặt tọa độ mới cho chuột (161.0, 133.0)
+                double targetX = 161.0;
+                double targetY = 133.0;
 
-                if (entity != null) {
-                    // Lấy dữ liệu của ảnh từ response
-                    byte[] imageBytes = EntityUtils.toByteArray(entity);
+                Thread.sleep(10000);
+                // Di chuyển chuột đến vị trí mới và thực hiện click chuột trái
+                moveMouseAndClick(robot, targetX, targetY);
+                // Xóa text trong ô tìm kiếm
+                robot.keyPress(KeyEvent.VK_CONTROL);
+                robot.keyPress(KeyEvent.VK_A);
+                robot.keyRelease(KeyEvent.VK_A);
+                robot.keyRelease(KeyEvent.VK_CONTROL);
+                Thread.sleep(1000);
+                robot.keyPress(KeyEvent.VK_BACK_SPACE);
+                robot.keyRelease(KeyEvent.VK_BACK_SPACE);
 
-                    // Tạo tên tệp duy nhất dựa trên thời gian và UUID
-                    SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
-                    String timestamp = sdf.format(new Date());
-                    String randomId = UUID.randomUUID().toString();
-                    String fileName = "D:\\TEMPPPPPPPPPPPPPPPPPPPPP\\Anh2\\image_" + timestamp + "_" + randomId
-                            + ".jpg";
+                String textToType = listKeyWords.get(i);
+                typeText(robot, textToType);
+                Thread.sleep(5000);
+                // Di chuyen den tim kiem
+                // 1229.0 192.0
 
-                    // Định đường dẫn lưu ảnh
-                    File imageFile = new File(fileName);
+                moveMouseAndClick(robot, 484.0, 128.0);
+                Thread.sleep(15000);
 
-                    // Ghi dữ liệu ảnh vào tệp
-                    try (FileOutputStream fos = new FileOutputStream(imageFile)) {
-                        fos.write(imageBytes);
-                    }
+                // Di chuyen den luu file
+                moveMouseAndClick(robot, 1229.0, 192.0);
+                Thread.sleep(5000);
+                typeText(robot, i + "");
+                robot.keyPress(KeyEvent.VK_ENTER);
+                robot.keyRelease(KeyEvent.VK_ENTER);
+                Thread.sleep(5000);
+                robot.keyPress(KeyEvent.VK_ENTER);
+                robot.keyRelease(KeyEvent.VK_ENTER);
 
-                    System.out.println("Đã tải ảnh thành công và lưu vào: " + imageFile.getAbsolutePath());
-                }
+            } catch (AWTException e) {
+                e.printStackTrace();
             }
+        }
+    }
+
+    private static void moveMouseAndClick(Robot robot, double targetX, double targetY) {
+        robot.mouseMove((int) targetX, (int) targetY);
+        robot.mousePress(InputEvent.BUTTON1_MASK);
+        robot.mouseRelease(InputEvent.BUTTON1_MASK);
+    }
+
+    private static void typeText(Robot robot, String text) {
+        for (char c : text.toCharArray()) {
+            int keyCode = KeyEvent.getExtendedKeyCodeForChar(c);
+            if (keyCode != KeyEvent.VK_UNDEFINED) {
+                // Nhấn và thả nút tương ứng với mã phím
+                robot.keyPress(keyCode);
+                robot.keyRelease(keyCode);
+
+                // Đợi một khoảng thời gian ngắn giữa các ký tự (50 milliseconds)
+                robot.delay(50);
+            }
+        }
+    }
+
+    public static ArrayList<String> ConverFileToList(String Path) {
+        Path pathFile = Paths.get(Path);
+        ArrayList<String> list = new ArrayList<>();
+        try (BufferedReader reader = Files.newBufferedReader(pathFile)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                list.add(line);
+            }
+            return list;
         } catch (IOException e) {
             e.printStackTrace();
         }
+        return list;
     }
 }

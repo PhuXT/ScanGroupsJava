@@ -16,6 +16,11 @@ public class getUIDNoAdminNotChecked {
     }
 
     private static void timUIDChuaCheckInfo() {
+        // String filePath1 =
+        // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups.txt";
+        // String filePath2 =
+        // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
+
         String filePath1 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdminAll.txt";
         String filePath2 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdminCheckedAll.txt";
 
@@ -29,7 +34,7 @@ public class getUIDNoAdminNotChecked {
             try {
                 uid = line.split("\\|")[1].split(": ")[1];
             } catch (Exception e) {
-                uid = line;
+                continue;
             }
             lineSetFile2.add(uid);
         }

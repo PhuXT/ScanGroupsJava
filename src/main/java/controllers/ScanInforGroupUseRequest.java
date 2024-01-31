@@ -10,6 +10,8 @@ import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Map;
@@ -110,8 +112,9 @@ public class ScanInforGroupUseRequest implements Runnable {
         int flagCookieToken = 0;
         int flagProxy = 0;
 
-        ArrayList<ArrayList<String>> dataUIDSplit = splitUID(ContainsVariable.count_UIDCheck, fileUID);
-        for (int i = 0; i < dataUIDSplit.size(); i++) {
+        ArrayList<ArrayList<String>> dataUIDSplit = splitUID(cookies.size(), fileUID);
+        System.out.println(dataUIDSplit.size());
+        for (int i = 0; i < cookies.size(); i++) {
             if (flagCookieToken == (cookies.size() - 1)) {
                 flagCookieToken = 0;
             }
@@ -140,7 +143,7 @@ public class ScanInforGroupUseRequest implements Runnable {
         String uidUser = "";
         Random random = new Random();
         String threadName = Thread.currentThread().getName();
-        int flag = random.nextInt(100) + 100;
+        int flag = random.nextInt(100) + 150;
 
         System.out.println(threadName + " start scanning " + this.dataUID.size());
         try {
@@ -195,7 +198,7 @@ public class ScanInforGroupUseRequest implements Runnable {
 
                 try {
                     System.out.println(threadName + "| " + uidUser + " is in sleep mode...");
-                    until.randomSleep(50000, 80000);
+                    until.randomSleep(10000, 40000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
@@ -208,9 +211,17 @@ public class ScanInforGroupUseRequest implements Runnable {
 
     }
 
-    public static ArrayList<ArrayList<String>> splitUID(int lineSplit, String path) throws IOException {
+    public static ArrayList<ArrayList<String>> splitUID(int countCookies, String path) throws IOException {
+
         BufferedReader reader = new BufferedReader(new FileReader(path));
+        int lineOfFile = (int) reader.lines().count();
+        System.out.println(lineOfFile);
+        countCookies = (int) Math.ceil(lineOfFile / countCookies);
+        System.out.println(countCookies);
         String line;
+        reader.close();
+        reader = new BufferedReader(new FileReader(path));
+
         ArrayList<String> listCurrentPartUID = new ArrayList<>();
         ArrayList<ArrayList<String>> partsUID = new ArrayList<>();
         int lineCount = 0;
@@ -222,7 +233,7 @@ public class ScanInforGroupUseRequest implements Runnable {
             }
             listCurrentPartUID.add(line);
             lineCount++;
-            if (lineCount == lineSplit) {
+            if (lineCount == countCookies) {
                 partsUID.add(new ArrayList<>(listCurrentPartUID));
 
                 listCurrentPartUID = new ArrayList<>();

@@ -1,102 +1,73 @@
 package controllers;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.ArrayList;
+import java.io.*;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 public class getUIDNotChecked {
     public static void main(String[] args) {
-        // timUIDNoAdminChuaClaim();
-        timUIDChuaCheckInfo();
-    }
+        // String fileUIDAll =
+        // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
+        String fileUIDAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAllViet.txt";
 
-    // private static void timUIDNoAdminChuaClaim() {
-    // String filePath1 =
-    // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataNoAdminUniqe.txt";
-    // String filePath2 =
-    // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\UIDCheckeAdmin.txt";
+        // String fileInforAll =
+        // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
 
-    // List<String> linesFile1 = readLinesFromFile(filePath1);
-    // List<String> linesFile2 = readLinesFromFile(filePath2);
+        // InforGroupsViet
+        // DataUIDAllViet
+        String fileInforAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsViet.txt";
 
-    // // Check
-    // Set<String> linesSetFile2 = new HashSet<>(linesFile2);
-    // List<String> uniqueLinesFile1 = new ArrayList<>();
+        String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoInfos.txt";
 
-    // for (String line : linesFile1) {
-    // if (!linesSetFile2.contains(line)) {
-    // uniqueLinesFile1.add(line);
-    // }
-    // }
-    // String outputFile =
-    // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataNoAdminNotChecked.txt";
-    // writeLinesToFile(outputFile, uniqueLinesFile1);
-    // }
+        try {
+            Set<String> linesInB = readLinesFromInfoAll(fileInforAll);
 
-    private static void timUIDChuaCheckInfo() {
-        // DataUIDVietUS.txt
-        String filePath1 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
-        String filePath2 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
+            try (BufferedReader readerA = new BufferedReader(new FileReader(fileUIDAll));
+                    BufferedWriter writer = new BufferedWriter(new FileWriter(outputFilePath))) {
 
-        List<String> linesFile1 = readLinesFromFile(filePath1);
-        List<String> linesFile2 = readLinesFromFile(filePath2);
-        Set<String> lineSetFile2 = new HashSet<>();
-        ;
-        List<String> uniqueLinesFile1 = new ArrayList<>();
-        for (String line : linesFile2) {
-            String uid;
-            try {
-                uid = line.split("\\|")[0];
-            } catch (Exception e) {
-                uid = line;
+                String line;
+                int lineCount = 0;
+                while ((line = readerA.readLine()) != null) {
+                    if (!linesInB.contains(line)) {
+                        writer.write(line);
+                        writer.newLine();
+                    }
+
+                    // Flush the buffer after a certain number of lines to avoid memory issues
+                    lineCount++;
+                    if (lineCount % 1000 == 0) {
+                        writer.flush();
+                    }
+                }
+                // Flush the buffer for the remaining lines
+                writer.flush();
             }
-            lineSetFile2.add(uid);
-        }
-        for (String line : linesFile1) {
-            if (!lineSetFile2.contains(line)) {
-                uniqueLinesFile1.add(line);
-            }
-        }
-        Set<String> data = new HashSet<>(uniqueLinesFile1);
-        String outputFile = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoInfos.txt";
-        writeLinesToFile2(outputFile, (HashSet<String>) data);
-    }
 
-    private static List<String> readLinesFromFile(String filePath) {
-        List<String> lines = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                lines.add(line);
-            }
+            System.out.println("Comparison completed. Results saved to " + outputFilePath);
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private static Set<String> readLines(String filePath) throws IOException {
+        Set<String> lines = new HashSet<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                lines.add(line);
+            }
         }
         return lines;
     }
 
-    private static void writeLinesToFile(String filePath, List<String> lines) {
-        try (FileWriter writer = new FileWriter(filePath)) {
-            for (String line : lines) {
-                writer.write(line + System.lineSeparator());
+    private static Set<String> readLinesFromInfoAll(String filePath) throws IOException {
+        Set<String> lines = new HashSet<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                lines.add(line.split("\\|")[0].trim());
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         }
-    }
-
-    private static void writeLinesToFile2(String filePath, HashSet<String> lines) {
-        try (FileWriter writer = new FileWriter(filePath)) {
-            for (String line : lines) {
-                writer.write(line + System.lineSeparator());
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        return lines;
     }
 }

@@ -1,9 +1,11 @@
 package controllers;
 
 import java.io.BufferedReader;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
@@ -38,6 +40,7 @@ public class RequestScanUID implements Runnable {
     private String proxy;
     private String keyWords;
     private static final Object fileLock = new Object();
+    private ArrayList<String> listKeyWord;
 
     private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
     public static String pathNameGroups = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt";
@@ -62,6 +65,10 @@ public class RequestScanUID implements Runnable {
         return this.keyWords;
     }
 
+    public ArrayList<String> getListKeyWord() {
+        return this.listKeyWord;
+    }
+
     public String getProxy() {
         return this.proxy;
     }
@@ -72,21 +79,28 @@ public class RequestScanUID implements Runnable {
         this.keyWords = keyWords;
     }
 
+    public RequestScanUID(String cookie, String proxy, ArrayList<String> listKeyWords) throws IOException {
+        this.cookie = cookie;
+        this.proxy = proxy;
+        this.listKeyWord = listKeyWords;
+    }
+
     public static void main(String[] args) throws IOException {
         String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanUID.txt";
-        String fileKeyWords = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWords.txt";
+        String fileKeyWords = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWordsMFB.txt";
         String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
-        ArrayList<String> listKeyWords = FileIO.ConverFileToList(fileKeyWords);
+        // ArrayList<String> listKeyWords = FileIO.ConverFileToList(fileKeyWords);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
+        ArrayList<ArrayList<String>> listKeyWord = splitUID(ContainsVariable.countKeyWordCheck, fileKeyWords);
 
         ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestScanUID);
         // int flagProxy = 0;
 
-        for (int i = 0; i < listKeyWords.size(); i++) {
+        for (int i = 0; i < cookies.size(); i++) {
             Random random = new Random();
             int randomIndexPRoxy = random.nextInt(proxies.size());
-            Runnable worker = new RequestScanUID(cookies.get(i), proxies.get(randomIndexPRoxy), listKeyWords.get(i));
+            Runnable worker = new RequestScanUID(cookies.get(i), proxies.get(randomIndexPRoxy), listKeyWord.get(i));
             executor.execute(worker);
         }
 
@@ -103,6 +117,7 @@ public class RequestScanUID implements Runnable {
         String uidUser = "";
         String cookieUser = "";
         String userAgent = "";
+        ArrayList<String> dataNameGroups = new ArrayList<>();
 
         try {
             Map<String, String> mapInfosAccount = until.getCookie(this.cookie);
@@ -117,12 +132,12 @@ public class RequestScanUID implements Runnable {
         httpClient = until.configHTTPClient(httpClient, proxy);
 
         try {
-
-            String[] listKeyWords = this.getKeyWords().split("\\|");
-            for (String key : listKeyWords) {
+            System.out.println(this.getListKeyWord());
+            for (String key : this.getListKeyWord()) {
                 until.randomSleep(ContainsVariable.minDelayScanUID, ContainsVariable.maxDelayScanUID);
                 Set<String> setUIDGroups = getUIDGroups(httpClient, cookieUser, key, userAgent, uidUser);
-                System.out.println(threadName + " " + uidUser + " receive " + setUIDGroups.size() + " UID");
+                System.out.println(
+                        threadName + " " + uidUser + " receive " + setUIDGroups.size() + " UID + KEYWORD:" + key);
                 synchronized (fileLock) {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
@@ -266,11 +281,44 @@ public class RequestScanUID implements Runnable {
                 currentPage++;
             } else {
                 System.out.println(uidUser + " searching limited " + currentPage + " page");
+                until.logger(uidUser + "Khong tim thay see more perpage \n" + document);
                 break;
             }
+            System.out.println(uidUser + " Tim thay" + setUIDGroups.size());
+
         }
 
         return setUIDGroups;
+    }
+
+    public static ArrayList<ArrayList<String>> splitUID(int lineSplit, String path) throws IOException {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(
+                new FileInputStream(path), "UTF-8"));
+        String line;
+        ArrayList<String> listCurrentPartUID = new ArrayList<>();
+        ArrayList<ArrayList<String>> partsUID = new ArrayList<>();
+        int lineCount = 0;
+        while (true) {
+            line = reader.readLine();
+            if (line == null) {
+
+                partsUID.add(new ArrayList<>(listCurrentPartUID));
+                break;
+            }
+
+            listCurrentPartUID.add(line);
+            lineCount++;
+            if (lineCount == lineSplit) {
+                partsUID.add(new ArrayList<>(listCurrentPartUID));
+
+                listCurrentPartUID = new ArrayList<>();
+
+                lineCount = 0;
+            }
+
+        }
+        reader.close();
+        return partsUID;
     }
 
 }

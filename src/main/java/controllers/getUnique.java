@@ -22,9 +22,15 @@ public class getUnique {
         // DataUIDNoAdminAll
         // KeyWords
         // GroupsReCheckedAdmins
-        // temp
+        // NameGroups
+        // DataUIDNoInfos
+        // NameVietNam
+        // DataUIDNoInfos
+        // KeyWordNotFind
+        // out
+        // DataUIDGood
         String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUnique.txt";
-        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
+        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAllViet.txt";
 
         // Check DataNoAdmin Unique
         // writer = new PrintWriter(new OutputStreamWriter(new

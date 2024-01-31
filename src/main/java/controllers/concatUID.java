@@ -1,44 +1,27 @@
 package controllers;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
-
-import com.google.common.base.Utf8;
+import java.io.*;
 
 public class concatUID {
-    public static void main(String[] args) throws IOException {
-        PrintWriter witer = new PrintWriter(
-                new FileWriter("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt", true));
-        ArrayList<String> arrUID = new ArrayList<>();
-        for (int i = 1; i <= 18; i++) {
-            String linkFileUID = "D:\\TEMPPPPPPPPPPPPPPPPPPPPP\\nameFile.txt";
+    public static void main(String[] args) {
+        String outputFilePath = "./out.txt";
 
-            linkFileUID = linkFileUID.replace("nameFile", i + "");
-            System.out.println(linkFileUID);
-            BufferedReader reader = new BufferedReader(new FileReader(linkFileUID));
-            String line;
-            while ((line = reader.readLine()) != null) {
-                arrUID.add(line);
+        try (PrintWriter outputFileWriter = new PrintWriter(outputFilePath)) {
+            for (int i = 0; i <= 1000; i++) {
+                String inputFilePath = "D:\\TEMPPPPPPPPPPPPPPPPPPPPP\\" + i + ".txt";
+                try (BufferedReader inputFileReader = new BufferedReader(new FileReader(inputFilePath))) {
+                    String line;
+                    while ((line = inputFileReader.readLine()) != null) {
+                        outputFileWriter.println(line);
+                    }
+                } catch (FileNotFoundException e) {
+                    System.out.println("File " + inputFilePath + " không tồn tại. Bỏ qua.");
+                }
             }
-            reader.close();
-
+            System.out.println("Nối tất cả các file thành công. Kết quả được lưu trong " + outputFilePath);
+        } catch (IOException e) {
+            System.out.println("Đã xảy ra lỗi khi ghi vào file đầu ra.");
+            e.printStackTrace();
         }
-        System.out.println(arrUID.size());
-        Set<String> setUID = new HashSet<>(arrUID);
-
-        System.out.println(setUID.size());
-        witer.println();
-
-        for (String uid : setUID) {
-            witer.println(uid);
-        }
-        witer.close();
-
     }
 }

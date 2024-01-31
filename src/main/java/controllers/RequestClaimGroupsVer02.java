@@ -117,23 +117,40 @@ public class RequestClaimGroupsVer02 implements Runnable {
             // System.out.println(uidUser + " get fb_dtsg success");
 
             // Ngam trong facebook
-            until.randomSleep(30000, 60000);
+            until.randomSleep(10000, 60000);
             // End Ngam
 
             if (this.getListUIDNoAdmins() == "") {
-                Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser, userAgent, uidUser, fb_dtsg,
-                        jazoest);
+                // Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser,
+                // userAgent, uidUser, fb_dtsg,
+                // jazoest);
+                Set<String> setGroupsReCheck = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
+                        userAgent,
+                        uidUser, 3000,
+                        fb_dtsg, jazoest);
+                System.out.println(uidUser + " RECHECK " + setGroupsReCheck.size());
                 Map<String, String> mapInforGroup = new HashMap<>();
                 for (String gr : setGroupsReCheck) {
+                    // Neu Lay Ra tat ca groups cung luc thi them code nay
+                    gr = gr.split("\\|")[0];
+                    // Neu Lay Ra tat ca groups cung luc thi them code nay
 
-                    until.randomSleep(7000, 1500);
-                    mapInforGroup = until.scanInforGroup(httpClient, cookieUser, userAgent, gr,
-                            uidUser, fb_dtsg, jazoest);
+                    until.randomSleep(500, 10000);
+                    try {
+                        mapInforGroup = until.scanInforGroup(httpClient, cookieUser, userAgent, gr,
+                                uidUser, fb_dtsg, jazoest);
+                    } catch (Exception e) {
+                        e.getMessage();
+                        e.printStackTrace();
+                        continue;
+                    }
+
                     if (mapInforGroup.get("BECOME_ADMIN").contains("true")) {
                         hasButtonBecomAdmin = "co nut";
-                        until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
+                        until.randomSleep(ContainsVariable.minDelayClaimAdmin, ContainsVariable.maxDelayClaimAdmin);
                         statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
                                 jazoest);
+                        System.out.println("Loi o day2");
 
                     } else {
                         statusCheckAdmin = "Khong nut";
@@ -169,7 +186,7 @@ public class RequestClaimGroupsVer02 implements Runnable {
                     statusJoinGroup = joinGroups(httpClient, arrUIDGroup[i], uidUser, cookieUser, userAgent, fb_dtsg,
                             jazoest);
                     if (statusJoinGroup == "true") {
-                        until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
+                        until.randomSleep(ContainsVariable.minDelayClaimAdmin, ContainsVariable.maxDelayClaimAdmin);
                         statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i], uidUser, cookieUser, userAgent,
                                 fb_dtsg, jazoest);
                         if (statusCheckAdmin == "khong xac dinh") {
@@ -203,11 +220,16 @@ public class RequestClaimGroupsVer02 implements Runnable {
 
                 // Sau khi join Recheck lai
                 until.randomSleep(3000, 15000);
-                Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser, userAgent, uidUser, fb_dtsg,
-                        jazoest);
+                // Set<String> setGroupsReCheck = getUIDGroupsJoined(httpClient, cookieUser,
+                // userAgent, uidUser, fb_dtsg,
+                // jazoest);
+                Set<String> setGroupsReCheck = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
+                        userAgent,
+                        uidUser, 3000,
+                        fb_dtsg, jazoest);
                 System.out.println(uidUser + " ReCheck " + setGroupsReCheck.size());
                 for (String gr : setGroupsReCheck) {
-                    until.randomSleep(ContainsVariable.minDelay, ContainsVariable.maxDelay);
+                    until.randomSleep(ContainsVariable.minDelayClaimAdmin, ContainsVariable.maxDelayClaimAdmin);
                     statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
                             jazoest);
                     if (statusCheckAdmin == "khong xac dinh") {
@@ -238,6 +260,7 @@ public class RequestClaimGroupsVer02 implements Runnable {
 
         } catch (Exception e) {
             System.out.println(uidUser + "|" + e.getMessage());
+            e.printStackTrace();
         }
     }
 
