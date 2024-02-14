@@ -16,7 +16,7 @@ public class ContainsVariable {
     public static boolean isPublic = true;
     public static boolean useProxyScanUID = false;
     public static int countUID = 60;
-    public static int countKeyWordCheck = 20;
+    public static int countKeyWordCheck = 25;
 
     // Scan Infor Groups
 
@@ -34,10 +34,10 @@ public class ContainsVariable {
     public static boolean useRandomUserAgentClaimGroups = false;
     public static boolean usePRoxyClaimGroups = false;
     public static int threadRequestJoinAndClaimGroups = 5000;
-    public static int numberOfGroupsNeededToJoin = 5;
-    public static int minDelayClaimAdmin = 20000;
-    public static int maxDelayClaimAdmin = 60000;
-    public static int minDelayJoin = 120000;
+    public static int numberOfGroupsNeededToJoin = 3;
+    public static int minDelayClaimAdmin = 50000;
+    public static int maxDelayClaimAdmin = 100000;
+    public static int minDelayJoin = 150000;
     public static int maxDelayJoin = 300000;
 
     // GetToken

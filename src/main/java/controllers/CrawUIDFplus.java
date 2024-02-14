@@ -21,7 +21,7 @@ public class CrawUIDFplus {
         ArrayList<String> listKeyWords = FileIO
                 .ConverFileToList("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWordNotFind.txt");
 
-        for (int i = 266; i < listKeyWords.size(); i++) {
+        for (int i = 433; i < listKeyWords.size(); i++) {
             try {
                 // Tạo đối tượng Robot
                 Robot robot = new Robot();

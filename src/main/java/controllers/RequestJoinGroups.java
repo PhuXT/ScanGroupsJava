@@ -114,7 +114,35 @@ public class RequestJoinGroups implements Runnable {
         String jazoest;
         String fb_dtsg;
         try {
-            mapInforDTSG = until.getFBDTSG(httpClient, cookie, userAgent);
+            // mapInforDTSG = until.getFBDTSG(httpClient, cookie, userAgent);
+            mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent, "https://mbasic.facebook.com");
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                randomSleep(5000, 10000);
+
+                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+                        "https://mbasic.facebook.com/profile.php");
+                System.out.println(uidUser + " Khong lay dc dtsg 1");
+
+            }
+
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                randomSleep(5000, 10000);
+
+                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+                        "https://mbasic.facebook.com/messages");
+                System.out.println(uidUser + " Khong lay dc dtsg 2");
+
+            }
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                randomSleep(5000, 10000);
+
+                System.out.println(uidUser + " Khong lay dc dtsg 3");
+
+                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+                        "https://mbasic.facebook.com/groups/709664864591915");
+
+            }
+
             jazoest = mapInforDTSG.get("jazoest");
             fb_dtsg = mapInforDTSG.get("fb_dtsg");
             // System.out.println(uidUser + " get fb_dtsg success");
@@ -177,13 +205,19 @@ public class RequestJoinGroups implements Runnable {
                                 statusCheckAdmin += "|members: " + memberCount;
                                 // invite 92 "61555687337638"
                                 try {
-                                    randomSleep(1000, 10000);
-                                    boolean statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                    randomSleep(5000, 10000);
+                                    boolean statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
+                                            userAgent,
                                             fb_dtsg, jazoest, uidUser, "61555687337638", gr);
+                                    randomSleep(5000, 10000);
+
+                                    until.inviteAdmin(httpClient, cookieUser,
+                                            userAgent,
+                                            fb_dtsg, jazoest, uidUser, "100010096576195", gr);
                                     statusCheckAdmin += "|invited Admin:" + statusCheckAdmin;
                                     System.out.println(uidUser + "| " + gr + "| " + statusCheckAdmin);
                                     // check location
-                                    randomSleep(1000, 10000);
+                                    randomSleep(5000, 10000);
                                     String locationGroup = getLocationsGroup(httpClient, gr, uidUser,
                                             cookieUser, userAgent, fb_dtsg, jazoest);
                                     System.out.println(gr + "location");
@@ -194,6 +228,8 @@ public class RequestJoinGroups implements Runnable {
                                 } catch (Exception e) {
                                     System.out.println(uidUser + "lay thong tim group loi");
                                 }
+
+                                // end Invited
 
                             }
 
@@ -223,7 +259,7 @@ public class RequestJoinGroups implements Runnable {
 
                     }
 
-                    until.randomSleep(300000, 600000);
+                    until.randomSleep(200000, 600000);
 
                 }
                 // Phần khi có nhóm để join
@@ -238,7 +274,7 @@ public class RequestJoinGroups implements Runnable {
                                 arrUIDGroup[i], uidUser, fb_dtsg, jazoest);
                         statusJoinGroup = inforJoinGroup.get("STATUS");
                         if (statusJoinGroup.equals("true")) {
-                            statusTraLoi = traLoiCauHoi(httpClient, statusJoinGroup, uidUser, cookieUser,
+                            statusTraLoi = traLoiCauHoi(httpClient, arrUIDGroup[i], uidUser, cookieUser,
                                     userAgent, fb_dtsg, jazoest);
                             until.randomSleep(ContainsVariable.minDelayClaimAdmin, ContainsVariable.maxDelayClaimAdmin);
                             statusCheckAdmin = becomeAdmin(httpClient, arrUIDGroup[i].split("\\|")[0], uidUser,
@@ -731,10 +767,15 @@ public class RequestJoinGroups implements Runnable {
             return "false";
 
         } else if (responseBody.contains("Please review your account")) {
+            until.logger(uidUser + "_______Check Admin" + "\n" + responseBody);
+
             return "checkpoint";
         } else if (responseBody.contains("group_add_admin")) {
+            until.logger(uidUser + "_______Check Admin" + "\n" + responseBody);
+
             return "true";
         } else {
+
             until.logger(uidUser + " Becom admin khong xac dinh + " + statusCode + "\n" + responseBody);
             return "khong xac dinh";
         }
@@ -847,7 +888,7 @@ public class RequestJoinGroups implements Runnable {
         httpPost.setHeader("x-asbd-id", "129477");
         httpPost.setHeader("x-fb-friendly-name", "GroupsCometRequestToParticipateOnJoinDialogQuery");
 
-        String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=1l&dpr=1&__ccg=EXCELLENT&__rev=1011112398&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__aaid=0&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometRequestToParticipateOnJoinDialogQuery&variables={\"groupID\":\"GROUPIDD\",\"scale\":1}&server_timestamps=true&doc_id=6925159420856679";
+        String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=16&dpr=1&__ccg=EXCELLENT&__rev=1011136669&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__aaid=0&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometRequestToParticipateOnJoinDialogQuery&variables={\"groupID\":\"GROUPIDD\",\"scale\":1}&server_timestamps=true&doc_id=6925159420856679";
         requestBody = requestBody.replace("UIDUSER", uidUser);
         requestBody = requestBody.replace("FBJAZOEST", jazoest);
         requestBody = requestBody.replace("GROUPIDD", uidGroup);
@@ -868,16 +909,22 @@ public class RequestJoinGroups implements Runnable {
             JSONObject jsonObject = new JSONObject(responseBody);
             JSONArray community_participation_questions = jsonObject.getJSONObject("data").getJSONObject("group")
                     .getJSONArray("community_participation_questions");
-            if (community_participation_questions.length() == 0) {
-                System.out.println("Khong cau hoi");
-                return "No questions";
+            JSONArray membership_questions = jsonObject.getJSONObject("data").getJSONObject("group")
+                    .getJSONArray("membership_questions");
+            Boolean is_rules_agreement_enabled = jsonObject.getJSONObject("data").getJSONObject("group")
+                    .getBoolean("is_rules_agreement_enabled");
 
-            } else {
-                System.out.println("Co cau hoi");
+            // nếu có câu hỏi và yêu cầu đồng ý
+            if (community_participation_questions.length() != 0 || membership_questions.length() != 0
+                    || is_rules_agreement_enabled) {
+                System.out.println(community_participation_questions);
+
                 for (int i = 0; i < community_participation_questions.length(); i++) {
+
                     String participation_question_type = community_participation_questions.getJSONObject(i)
                             .getString("participation_question_type");
-                    String idQuestion = community_participation_questions.getJSONObject(i).get("1370328866942904") + "";
+                    System.out.println(participation_question_type + "       " + i);
+                    String idQuestion = community_participation_questions.getJSONObject(i).get("id") + "";
                     if (participation_question_type.equals("PARAGRAPH")) {
                         System.out.println("para");
                         PARAGRAPH_Tra_Loi = "{\"answer\":\"QUESTTION_AS\",\"question_id\":\"QUESTIONID\",\"selected_options\":null}";
@@ -886,21 +933,22 @@ public class RequestJoinGroups implements Runnable {
 
                     }
                     if (participation_question_type.equals("CHECKBOXES")) {
-                        System.out.println("checkbox");
-
                         String participation_question_options_ID = community_participation_questions.getJSONObject(i)
+                                .getJSONObject("participation_question_options")
                                 .getJSONArray("edges").getJSONObject(0).getJSONObject("node").get("id") + "";
                         CHECKBOXES_Tra_Loi = "{\"answer\":null,\"question_id\":\"QUESTIONID\",\"selected_options\":[\"SELECTOPTION\"]}";
                         CHECKBOXES_Tra_Loi = CHECKBOXES_Tra_Loi.replace("QUESTIONID", idQuestion);
                         CHECKBOXES_Tra_Loi = CHECKBOXES_Tra_Loi.replace("SELECTOPTION",
                                 participation_question_options_ID);
+                        System.out.println(PARAGRAPH_Tra_Loi);
 
                     }
                     if (participation_question_type.equals("MULTIPLE_CHOICE")) {
-                        System.out.println("choin");
 
                         String participation_question_options_ID = community_participation_questions.getJSONObject(i)
+                                .getJSONObject("participation_question_options")
                                 .getJSONArray("edges").getJSONObject(0).getJSONObject("node").get("id") + "";
+                        System.out.println(participation_question_options_ID);
                         MULTIPLE_CHOICE_Tra_Loi = "{\"answer\":null,\"question_id\":\"QUESTIONID\",\"selected_options\":[\"SELECTOPTION\"]}";
                         MULTIPLE_CHOICE_Tra_Loi = MULTIPLE_CHOICE_Tra_Loi.replace("QUESTIONID", idQuestion);
                         MULTIPLE_CHOICE_Tra_Loi = MULTIPLE_CHOICE_Tra_Loi.replace("SELECTOPTION",
@@ -937,10 +985,29 @@ public class RequestJoinGroups implements Runnable {
                 httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
                 httpPost.setHeader("x-asbd-id", "129477");
                 httpPost.setHeader("x-fb-friendly-name", "useGroupsCometParticipationAnswersSaveMutation");
-
-                requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=11&__hs=19753.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__rev=1011112398&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&lsd=CY5HDbVkN0DThl6SSy3iB6&__aaid=0&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupsCometParticipationAnswersSaveMutation&variables={\"input\":{\"client_mutation_id\":\"2\",\"actor_id\":\"UIDUSER\",\"answers\":["
-                        + PARAGRAPH_Tra_Loi + "," + MULTIPLE_CHOICE_Tra_Loi + "," + CHECKBOXES_Tra_Loi
-                        + "],\"group_id\":\"GROUPIDD\",\"rules_agreement_status\":null},\"inviteShortLinkKey\":null,\"feedType\":\"DISCUSSION\",\"groupID\":\"GROUPIDD\",\"profileID\":null,\"scale\":1,\"renderLocation\":\"group_mall\"}&server_timestamps=true&doc_id=7119249141523902";
+                requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=11&__hs=19753.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__rev=1011112398&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&lsd=CY5HDbVkN0DThl6SSy3iB6&__aaid=0&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupsCometParticipationAnswersSaveMutation&variables={\"input\":{\"client_mutation_id\":\"2\",\"actor_id\":\"UIDUSER\",\"answers\":[";
+                String anserConcat = "";
+                ArrayList<String> listAnswer = new ArrayList<String>();
+                if (PARAGRAPH_Tra_Loi != "") {
+                    listAnswer.add(PARAGRAPH_Tra_Loi);
+                }
+                if (MULTIPLE_CHOICE_Tra_Loi != "") {
+                    listAnswer.add(MULTIPLE_CHOICE_Tra_Loi);
+                }
+                if (CHECKBOXES_Tra_Loi != "") {
+                    listAnswer.add(CHECKBOXES_Tra_Loi);
+                }
+                if (listAnswer.size() == 1) {
+                    anserConcat = listAnswer.get(0);
+                }
+                if (listAnswer.size() == 2) {
+                    anserConcat = listAnswer.get(0) + "," + listAnswer.get(1);
+                }
+                if (listAnswer.size() == 3) {
+                    anserConcat = listAnswer.get(0) + "," + listAnswer.get(1) + "," + listAnswer.get(2);
+                }
+                requestBody += anserConcat
+                        + "],\"group_id\":\"GROUPIDD\",\"rules_agreement_status\":\"ACCEPT_RULES\"},\"inviteShortLinkKey\":null,\"feedType\":\"DISCUSSION\",\"groupID\":\"GROUPIDD\",\"profileID\":null,\"scale\":1,\"renderLocation\":\"group_mall\"}&server_timestamps=true&doc_id=7119249141523902";
                 requestBody = requestBody.replace("UIDUSER", uidUser);
                 requestBody = requestBody.replace("FBJAZOEST", jazoest);
                 requestBody = requestBody.replace("GROUPIDD", uidGroup);
@@ -951,12 +1018,22 @@ public class RequestJoinGroups implements Runnable {
 
                 response = httpClient.execute(httpPost);
                 responseBody = EntityUtils.toString(response.getEntity());
+                // System.out.println(">>>>>>>>>>>>>>>>>>>>>>>>>>");
+                // System.out.println(responseBody);
 
-                if (responseBody.contains("participation")) {
+                if (responseBody.contains("errors") && responseBody.contains("message")) {
+                    return "Tra loi false";
+
+                } else {
                     return "Tra loi OK";
                 }
-                // End Phan tra loi
+
+            } else {
+
+                System.out.println("Khong cau hoi");
+                return "No questions";
             }
+            ///
 
         }
 

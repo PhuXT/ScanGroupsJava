@@ -8,14 +8,15 @@ public class getUIDNotChecked {
     public static void main(String[] args) {
         // String fileUIDAll =
         // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
-        String fileUIDAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAllViet.txt";
+        String fileUIDAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups.txt";
 
         // String fileInforAll =
         // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
 
         // InforGroupsViet
         // DataUIDAllViet
-        String fileInforAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsViet.txt";
+        // DataUIDScanInforGroups
+        String fileInforAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
 
         String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoInfos.txt";
 

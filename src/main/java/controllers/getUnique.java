@@ -30,7 +30,7 @@ public class getUnique {
         // out
         // DataUIDGood
         String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUnique.txt";
-        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAllViet.txt";
+        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
 
         // Check DataNoAdmin Unique
         // writer = new PrintWriter(new OutputStreamWriter(new

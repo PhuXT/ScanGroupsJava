@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -100,7 +101,33 @@ public class GetMyGroups implements Runnable {
         String jazoest = "";
         String fb_dtsg = "";
         try {
-            mapInforDTSG = until.getFBDTSG(httpClient, cookie, userAgent);
+            mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent, "https://mbasic.facebook.com");
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                randomSleep(5000, 10000);
+
+                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+                        "https://mbasic.facebook.com/profile.php");
+                System.out.println(uidUser + " Khong lay dc dtsg 1");
+
+            }
+
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                randomSleep(5000, 10000);
+
+                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+                        "https://mbasic.facebook.com/messages");
+                System.out.println(uidUser + " Khong lay dc dtsg 2");
+
+            }
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                randomSleep(5000, 10000);
+
+                System.out.println(uidUser + " Khong lay dc dtsg 3");
+
+                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+                        "https://mbasic.facebook.com/groups/709664864591915");
+
+            }
             jazoest = mapInforDTSG.get("jazoest");
             fb_dtsg = mapInforDTSG.get("fb_dtsg");
             System.out.println(uidUser + " get fb_dtsg success");
@@ -117,8 +144,20 @@ public class GetMyGroups implements Runnable {
                 String adminCount = mapInforGroup.get("ADMIN_COUNT");
                 String hasBecomeAdmin = mapInforGroup.get("BECOME_ADMIN");
                 System.out.println(memberCount + "|" + adminCount + "|" + hasBecomeAdmin);
+                RandomSleep.randomSleep();
+                String location = this.getLocationsGroup(httpClient, uid, uidUser, cookieUser, userAgent,
+                        fb_dtsg, jazoest);
+                RandomSleep.randomSleep();
+
+                boolean invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
+                        "100010096576195", uid);
+                RandomSleep.randomSleep();
+
+                invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
+                        "61555687337638", uid);
                 if (memberCount != "" || adminCount != "" | memberCount != null | adminCount != null) {
-                    inforGroup = uidUser + "|Admin " + uid + "|members: " + memberCount + "|Admin Count: " + adminCount;
+                    inforGroup = uidUser + "|Admin " + uid + "|members: " + memberCount + "|Admin Count: " + adminCount
+                            + "|location: " + location + "| Invited: " + invitedAdmin;
                 }
                 synchronized (fileWriteLock) {
                     try (PrintWriter writer = new PrintWriter(
@@ -381,5 +420,73 @@ public class GetMyGroups implements Runnable {
             return setGroupsReCheck;
         }
         return setGroupsReCheck;
+    }
+
+    public String getLocationsGroup(HttpClient httpClient, String uidGroup, String uidUser, String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+        Instant thoi_diem_hien_tai = Instant.now();
+        long timestampNow = thoi_diem_hien_tai.getEpochSecond();
+        String endTime = timestampNow + "";
+        System.out.println(timestampNow);
+        String startTime = "949363199";
+        String urlClaimGroups = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UIDGROUP";
+        urlReferRer = urlReferRer.replace("UIDGROUP", uidGroup);
+        HttpPost httpPost = new HttpPost(urlClaimGroups);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("cache-control", "max-age=0");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("sec-fetch-user", "?1");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "GroupsCometForumInsightsParticipantsRootQuery");
+
+        String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=w&dpr=1&__ccg=EXCELLENT&__rev=1011112398&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__aaid=0&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometForumInsightsParticipantsRootQuery&variables={\"audienceFilter\":\"EVERYONE\",\"endTime\":ENDTIMEE,\"groupID\":\"GROUPIDD\",\"scale\":1,\"startTime\":STARTTIMEE}&server_timestamps=true&doc_id=6246941915411537";
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("ENDTIMEE", endTime);
+        requestBody = requestBody.replace("STARTTIMEE", startTime);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+
+        if (responseBody.contains("forum_user_country_breakdown")) {
+            JSONObject jsonObject = new JSONObject(responseBody);
+
+            JSONArray forum_user_country_breakdown = jsonObject.getJSONObject("data").getJSONObject("group")
+                    .getJSONObject("group_insights").getJSONArray("forum_user_country_breakdown");
+            String topCountry = forum_user_country_breakdown.getJSONObject(0).getString("name");
+            String countMembersCountry = forum_user_country_breakdown.getJSONObject(0).get("value") + "";
+            return topCountry + ": " + countMembersCountry;
+        }
+        //
+        return "";
+
     }
 }

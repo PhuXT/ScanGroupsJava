@@ -48,6 +48,8 @@ public class FilterGroups {
 
                 i++;
                 String[] infosGr = line.split("\\|");
+                int membersLocName = 0;
+
                 // System.out.println(i);
                 String nameGroups = "";
                 if (infosGr.length == 4) {
@@ -56,18 +58,23 @@ public class FilterGroups {
                         if (nameGroups.contains(":")) {
                             nameGroups = nameGroups.split(":")[1];
                         }
+                        membersLocName = Integer.parseInt(infosGr[2].split("\\:")[1].trim());
+
+                    } catch (Exception e) {
+                        continue;
+                    }
+                }
+                if (infosGr.length == 3) {
+                    try {
+                        nameGroups = "";
+
+                        membersLocName = Integer.parseInt(infosGr[1].split("\\:")[1].trim());
+
                     } catch (Exception e) {
                         continue;
                     }
                 }
 
-                int membersLocName = 0;
-                try {
-                    membersLocName = Integer.parseInt(infosGr[infosGr.length - 2].split("\\:")[1].trim());
-
-                } catch (Exception e) {
-                    continue;
-                }
                 // Loc Name
                 // if (membersLocName > 5000) {
                 // String name = infosGr[1];
@@ -88,7 +95,7 @@ public class FilterGroups {
                             data.add(line + " GRVIET");
 
                             continue;
-                        } else if (adminCount == 0 && members >= 9000) {
+                        } else if (adminCount == 0 && members >= 7000) {
                             data.add(line.split("\\|")[0]);
                             // data.add(line);
 
@@ -100,7 +107,7 @@ public class FilterGroups {
                 }
                 // End Loc Groups no admins---------------------------------------
 
-                // Loc UID trong All
+                // Loc UID Good trong All-------------------------
 
                 // try {
                 // int members = Integer.parseInt(infosGr[infosGr.length -
@@ -108,24 +115,39 @@ public class FilterGroups {
                 // int adminCount = Integer.parseInt(infosGr[infosGr.length -
                 // 1].split("\\:")[1].trim());
                 // String name = infosGr[1];
-                // if (members >= 10000 && adminCount != 0) {
+                // if (membersLocName >= 10000 && adminCount != 0) {
                 // data.add(line.split("\\|")[0]);
                 // // data.add(line);
+                // if (data.size() >= 50) {
+                // writer = new PrintWriter(new OutputStreamWriter(
+                // new
+                // FileOutputStream("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt",
+                // true),
+                // "UTF-8"));
+                // for (String dat : data) {
+                // writer.println(dat);
+                // }
+                // writer.close();
+                // data.clear();
+
+                // }
 
                 // }
                 // } catch (Exception e) {
                 // continue;
+                // } finally {
+                // writer.close();
                 // }
 
-                // End loc UID trong ALL
+                // End loc UID trong ALL-----------------------------------
 
-                // Loc NoAdmin khong co Thong tin chi tiet
+                // Loc NoAdmin khong co Thong tin chi tiet----------------------
                 // if (line.contains("Admins: 0")) {
                 // String uid = line.split("\\|")[0];
                 // data.add(uid);
 
                 // }
-                // END Loc NoAdmin khong co Thong tin chi tiet
+                // END Loc NoAdmin khong co Thong tin chi tiet---------------------
 
             }
         } catch (IOException e) {

@@ -255,11 +255,10 @@ public class until implements StatusScanInfosCookie {
                 doc = Jsoup.parse(htmlContent);
                 if (!htmlContent.contains("jazoest")) {
                     System.out.println("Vao log roi");
-                    until.logger("fsafaslfdasfd");
                     until.logger(until.getUIDFromCookie(cookie) + "Loi da cookie" + "\n" + htmlContent);
                     System.out.println(htmlContent);
 
-                    System.out.println(htmlContent.contains("jazoest") + "Bi da Login" + statusCode + urlRiderect);
+                    System.out.println(until.getUIDFromCookie(cookie) + " Bi da Login" + statusCode + urlRiderect);
                 }
                 inputElementFBDTSG = doc.select("input[name=fb_dtsg]").first();
                 fb_dtsg = inputElementFBDTSG.attr("value");
@@ -713,5 +712,149 @@ public class until implements StatusScanInfosCookie {
         }
 
         return false;
+    }
+
+    public static Map<String, String> getFBDTSG2(HttpClient httpClient, String cookie, String userAgent,
+            String urlGetFBDTSG)
+            throws Exception {
+        Map<String, String> mapInforDTSG = new HashMap<>();
+
+        // String urlGetFBDTSG = "https://mbasic.facebook.com";
+        HttpGet httpGet = new HttpGet(urlGetFBDTSG);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpGet.setHeader(cookieHeader);
+        httpGet.setHeader("authority", "https://mbasic.facebook.com");
+
+        httpGet.setHeader("accept",
+                "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+        httpGet.setHeader("accept-language", "en-US,en;q=0.9");
+        httpGet.setHeader("cache-control", "max-age=0");
+        httpGet.setHeader("dpr", "1");
+        httpGet.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpGet.setHeader("sec-ch-ua", "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpGet.setHeader("sec-ch-ua-full-version-list", "");
+        httpGet.setHeader("sec-ch-ua-mobile", "?0");
+        httpGet.setHeader("sec-ch-ua-model", "\"\"");
+        httpGet.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpGet.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpGet.setHeader("sec-fetch-dest", "document");
+        httpGet.setHeader("sec-fetch-mode", "navigate");
+        httpGet.setHeader("sec-fetch-site", "none");
+        httpGet.setHeader("sec-fetch-user", "?1");
+        httpGet.setHeader("upgrade-insecure-requests", "1");
+        httpGet.setHeader("user-agent", userAgent);
+        httpGet.setHeader("viewport-width", "564");
+
+        randomSleep(4000, 15000);
+        HttpResponse response = ((HttpClient) httpClient).execute(httpGet);
+        String fb_dtsg = null;
+        String jazoest = null;
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
+
+        // tesst
+        Header[] headers = response.getAllHeaders();
+        String urlRiderect = "";
+        for (Header header : headers) {
+            String name = header.getName().toString().trim();
+            if (name.equals("Request URL")) {
+                // System.out.println("Header Value: " + header.getValue());
+                urlRiderect = header.getValue();
+            }
+            if (name.equals("Location")) {
+                // System.out.println("Header Value: " + header.getValue());
+                urlRiderect = header.getValue();
+            }
+        }
+
+        if (urlRiderect.contains("956"))
+            throw new Exception("Checkpoint 956");
+        if (urlRiderect.contains("282"))
+            throw new Exception("Checkpoint 282");
+        if (urlRiderect.contains("login"))
+            throw new Exception("Bat Login");
+
+        String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
+        Document doc = Jsoup.parse(htmlContent);
+        Element inputElementFBDTSG = doc.select("input[name=fb_dtsg]").first();
+        Element inputElementJAZOEST = doc.select("input[name=jazoest]").first();
+
+        if (inputElementFBDTSG != null && inputElementJAZOEST != null) {
+            fb_dtsg = inputElementFBDTSG.attr("value");
+            jazoest = inputElementJAZOEST.attr("value");
+            mapInforDTSG.put("jazoest", jazoest);
+            mapInforDTSG.put("fb_dtsg", fb_dtsg);
+        }
+
+        return mapInforDTSG;
+    }
+
+    // Quet thong tin group su dung graph coookie (de bi block)
+    public static String scanInforGroupGraphpAPI(HttpClient httpClient, String cookieUser,
+            String userAgent,
+            String uidGroup,
+            String uidUser, String fb_dtsg, String jazoest) throws Exception {
+        Map<String, String> mapInforGr = new HashMap<>();
+
+        String urlClaimGroups = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlClaimGroups);
+        Header cookieHeader = new BasicHeader("Cookie", cookieUser);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("cookie", cookieUser);
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", "https://www.facebook.com/groups/163895290866874");
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "GroupsCometMembersRootQuery");
+        httpPost.setHeader("x-fb-lsd", "HwptCMXRix5ORUTbS-yaZe");
+
+        String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=u&__hs=19655.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__rev=1009462037&__s=n349o2:uuwcon:j0iakv&__hsi=7293760141166830987&__dyn=7AzHK4HzE4e5Q1ryaxG4VuC2-m1xDwAxu13wFwhUngS3q5UObwNwnof8boG0x8bo6u3y4o2vyE3Qwb-q7oc81t8gxO2OU7m2210wEwgolzUO0-E4a3a4oaEnxO0Bo7O2l2Utwwwi831wiE567Udo5qfK0zEkxe2GewyDwkUtxGm2SUbElxm3y3aexfxmu3W3y261eBx_y88E3qxWm2CVEbUGdG1Fwh888cA0z8c84q58jwTwNxe6Uak1xwJwxyo566k1FwgU4q3G3W&__csr=gaYIh2kkysQYOYAO5lkvkVsiNA8OlnmBcD5q8ZEQAOQhsyvD9W8-R8yrOB8j49fLGFlEyrAG8hHGmBBAAByF5SeylJpbH-8SBBVF8-mlaJdpeAbXCG8Zqx_DKqGGjmeG8ByazuVbV98CUjKbBxipzFoV3qWyFaF0WxO6LxW8BGeGqcqx65poPwDxCazo9EgyeElxq4U4R0xgrx28wAyU9V8K6E_yF8rgtzqxyuq68gx6223y2ifxu3K2CEdpEtwlU9EGfxSmm4EbEaoGm6Ub84PwAwBBwkU-1Axy1eCw8G1dwbS2-1jw63waK0y89UF5g6i0SU7S2a6Uao3uw0Dow0TBw2NVE0_K0XU02JCw5t89yp43y0f6geo7-0rq0aXw6tiyK1WwoE1KoS1Hw2zo2hw8C05Edw2FE1vQ0X80jcwoEy05RZwoU1E80bNo2xofU0xK04doiwTw9i04EA0DTigVx6FFE98&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&lsd=HwptCMXRix5ORUTbS-yaZe&__aaid=0&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometMembersRootQuery&variables={\"groupID\":\"GROUPIDD\",\"recruitingGroupFilterNonCompliant\":false,\"scale\":1}&server_timestamps=true&doc_id=6127015484066102";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity = new StringEntity(requestBody);
+        httpPost.setEntity(entity);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responeString = EntityUtils.toString(response.getEntity());
+
+        JSONObject jsonObject = new JSONObject(responeString);
+
+        if (jsonObject.has("errors")) {
+            int apiErrorCode = jsonObject.getJSONArray("errors").getJSONObject(0).getInt("api_error_code");
+            if (apiErrorCode == StatusScanInfosCookie.BlockSpeedCookie) {
+                return StatusScanInfosCookie.MessageBlockCookie;
+            }
+        }
+        if (jsonObject.has("data")) {
+            JSONObject inforGroupsJson = jsonObject.getJSONObject("data").getJSONObject("group");
+            int memberCount = inforGroupsJson.getJSONObject("group_member_profiles").getInt("count");
+            int adminCount = inforGroupsJson.getJSONObject("admin_and_moderator_profiles").getInt("count");
+            String nameGroups = "Undefined Name";
+            return uidGroup + "|name: " + nameGroups + "|members: " + memberCount + "|Admins: " + adminCount;
+        }
+        return "Loi 956 hoac gi roi";
     }
 }
