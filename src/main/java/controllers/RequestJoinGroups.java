@@ -211,9 +211,6 @@ public class RequestJoinGroups implements Runnable {
                                             fb_dtsg, jazoest, uidUser, "61555687337638", gr);
                                     randomSleep(5000, 10000);
 
-                                    until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, "100010096576195", gr);
                                     statusCheckAdmin += "|invited Admin:" + statusCheckAdmin;
                                     System.out.println(uidUser + "| " + gr + "| " + statusCheckAdmin);
                                     // check location
@@ -252,7 +249,7 @@ public class RequestJoinGroups implements Runnable {
                                 }
                             }
                         } catch (Exception e) {
-                            System.out.println(uidUser + "Loi mang .....");
+                            System.out.println(uidUser + "Loi mang ........................................");
                             until.randomSleep(40000, 60000);
                             continue;
                         }

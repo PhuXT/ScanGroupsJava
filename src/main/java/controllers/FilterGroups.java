@@ -34,16 +34,16 @@ public class FilterGroups {
             // InforGroups3OnlyAdmin
             // InforGroups
             List<String> lines = Files.readAllLines(
-                    Paths.get("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt"),
+                    Paths.get("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups3OnlyAdmin.txt"),
                     StandardCharsets.UTF_8);
 
             // Hiển thị dữ liệu đọc đượcư
             int i = 0;
             for (String line : lines) {
                 // Loc 0 Admin Tu Only Admin------------------------------------
-                // if (line.contains("Admins: 0")) {
-                // data.add(line.split("\\|")[0]);
-                // }
+                if (line.contains("Admins: 0")) {
+                    data.add(line.split("\\|")[0]);
+                }
                 // Loc 0 Admin Tu Only Admin-------------------------------------
 
                 i++;
@@ -83,28 +83,28 @@ public class FilterGroups {
                 // End Loc Name
 
                 // Loc Groups no admins---------------------------------------------------
-                if (line.contains("Admins: 0")) {
-                    try {
-                        int members = Integer.parseInt(infosGr[infosGr.length -
-                                2].split("\\:")[1].trim());
-                        int adminCount = Integer.parseInt(infosGr[infosGr.length -
-                                1].split("\\:")[1].trim());
-                        String name = infosGr[1];
-                        if (hasVietnameseCharacter(name) && adminCount == 0 && members > 5000) {
-                            // data.add(line.split("\\|")[0]);
-                            data.add(line + " GRVIET");
+                // if (line.contains("Admins: 0")) {
+                // try {
+                // int members = Integer.parseInt(infosGr[infosGr.length -
+                // 2].split("\\:")[1].trim());
+                // int adminCount = Integer.parseInt(infosGr[infosGr.length -
+                // 1].split("\\:")[1].trim());
+                // String name = infosGr[1];
+                // if (hasVietnameseCharacter(name) && adminCount == 0 && members > 20000) {
+                // data.add(line.split("\\|")[0]);
+                // // data.add(line + " GRVIET");
 
-                            continue;
-                        } else if (adminCount == 0 && members >= 7000) {
-                            data.add(line.split("\\|")[0]);
-                            // data.add(line);
+                // continue;
+                // } else if (adminCount == 0 && members >= 70000) {
+                // data.add(line.split("\\|")[0]);
+                // // data.add(line);
 
-                        }
-                    } catch (Exception e) {
-                        continue;
-                    }
+                // }
+                // } catch (Exception e) {
+                // continue;
+                // }
 
-                }
+                // }
                 // End Loc Groups no admins---------------------------------------
 
                 // Loc UID Good trong All-------------------------
@@ -139,7 +139,7 @@ public class FilterGroups {
                 // writer.close();
                 // }
 
-                // End loc UID trong ALL-----------------------------------
+                // --------------------End loc UID trong ALL-----------------------------------
 
                 // Loc NoAdmin khong co Thong tin chi tiet----------------------
                 // if (line.contains("Admins: 0")) {

@@ -48,7 +48,7 @@ public class RequestScanInforGroupsCookie implements Runnable {
     private String cookie;
     private String proxy;
     private String token;
-    private String dataUID;
+    private ArrayList<String> dataUID;
     private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups2.txt";
     FileWriter fileWriter;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
@@ -74,11 +74,11 @@ public class RequestScanInforGroupsCookie implements Runnable {
         return this.cookie;
     }
 
-    public String getDataUID() {
+    public ArrayList<String> getDataUID() {
         return this.dataUID;
     }
 
-    public void setDataUID(String dataUID) {
+    public void setDataUID(ArrayList<String> dataUID) {
         this.dataUID = dataUID;
     }
 
@@ -94,7 +94,7 @@ public class RequestScanInforGroupsCookie implements Runnable {
         return this.proxy;
     }
 
-    public RequestScanInforGroupsCookie(String cookie, String listUID, String proxy) {
+    public RequestScanInforGroupsCookie(String cookie, ArrayList<String> listUID, String proxy) {
         this.cookie = cookie;
         this.dataUID = listUID;
         this.proxy = proxy;
@@ -115,16 +115,10 @@ public class RequestScanInforGroupsCookie implements Runnable {
         int flagCookieToken = 0;
         int flagProxy = 0;
 
-        ArrayList<String> dataUIDSplit = splitUID(ContainsVariable.count_UIDCheck2, fileUID);
+        ArrayList<ArrayList<String>> dataUIDSplit = splitUID(cookies.size(), fileUID);
         for (int i = 0; i < cookies.size(); i++) {
-            if (flagCookieToken == (cookies.size() - 1)) {
-                flagCookieToken = 0;
-            }
-            if (flagProxy == (proxies.size() - 1)) {
-                flagProxy = 0;
-            }
             Runnable worker = new RequestScanInforGroupsCookie(cookies.get(i),
-                    dataUIDSplit.get(i), proxies.get(flagProxy));
+                    dataUIDSplit.get(i), proxies.get(0));
             executor.execute(worker);
             flagCookieToken++;
             flagProxy++;
@@ -143,7 +137,6 @@ public class RequestScanInforGroupsCookie implements Runnable {
         String userAgent = "";
         String uidUser = "";
         // String nameGroups = "";
-        String[] dataUID = this.dataUID.split("\\|");
         Random random = new Random();
         String threadName = Thread.currentThread().getName();
         int flag = random.nextInt(10) + 10;
@@ -228,23 +221,33 @@ public class RequestScanInforGroupsCookie implements Runnable {
 
     }
 
-    public static ArrayList<String> splitUID(int lineSplit, String path) throws IOException {
+    public static ArrayList<ArrayList<String>> splitUID(int countCookies, String path) throws IOException {
+
         BufferedReader reader = new BufferedReader(new FileReader(path));
+        int lineOfFile = (int) reader.lines().count();
+        System.out.println(lineOfFile);
+        countCookies = (int) Math.ceil(lineOfFile / countCookies);
+        System.out.println(countCookies);
         String line;
-        String currentPartUID = "";
-        ArrayList<String> partsUID = new ArrayList<>();
+        reader.close();
+        reader = new BufferedReader(new FileReader(path));
+
+        ArrayList<String> listCurrentPartUID = new ArrayList<>();
+        ArrayList<ArrayList<String>> partsUID = new ArrayList<>();
         int lineCount = 0;
         while (true) {
             line = reader.readLine();
             if (line == null) {
-                partsUID.add(currentPartUID);
+                partsUID.add(new ArrayList<>(listCurrentPartUID));
                 break;
             }
-            currentPartUID += line + "|";
+            listCurrentPartUID.add(line);
             lineCount++;
-            if (lineCount == lineSplit) {
-                partsUID.add(currentPartUID);
-                currentPartUID = "";
+            if (lineCount == countCookies) {
+                partsUID.add(new ArrayList<>(listCurrentPartUID));
+
+                listCurrentPartUID = new ArrayList<>();
+
                 lineCount = 0;
             }
 

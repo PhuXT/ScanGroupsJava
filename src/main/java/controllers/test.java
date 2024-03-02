@@ -1,101 +1,54 @@
 package controllers;
 
-import java.awt.AWTException;
-import java.awt.Robot;
-import java.awt.event.InputEvent;
-import java.awt.event.KeyEvent;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.awt.MouseInfo;
-import java.awt.Point;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Set;
 
 public class test {
-    public static void main(String[] args) throws InterruptedException {
-        ArrayList<String> listKeyWords = FileIO
-                .ConverFileToList("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWordNotFind.txt");
 
-        for (int i = 0; i < listKeyWords.size(); i++) {
-            try {
-                // Tạo đối tượng Robot
-                Robot robot = new Robot();
+    public static void main(String[] args) {
+        String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
+        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUnique.txt";
 
-                // Đặt tọa độ mới cho chuột (161.0, 133.0)
-                double targetX = 161.0;
-                double targetY = 133.0;
-
-                Thread.sleep(10000);
-                // Di chuyển chuột đến vị trí mới và thực hiện click chuột trái
-                moveMouseAndClick(robot, targetX, targetY);
-                // Xóa text trong ô tìm kiếm
-                robot.keyPress(KeyEvent.VK_CONTROL);
-                robot.keyPress(KeyEvent.VK_A);
-                robot.keyRelease(KeyEvent.VK_A);
-                robot.keyRelease(KeyEvent.VK_CONTROL);
-                Thread.sleep(1000);
-                robot.keyPress(KeyEvent.VK_BACK_SPACE);
-                robot.keyRelease(KeyEvent.VK_BACK_SPACE);
-
-                String textToType = listKeyWords.get(i);
-                typeText(robot, textToType);
-                Thread.sleep(5000);
-                // Di chuyen den tim kiem
-                // 1229.0 192.0
-
-                moveMouseAndClick(robot, 484.0, 128.0);
-                Thread.sleep(15000);
-
-                // Di chuyen den luu file
-                moveMouseAndClick(robot, 1229.0, 192.0);
-                Thread.sleep(5000);
-                typeText(robot, i + "");
-                robot.keyPress(KeyEvent.VK_ENTER);
-                robot.keyRelease(KeyEvent.VK_ENTER);
-                Thread.sleep(5000);
-                robot.keyPress(KeyEvent.VK_ENTER);
-                robot.keyRelease(KeyEvent.VK_ENTER);
-
-            } catch (AWTException e) {
-                e.printStackTrace();
-            }
-        }
+        filterUniqueLines(inputFilePath, outputFilePath);
     }
 
-    private static void moveMouseAndClick(Robot robot, double targetX, double targetY) {
-        robot.mouseMove((int) targetX, (int) targetY);
-        robot.mousePress(InputEvent.BUTTON1_MASK);
-        robot.mouseRelease(InputEvent.BUTTON1_MASK);
-    }
+    private static void filterUniqueLines(String inputFilePath, String outputFilePath) {
+        int bufferSize = 8192; // 8 KB buffer size
+        int chunkSize = 100000; // Number of lines to process in each chunk
+        Set<String> uniqueLines = new HashSet<>();
 
-    private static void typeText(Robot robot, String text) {
-        for (char c : text.toCharArray()) {
-            int keyCode = KeyEvent.getExtendedKeyCodeForChar(c);
-            if (keyCode != KeyEvent.VK_UNDEFINED) {
-                // Nhấn và thả nút tương ứng với mã phím
-                robot.keyPress(keyCode);
-                robot.keyRelease(keyCode);
-
-                // Đợi một khoảng thời gian ngắn giữa các ký tự (50 milliseconds)
-                robot.delay(50);
-            }
-        }
-    }
-
-    public static ArrayList<String> ConverFileToList(String Path) {
-        Path pathFile = Paths.get(Path);
-        ArrayList<String> list = new ArrayList<>();
-        try (BufferedReader reader = Files.newBufferedReader(pathFile)) {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(inputFilePath), StandardCharsets.UTF_8), bufferSize)) {
             String line;
+            int count = 0;
             while ((line = reader.readLine()) != null) {
-                list.add(line);
+                uniqueLines.add(line);
+
+                count++;
+                if (count % chunkSize == 0) {
+                    processChunk(uniqueLines, outputFilePath);
+                    uniqueLines.clear();
+                }
             }
-            return list;
+
+            // Process the remaining lines
+            processChunk(uniqueLines, outputFilePath);
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return list;
+    }
+
+    private static void processChunk(Set<String> uniqueLines, String outputFilePath) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(outputFilePath, true), StandardCharsets.UTF_8))) {
+            for (String uniqueLine : uniqueLines) {
+                writer.write(uniqueLine);
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

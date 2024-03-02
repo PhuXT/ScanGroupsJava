@@ -10,18 +10,18 @@ public class ContainsVariable {
     // ScanUID
 
     public static int threadRequestScanUID = 100;
-    public static int numberPageGetUID = 2500;
-    public static int minDelayScanUID = 100;
-    public static int maxDelayScanUID = 3000;
+    public static int numberPageGetUID = 60;
+    public static int minDelayScanUID = 4000;
+    public static int maxDelayScanUID = 10000;
     public static boolean isPublic = true;
     public static boolean useProxyScanUID = false;
     public static int countUID = 60;
-    public static int countKeyWordCheck = 25;
+    public static int countKeyWordCheck = 20;
 
     // Scan Infor Groups
 
     public static boolean useRandomUserAgentScanInfor = false;
-    public static int threadRequestScanInforGroups = 1000;
+    public static int threadRequestScanInforGroups = 10000;
     public static int memberCountInGroups = 10000;
     public static int count_UIDCheck = 15000;
     public static int count_UIDCheck2 = 2000;
@@ -34,11 +34,11 @@ public class ContainsVariable {
     public static boolean useRandomUserAgentClaimGroups = false;
     public static boolean usePRoxyClaimGroups = false;
     public static int threadRequestJoinAndClaimGroups = 5000;
-    public static int numberOfGroupsNeededToJoin = 3;
-    public static int minDelayClaimAdmin = 50000;
-    public static int maxDelayClaimAdmin = 100000;
-    public static int minDelayJoin = 150000;
-    public static int maxDelayJoin = 300000;
+    public static int numberOfGroupsNeededToJoin = 5;
+    public static int minDelayClaimAdmin = 10000;
+    public static int maxDelayClaimAdmin = 30000;
+    public static int minDelayJoin = 250000;
+    public static int maxDelayJoin = 400000;
 
     // GetToken
     public static boolean useRandomUserAgentGetToken = false;

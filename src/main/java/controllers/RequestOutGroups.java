@@ -199,7 +199,9 @@ public class RequestOutGroups implements Runnable {
                         }
                     }
                 }
-                until.randomSleep(60000, 100000);
+                // until.randomSleep(60000, 100000);
+                until.randomSleep(15000, 45000);
+
             }
         } catch (Exception e) {
 

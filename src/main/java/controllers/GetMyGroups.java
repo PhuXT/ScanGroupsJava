@@ -149,6 +149,13 @@ public class GetMyGroups implements Runnable {
                         fb_dtsg, jazoest);
                 RandomSleep.randomSleep();
 
+                if (location.contains("Vietnam") || location.contains("Việt")) {
+                    if (999 <= Integer.parseInt(memberCount) && Integer.parseInt(memberCount) <= 4999) {
+                        until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
+                                "61556312745988", uid);
+                    }
+
+                }
                 boolean invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
                         "100010096576195", uid);
                 RandomSleep.randomSleep();

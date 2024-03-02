@@ -8,7 +8,7 @@ public class getUIDNotChecked {
     public static void main(String[] args) {
         // String fileUIDAll =
         // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
-        String fileUIDAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups.txt";
+        String fileUIDAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
 
         // String fileInforAll =
         // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
@@ -16,7 +16,7 @@ public class getUIDNotChecked {
         // InforGroupsViet
         // DataUIDAllViet
         // DataUIDScanInforGroups
-        String fileInforAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
+        String fileInforAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
 
         String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoInfos.txt";
 
