@@ -9,7 +9,7 @@ public class ContainsVariable {
 
     // ScanUID
 
-    public static int threadRequestScanUID = 100;
+    public static int threadRequestScanUID = 1000;
     public static int numberPageGetUID = 60;
     public static int minDelayScanUID = 4000;
     public static int maxDelayScanUID = 10000;
@@ -17,6 +17,7 @@ public class ContainsVariable {
     public static boolean useProxyScanUID = false;
     public static int countUID = 60;
     public static int countKeyWordCheck = 20;
+    public static int membersCountClaimUIDProfile = 7000;
 
     // Scan Infor Groups
 
@@ -26,19 +27,19 @@ public class ContainsVariable {
     public static int count_UIDCheck = 15000;
     public static int count_UIDCheck2 = 2000;
 
-    public static int minDelayScanInfor = 50;
-    public static int maxDelayScamInfor = 1000;
+    public static int minDelayScanInfor = 500;
+    public static int maxDelayScamInfor = 2000;
     public static int countMembersGetName = 50000;
 
     // Claim Groups
     public static boolean useRandomUserAgentClaimGroups = false;
     public static boolean usePRoxyClaimGroups = false;
     public static int threadRequestJoinAndClaimGroups = 5000;
-    public static int numberOfGroupsNeededToJoin = 5;
+    public static int numberOfGroupsNeededToJoin = 20;
     public static int minDelayClaimAdmin = 10000;
     public static int maxDelayClaimAdmin = 30000;
     public static int minDelayJoin = 250000;
-    public static int maxDelayJoin = 400000;
+    public static int maxDelayJoin = 500000;
 
     // GetToken
     public static boolean useRandomUserAgentGetToken = false;

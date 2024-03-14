@@ -7,18 +7,30 @@ import java.util.Set;
 public class getUIDNotChecked {
     public static void main(String[] args) {
         // String fileUIDAll =
-        // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
-        String fileUIDAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDAll.txt";
+        // "./DataUIDAll.txt";
+        String outputFilePath = "./DataUIDNoInfos.txt";
 
         // String fileInforAll =
-        // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
+        // "./InforGroupsAll.txt";
 
         // InforGroupsViet
         // DataUIDAllViet
         // DataUIDScanInforGroups
-        String fileInforAll = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroupsAll.txt";
 
-        String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoInfos.txt";
+        // DataUIDScanInforGroups2
+        // InforGroups2
+
+        //
+        // UIDUSER
+        // UIDUSERCHECKALL
+
+        // DataUIDPofileVietAll
+        // InforGroupsViet
+
+        // DataUIDPofileUSAll
+        // InforGroupsUSAll
+        String fileUIDAll = "./DataUIDProfileVietAll.txt";
+        String fileInforAll = "./InforGroupsViet.txt";
 
         try {
             Set<String> linesInB = readLinesFromInfoAll(fileInforAll);

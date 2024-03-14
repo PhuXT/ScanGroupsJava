@@ -46,7 +46,7 @@ public class ScanInforGroupUseRequest implements Runnable {
     private String proxy;
     private String token;
     private ArrayList<String> dataUID;
-    private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
+    private String pathFileUID = "./InforGroups.txt";
     FileWriter fileWriter;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
     private static final Object fileWriteLock = new Object();
@@ -100,10 +100,10 @@ public class ScanInforGroupUseRequest implements Runnable {
     }
 
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanInfoGroups.txt";
-        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups.txt";
-        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
-        String fileToken = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Tokens.txt";
+        String fileCookie = "./CookieScanInfoGroups.txt";
+        String fileUID = "./DataUIDScanInforGroups.txt";
+        String fileProxies = "./Proxies.txt";
+        String fileToken = "./Tokens.txt";
 
         ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestScanInforGroups);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
@@ -181,31 +181,45 @@ public class ScanInforGroupUseRequest implements Runnable {
             }
             // int flag = random.nextInt(100) + 120;
             if (flagSleep >= flag) {
-                synchronized (fileWriteLock) {
-                    try (PrintWriter writer = new PrintWriter(
-                            new OutputStreamWriter(
-                                    new FileOutputStream(
-                                            "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt", true),
-                                    StandardCharsets.UTF_8))) {
-                        for (String infosGr : listInfoGr) {
-                            writer.println(infosGr);
-                            writer.flush();
-                        }
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
+                // synchronized (fileWriteLock) {
+                // try (PrintWriter writer = new PrintWriter(
+                // new OutputStreamWriter(
+                // new FileOutputStream(
+                // "./InforGroups.txt", true),
+                // StandardCharsets.UTF_8))) {
+                // for (String infosGr : listInfoGr) {
+                // writer.println(infosGr);
+                // writer.flush();
+                // }
+                // } catch (IOException e) {
+                // e.printStackTrace();
+                // }
+                // }
 
                 try {
                     System.out.println(threadName + "| " + uidUser + " is in sleep mode...");
-                    until.randomSleep(10000, 40000);
+                    until.randomSleep(10000, 20000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
-                System.out.println(threadName + "| " + uidUser + "|" + listInfoGr.size());
+                // System.out.println(threadName + "| " + uidUser + "|" + listInfoGr.size());
                 flagSleep = 0;
-                listInfoGr.clear();
+                // listInfoGr.clear();
                 flag = random.nextInt(100) + 120;
+            }
+        }
+        synchronized (fileWriteLock) {
+            try (PrintWriter writer = new PrintWriter(
+                    new OutputStreamWriter(
+                            new FileOutputStream(
+                                    "./InforGroups.txt", true),
+                            StandardCharsets.UTF_8))) {
+                for (String infosGr : listInfoGr) {
+                    writer.println(infosGr);
+                    writer.flush();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
             }
         }
 
@@ -248,7 +262,7 @@ public class ScanInforGroupUseRequest implements Runnable {
 
     public static String getRandomUserAgent() throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(
-                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+                "./src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
         ArrayList<String> listUserAgent = new ArrayList<>();
         String line = reader.readLine();
         while (line != null) {

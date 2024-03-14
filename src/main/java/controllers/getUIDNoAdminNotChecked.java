@@ -17,12 +17,12 @@ public class getUIDNoAdminNotChecked {
 
     private static void timUIDChuaCheckInfo() {
         // String filePath1 =
-        // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups.txt";
+        // "./DataUIDScanInforGroups.txt";
         // String filePath2 =
-        // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups.txt";
+        // "./InforGroups.txt";
 
-        String filePath1 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdminAll.txt";
-        String filePath2 = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdminCheckedAll.txt";
+        String filePath1 = "./DataUIDNoAdminAll.txt";
+        String filePath2 = "./DataUIDNoAdminCheckedAll.txt";
 
         List<String> linesFile1 = readLinesFromFile(filePath1);
         List<String> linesFile2 = readLinesFromFile(filePath2);
@@ -44,7 +44,7 @@ public class getUIDNoAdminNotChecked {
             }
         }
         Set<String> data = new HashSet<>(uniqueLinesFile1);
-        String outputFile = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdminNotChecked.txt";
+        String outputFile = "./DataUIDNoAdminNotChecked.txt";
         writeLinesToFile2(outputFile, (HashSet<String>) data);
     }
 

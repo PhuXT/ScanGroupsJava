@@ -237,7 +237,7 @@ public class RequestJoinGroups implements Runnable {
                                 try (PrintWriter writer = new PrintWriter(
                                         new OutputStreamWriter(
                                                 new FileOutputStream(
-                                                        "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\GroupsReCheckedAdmins.txt",
+                                                        "./GroupsReCheckedAdmins.txt",
                                                         true),
                                                 StandardCharsets.UTF_8))) {
 
@@ -259,13 +259,14 @@ public class RequestJoinGroups implements Runnable {
                     until.randomSleep(200000, 600000);
 
                 }
-                // Phần khi có nhóm để join
+                // ------------------------------------ Phần khi có nhóm để join ------------
             } else {
                 String statusTraLoi = "";
                 String arrUIDGroup[] = this.getListUIDNoAdmins().split("\\|");
                 for (int i = 0; i < arrUIDGroup.length; i++) {
-                    // ------------
                     try {
+                        String detailInfos = "";
+
                         until.randomSleep(ContainsVariable.minDelayJoin, ContainsVariable.maxDelayJoin);
                         Map<String, String> inforJoinGroup = until.joinGroups(httpClient, cookieUser, userAgent,
                                 arrUIDGroup[i], uidUser, fb_dtsg, jazoest);
@@ -284,15 +285,28 @@ public class RequestJoinGroups implements Runnable {
                                         jazoest);
                             }
                             if (statusCheckAdmin == "true") {
+
                                 Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
                                         cookieUser, userAgent,
                                         arrUIDGroup[i],
                                         uidUser, fb_dtsg, jazoest);
                                 String memberCount = mapInforGroup.get("MEMBER_COUNT");
                                 statusCheckAdmin += "| members" + memberCount;
+                                boolean statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
+                                        userAgent,
+                                        fb_dtsg, jazoest, uidUser, "61555687337638", arrUIDGroup[i]);
+                                if (statusInviteAdmin == true) {
+                                    detailInfos = "| invite: success ";
+                                }
+                                if (statusInviteAdmin == false) {
+                                    detailInfos = "| invite: fail ";
+                                }
+                                String locationGroup = getLocationsGroup(httpClient, arrUIDGroup[i], uidUser,
+                                        cookieUser, userAgent, fb_dtsg, jazoest);
+                                detailInfos += "  " + locationGroup;
                             }
                             lineCheck = uidUser + "|" + "Joined: " + arrUIDGroup[i] + "|Become Admin: "
-                                    + statusCheckAdmin + "| " + statusTraLoi;
+                                    + statusCheckAdmin + "| " + statusTraLoi + detailInfos;
                         } else {
                             String errorMessage = inforJoinGroup.get("MESSAGE");
                             lineCheck = uidUser + "|" + "Not Join: " + arrUIDGroup[i] + "| " + errorMessage;
@@ -302,7 +316,7 @@ public class RequestJoinGroups implements Runnable {
                             try (PrintWriter writer = new PrintWriter(
                                     new OutputStreamWriter(
                                             new FileOutputStream(
-                                                    "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\GroupsCheckedAdmins.txt",
+                                                    "./GroupsCheckedAdmins.txt",
                                                     true),
                                             StandardCharsets.UTF_8))) {
 
@@ -367,7 +381,7 @@ public class RequestJoinGroups implements Runnable {
                         try (PrintWriter writer = new PrintWriter(
                                 new OutputStreamWriter(
                                         new FileOutputStream(
-                                                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\GroupsReCheckedAdmins.txt",
+                                                "./GroupsReCheckedAdmins.txt",
                                                 true),
                                         StandardCharsets.UTF_8))) {
 
@@ -391,7 +405,7 @@ public class RequestJoinGroups implements Runnable {
                     uidUser + " Loi lay chua xac dinh vi tri" + "\n" + e.getMessage() + "\n" + e.getStackTrace());
             try {
                 PrintWriter printWriter = new PrintWriter(
-                        new FileWriter(new File("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\log.txt")));
+                        new FileWriter(new File("./log.txt")));
                 e.printStackTrace(printWriter);
 
             } catch (IOException e1) {
@@ -403,9 +417,9 @@ public class RequestJoinGroups implements Runnable {
 
     // Main --------------------------
     public static void main(String[] args) throws IOException, InterruptedException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookiesClaimAdmin.txt";
-        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
-        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdmins.txt";
+        String fileCookie = "./CookiesClaimAdmin.txt";
+        String fileProxies = "./Proxies.txt";
+        String fileUID = "./DataUIDNoAdmins.txt";
         ArrayList<String> listUIDSplit = splitUID(ContainsVariable.numberOfGroupsNeededToJoin, fileUID);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
@@ -444,7 +458,7 @@ public class RequestJoinGroups implements Runnable {
 
     public static String getRandomUserAgent() throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(
-                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+                "./src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
         ArrayList<String> listUserAgent = new ArrayList<>();
         String line = reader.readLine();
         while (line != null) {

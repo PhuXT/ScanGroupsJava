@@ -68,7 +68,7 @@ public class until implements StatusScanInfosCookie {
 
     public static String getRandomUserAgent() throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(
-                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+                "./src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
         ArrayList<String> listUserAgent = new ArrayList<>();
         String line = reader.readLine();
         while (line != null) {
@@ -500,7 +500,7 @@ public class until implements StatusScanInfosCookie {
     }
 
     public static void logger(String message) {
-        String fileLogURL = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\log.txt";
+        String fileLogURL = "./log.txt";
         LocalDate currentDate = LocalDate.now();
         String lineDash = "____________________________________________________________";
         String messageError = "\n" + lineDash + "\n" + currentDate + "\n" + message + "\n" + lineDash;

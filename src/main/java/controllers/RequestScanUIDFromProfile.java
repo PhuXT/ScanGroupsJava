@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Random;
@@ -50,7 +51,12 @@ public class RequestScanUIDFromProfile implements Runnable {
     private String proxy;
     private String token;
     private ArrayList<String> dataUID;
-    private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt.txt";
+    // ./
+
+    private String pathFileUID = "./DataUID.txt";
+    // private String pathFileUID =
+    // "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
+
     FileWriter fileWriter;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
     private static final Object fileWriteLock = new Object();
@@ -104,10 +110,10 @@ public class RequestScanUIDFromProfile implements Runnable {
     }
 
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanUID.txt";
-        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\UIDUSER.txt";
-        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
-        String fileToken = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\TokenScanUID.txt";
+        String fileCookie = "./CookieScanUID.txt";
+        String fileUID = "./UIDUSER.txt";
+        String fileProxies = "./Proxies.txt";
+        String fileToken = "./TokenScanUID.txt";
 
         ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestScanInforGroups);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
@@ -162,48 +168,64 @@ public class RequestScanUIDFromProfile implements Runnable {
         httpClient = until.configHTTPClient(httpClient, proxy);
 
         String inforGroup;
-        ArrayList<String> listInfoGr = new ArrayList<>();
+
         for (String uidProfile : this.dataUID) {
-            try {
-                until.randomSleep(4000, 15000);
-            } catch (InterruptedException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
             inforGroup = "";
             try {
-                until.randomSleep(ContainsVariable.minDelayScanInfor, ContainsVariable.maxDelayScamInfor);
+                until.randomSleep(6000, 20000);
                 inforGroup = getUIDFromProfile(httpClient, uidProfile, uidUser, cookieUser, this.token, userAgent);
 
             } catch (Exception e) {
                 e.printStackTrace();
-                System.out.println(uidProfile + "Loi roi tiep tuc chay-----------");
+                System.out.println(uidProfile + "ERROR Proxy , next UID ....");
                 continue;
             }
 
-            if (inforGroup.equals("368") || inforGroup.equals("1") || inforGroup.equals("190")
+            if (inforGroup.equals("368")) {
+                try {
+                    System.out.println("sleep waiting unlock ...");
+                    until.randomSleep(1800000, 1900000);
+                    continue;
+                } catch (InterruptedException e) {
+                    // TODO Auto-generated catch block
+                    e.printStackTrace();
+                }
+            }
+            if (inforGroup.equals("190")
                     || inforGroup.equals("104")) {
-                System.out.println(inforGroup);
+                System.out.println(uidUser + " Loi Code " + inforGroup);
                 break;
+            }
+            if (inforGroup.equals("1")) {
+                // lỗi này là do time out hoạc không xác định, thay uid vẫn chạy
+                continue;
+            }
+            if (inforGroup.contains("khong co du lieu XXX")) {
+                System.out.println(uidUser + " :" + uidProfile + " 0 line");
+                continue;
             }
             if (inforGroup != "") {
                 synchronized (fileWriteLock) {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
                                     new FileOutputStream(
-                                            "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt", true),
+                                            "./DataUID.txt", true),
                                     StandardCharsets.UTF_8))) {
-                        
-                            writer.println(inforGroup );
-                            writer.flush();
+
+                        writer.println(inforGroup);
+                        writer.flush();
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
                 }
-                listInfoGr.add(inforGroup);
+                // listInfoGr.add(inforGroup);
             }
-            
-        
+
+            try {
+                until.randomSleep(7000, 16000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
         }
 
     }
@@ -245,7 +267,7 @@ public class RequestScanUIDFromProfile implements Runnable {
 
     public static String getRandomUserAgent() throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(
-                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+                "./src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
         ArrayList<String> listUserAgent = new ArrayList<>();
         String line = reader.readLine();
         while (line != null) {
@@ -265,7 +287,6 @@ public class RequestScanUIDFromProfile implements Runnable {
         Thread.sleep(delay);
     }
 
-
     // Method Scan ID Graph
     public static String getUIDFromProfile(HttpClient httpClient, String uidProfile, String uidUser, String cookieUser,
             String token,
@@ -284,18 +305,17 @@ public class RequestScanUIDFromProfile implements Runnable {
         url = url.replace("PROFILEID", uidProfile);
         url = url.replace("USERTOKEN", token);
 
-
         HttpPost httpPost = new HttpPost(url);
-        Header cookieHeader = new BasicHeader("Cookie", cookieUser);
-        httpPost.setHeader(cookieHeader);
         httpPost.setHeader("Referer", "https://facebook.com/");
         httpPost.setHeader("Accept",
                 "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
         httpPost.setHeader("Accept-Language", "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7");
         httpPost.setHeader("Dpr", "1");
         httpPost.setHeader("Sec-Ch-Prefers-Color-", "light");
+        httpPost.addHeader("cookie", cookieUser);
 
-        httpPost.setHeader("Sec-Ch-Ua", "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("Sec-Ch-Ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
         httpPost.addHeader("Sec-Ch-Ua-Full-Version-List", "");
 
         httpPost.setHeader("Sec-Ch-Ua-Mobile", "?0");
@@ -307,8 +327,6 @@ public class RequestScanUIDFromProfile implements Runnable {
         httpPost.setHeader("Sec-Fetch-Site", "none");
         httpPost.setHeader("Sec-Fetch-User", "?1");
         httpPost.addHeader("User-Agent", userAgent);
-
-
         try {
             HttpResponse response = httpClient.execute(httpPost);
             String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
@@ -317,61 +335,42 @@ public class RequestScanUIDFromProfile implements Runnable {
             String jsonText = body.text();
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode jsonNode = objectMapper.readTree(jsonText);
-            // if (jsonNode.has("error")) {
-            //     JsonNode errorNode = jsonNode.get("error");
-            //     String errorMessage = errorNode.get("message").asText();
-            //     String errorCode = errorNode.get("code").asText();
 
-            //     if (errorMessage.contains("going too fast") || errorMessage.contains("nhanh")
-            //             || errorCode.equals("368")) {
-            //         System.out.println(uidUser + " block fast");
-
-            //         return errorCode;
-            //     }
-            //     if (errorMessage.contains("Invalid request") || errorCode.equals("1")) {
-            //         System.out.println(uidUser + "invald");
-            //         return errorCode;
-
-            //     }
-            //     if (errorCode.equals("104")) {
-            //         return errorCode;
-
-            //     }
-            //     if (errorMessage.contains("till you log in") || errorCode.equals("190")) {
-            //         return errorCode;
-
-            //     }
-            //     if (errorMessage.contains("does not exist")) {
-            //         inforGroup = uidProfile + "|members: Not Exist";
-            //         return inforGroup;
-            //     } else {
-            //         // Xử lí chưa hết lỗi ở đây
-            //         return uidProfile + errorMessage + "Loi chua xu li" + errorCode;
-            //     }
-
-            // }
-            //Xu li sau bat loi
+            // Xu li sau bat loi
             JSONObject objectInforGroups = new JSONObject(htmlContent);
-            //Bat loi ------------
-            if(objectInforGroups.has("error")){
-                
-                String errorCode = objectInforGroups.getJSONObject("error").get("api_error_code")+"";
-                return errorCode;
+            // Bat loi ------------
+            if (objectInforGroups.has("error")) {
+
+                if (objectInforGroups.getJSONObject("error").has("api_error_code")) {
+                    String errorCode = objectInforGroups.getJSONObject("error").get("api_error_code") + "";
+                    return errorCode;
+                }
+                if (objectInforGroups.getJSONObject("error").has("code")) {
+                    String errorCode = objectInforGroups.getJSONObject("error").get("code") + "";
+                    return errorCode;
+                }
             }
             // End bat loi----------
             try {
-                JSONArray listGroup = objectInforGroups.getJSONObject(uidProfile).getJSONObject("groups").getJSONArray("nodes");
+                if (objectInforGroups.length() == 0) {
+                    return "khong co du lieu XXX";
+                }
+                JSONArray listGroup = objectInforGroups.getJSONObject(uidProfile).getJSONObject("groups")
+                        .getJSONArray("nodes");
 
-                System.out.println(uidProfile + " joined " + listGroup.length()  + " group");
+                // System.out.println(uidProfile + " joined " + listGroup.length() + " group");
                 // 1776290515946234|members: 3039|Admins: undefined
-                for(int i = 0; i < listGroup.length(); i++){
+                for (int i = 0; i < listGroup.length(); i++) {
                     JSONObject detailInfosGroup = listGroup.getJSONObject(i);
                     String uidGr = detailInfosGroup.get("id") + "";
                     String name = detailInfosGroup.get("name") + "";
-                    String postStatus = detailInfosGroup.get("viewer_post_status") +"";
+                    String postStatus = detailInfosGroup.get("viewer_post_status") + "";
                     String visibility = detailInfosGroup.get("visibility") + "";
-                    String membersCount = detailInfosGroup.getJSONObject("group_member_profiles").get("count")+"";
-                    inforGroup += uidGr + "|" + name + "|"+ membersCount + "|"+ postStatus + visibility + "\n"; 
+                    String membersCount = detailInfosGroup.getJSONObject("group_member_profiles").get("count") + "";
+                    if (Integer.parseInt(membersCount) > ContainsVariable.membersCountClaimUIDProfile) {
+                        inforGroup += uidGr + "\n";
+                    }
+                    // inforGroup += uidGr + "|" + name + "|" + membersCount + "\n";
                 }
                 if (inforGroup.endsWith("\n")) {
                     return inforGroup.substring(0, inforGroup.length() - 1);
@@ -380,11 +379,12 @@ public class RequestScanUIDFromProfile implements Runnable {
 
             } catch (Exception e) {
                 System.out.println(uidUser + " Loi roi");
+                until.logger(uidUser + ":" + uidProfile + ":" + htmlContent);
                 e.printStackTrace();
             }
 
         } catch (Exception e) {
-            System.out.println(uidUser + " Scan GROUP ERROR");
+            System.out.println(uidUser + " Scan GROUP ERROR" + uidProfile);
             e.printStackTrace();
         }
         return "";

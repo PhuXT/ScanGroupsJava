@@ -186,7 +186,7 @@ public class RequestOutGroups implements Runnable {
                             try (PrintWriter writer = new PrintWriter(
                                     new OutputStreamWriter(
                                             new FileOutputStream(
-                                                    "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\GroupOuted.txt",
+                                                    "./GroupOuted.txt",
                                                     true),
                                             StandardCharsets.UTF_8))) {
 
@@ -211,7 +211,7 @@ public class RequestOutGroups implements Runnable {
                     uidUser + " Loi lay chua xac dinh vi tri" + "\n" + e.getMessage() + "\n" + e.getStackTrace());
             try {
                 PrintWriter printWriter = new PrintWriter(
-                        new FileWriter(new File("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\log.txt")));
+                        new FileWriter(new File("./log.txt")));
                 e.printStackTrace(printWriter);
 
             } catch (IOException e1) {
@@ -223,9 +223,9 @@ public class RequestOutGroups implements Runnable {
 
     // Main --------------------------
     public static void main(String[] args) throws IOException, InterruptedException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookiesClaimAdmin.txt";
-        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
-        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdmins.txt";
+        String fileCookie = "./CookiesClaimAdmin.txt";
+        String fileProxies = "./Proxies.txt";
+        String fileUID = "./DataUIDNoAdmins.txt";
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
         ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestJoinAndClaimGroups);

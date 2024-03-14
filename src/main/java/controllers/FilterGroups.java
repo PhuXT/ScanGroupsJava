@@ -25,7 +25,7 @@ public class FilterGroups {
         // Set<String> data = new HashSet<>();
         ArrayList<String> data = new ArrayList<>();
         PrintWriter writer = new PrintWriter(new OutputStreamWriter(
-                new FileOutputStream("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt",
+                new FileOutputStream("./NameGroups.txt",
                         true),
                 "UTF-8"));
 
@@ -33,18 +33,24 @@ public class FilterGroups {
             // Đọc dữ liệu từ file với mã hóa UTF-8
             // InforGroups3OnlyAdmin
             // InforGroups
-            List<String> lines = Files.readAllLines(
-                    Paths.get("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups3OnlyAdmin.txt"),
+            // InforGroups2
+            // DataUID
+            // InforGroupsAll
+            // InforGroupsUSAll
+            List<String> lines = Files.readAllLines(Paths.get("./InforGroups.txt"),
                     StandardCharsets.UTF_8);
 
             // Hiển thị dữ liệu đọc đượcư
             int i = 0;
             for (String line : lines) {
-                // Loc 0 Admin Tu Only Admin------------------------------------
-                if (line.contains("Admins: 0")) {
-                    data.add(line.split("\\|")[0]);
-                }
-                // Loc 0 Admin Tu Only Admin-------------------------------------
+
+                // ----------Loc 0 Admin Tu Only Admin------------------------------------
+
+                // if (line.contains("Admins: 0")) {
+                // data.add(line.split("\\|")[0]);
+                // }
+
+                // -------- End Loc 0 Admin Tu Only Admin-------------------------------------
 
                 i++;
                 String[] infosGr = line.split("\\|");
@@ -78,50 +84,54 @@ public class FilterGroups {
                 // Loc Name
                 // if (membersLocName > 5000) {
                 // String name = infosGr[1];
+                // if (hasVietnameseCharacter(name)) {
                 // data.add(nameGroups.trim());
+
+                // }
                 // }
                 // End Loc Name
 
-                // Loc Groups no admins---------------------------------------------------
-                // if (line.contains("Admins: 0")) {
-                // try {
-                // int members = Integer.parseInt(infosGr[infosGr.length -
-                // 2].split("\\:")[1].trim());
-                // int adminCount = Integer.parseInt(infosGr[infosGr.length -
-                // 1].split("\\:")[1].trim());
-                // String name = infosGr[1];
-                // if (hasVietnameseCharacter(name) && adminCount == 0 && members > 20000) {
-                // data.add(line.split("\\|")[0]);
-                // // data.add(line + " GRVIET");
+                // -----------Loc Groups noadmins
+                if (line.contains("Admins: 0")) {
+                    try {
+                        int members = Integer.parseInt(infosGr[infosGr.length -
+                                2].split("\\:")[1].trim());
+                        int adminCount = Integer.parseInt(infosGr[infosGr.length -
+                                1].split("\\:")[1].trim());
+                        String name = infosGr[1];
+                        if (hasVietnameseCharacter(name) && adminCount == 0 && members > 15000
+                                &&
+                                members < 10000000) {
+                            data.add(line.split("\\|")[0]);
+                            // data.add(line + " GRVIET");
+                            // data.add(line);
 
-                // continue;
-                // } else if (adminCount == 0 && members >= 70000) {
-                // data.add(line.split("\\|")[0]);
-                // // data.add(line);
+                            continue;
+                        } else if (adminCount == 0 && members >= 100000) {
+                            data.add(line.split("\\|")[0]);
+                            // data.add(line);
 
-                // }
-                // } catch (Exception e) {
-                // continue;
-                // }
+                        }
+                    } catch (Exception e) {
+                        continue;
+                    }
 
-                // }
-                // End Loc Groups no admins---------------------------------------
+                }
+                // End Loc Groups no admins----
 
                 // Loc UID Good trong All-------------------------
 
                 // try {
-                // int members = Integer.parseInt(infosGr[infosGr.length -
-                // 2].split("\\:")[1].trim());
                 // int adminCount = Integer.parseInt(infosGr[infosGr.length -
                 // 1].split("\\:")[1].trim());
                 // String name = infosGr[1];
-                // if (membersLocName >= 10000 && adminCount != 0) {
+                // if (membersLocName >= 970 && membersLocName <= 50000000 && adminCount != 0
+                // && hasVietnameseCharacter(name)) {
                 // data.add(line.split("\\|")[0]);
                 // // data.add(line);
                 // if (data.size() >= 50) {
                 // writer = new PrintWriter(new OutputStreamWriter(
-                // new
-                // FileOutputStream("C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt",
+                // new FileOutputStream("./NameGroups.txt",
                 // true),
                 // "UTF-8"));
                 // for (String dat : data) {
@@ -138,6 +148,7 @@ public class FilterGroups {
                 // } finally {
                 // writer.close();
                 // }
+                // ----------------------- End loc good -----------------
 
                 // --------------------End loc UID trong ALL-----------------------------------
 
@@ -153,8 +164,10 @@ public class FilterGroups {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        System.out.println(data.size());
-        for (String dat : data) {
+        Set<String> setData = new HashSet<>(data);
+
+        System.out.println(setData.size());
+        for (String dat : setData) {
             writer.println(dat);
 
         }

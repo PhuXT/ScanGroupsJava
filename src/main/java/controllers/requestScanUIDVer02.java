@@ -50,8 +50,8 @@ public class requestScanUIDVer02 implements Runnable {
 
     private static final Object fileLock = new Object();
     private static final Object fileLockName = new Object();
-    private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWords.txt";
-    public static String pathNameGroups = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt";
+    private String pathFileUID = "./KeyWords.txt";
+    public static String pathNameGroups = "./NameGroups.txt";
 
     public String getPathFileUID() {
         return this.pathFileUID;
@@ -142,7 +142,7 @@ public class requestScanUIDVer02 implements Runnable {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
                                     new FileOutputStream(
-                                            "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt", true),
+                                            "./DataUID.txt", true),
                                     StandardCharsets.UTF_8))) {
                         for (String infosGr : dataUID) {
                             writer.println(infosGr);
@@ -180,9 +180,9 @@ public class requestScanUIDVer02 implements Runnable {
     }
 
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanUID.txt";
-        String fileKeyWords = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWordsFB.txt";
-        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
+        String fileCookie = "./CookieScanUID.txt";
+        String fileKeyWords = "./KeyWordsFB.txt";
+        String fileProxies = "./Proxies.txt";
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
         ArrayList<ArrayList<String>> listKeyWord = splitUID(ContainsVariable.countKeyWordCheck, fileKeyWords);

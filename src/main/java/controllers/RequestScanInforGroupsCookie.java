@@ -49,7 +49,7 @@ public class RequestScanInforGroupsCookie implements Runnable {
     private String proxy;
     private String token;
     private ArrayList<String> dataUID;
-    private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups2.txt";
+    private String pathFileUID = "./InforGroups2.txt";
     FileWriter fileWriter;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
     private static final Object fileWriteLock = new Object();
@@ -102,10 +102,10 @@ public class RequestScanInforGroupsCookie implements Runnable {
     }
 
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanInfoGroups2.txt";
-        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDScanInforGroups2.txt";
-        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
-        String fileToken = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Tokens.txt";
+        String fileCookie = "./CookieScanInfoGroups2.txt";
+        String fileUID = "./DataUIDScanInforGroups2.txt";
+        String fileProxies = "./Proxies.txt";
+        String fileToken = "./Tokens.txt";
 
         ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestScanInforGroups);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
@@ -176,6 +176,12 @@ public class RequestScanInforGroupsCookie implements Runnable {
 
         for (String uidGroup : dataUID) {
             try {
+                randomSleep(3000, 7000);
+            } catch (InterruptedException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
+            try {
                 inforGroup = this.scanInforGroupGraphpAPI(httpClient, cookieUser, userAgent, uidGroup, uidUser, fb_dtsg,
                         jazoest);
                 if (inforGroup.equals(StatusScanInfosCookie.MessageBlockCookie)) {
@@ -195,7 +201,7 @@ public class RequestScanInforGroupsCookie implements Runnable {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
                                     new FileOutputStream(
-                                            "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\InforGroups2.txt", true),
+                                            "./InforGroups2.txt", true),
                                     StandardCharsets.UTF_8))) {
                         for (String infosGr : listInfoGr) {
                             writer.println(infosGr);
@@ -208,7 +214,7 @@ public class RequestScanInforGroupsCookie implements Runnable {
 
                 try {
                     System.out.println(uidUser + "is in sleep mode...");
-                    until.randomSleep(2000, 5000);
+                    until.randomSleep(3000, 7000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
@@ -283,7 +289,7 @@ public class RequestScanInforGroupsCookie implements Runnable {
 
     public static String getRandomUserAgent() throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(
-                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+                "./src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
         ArrayList<String> listUserAgent = new ArrayList<>();
         String line = reader.readLine();
         while (line != null) {
@@ -747,11 +753,17 @@ public class RequestScanInforGroupsCookie implements Runnable {
         requestBody = requestBody.replace("GROUPIDD", uidGroup);
         requestBody = requestBody.replace("FBDTSG", fb_dtsg);
 
+
+       
+
         HttpEntity entity = new StringEntity(requestBody);
         httpPost.setEntity(entity);
 
         HttpResponse response = httpClient.execute(httpPost);
+
         String responeString = EntityUtils.toString(response.getEntity());
+
+        
 
         JSONObject jsonObject;
         if (responeString.contains("error")) {

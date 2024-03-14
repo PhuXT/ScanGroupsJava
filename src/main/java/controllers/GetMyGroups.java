@@ -152,16 +152,22 @@ public class GetMyGroups implements Runnable {
                 if (location.contains("Vietnam") || location.contains("Việt")) {
                     if (999 <= Integer.parseInt(memberCount) && Integer.parseInt(memberCount) <= 4999) {
                         until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                                "61556312745988", uid);
+                                "61557244767246", uid);
+                    }
+                    if (Integer.parseInt(memberCount) > 5000) {
+                        until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
+                                "61555282831599", uid);
                     }
 
                 }
-                boolean invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                        "100010096576195", uid);
+                boolean invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                        fb_dtsg, jazoest, uidUser,
+                        "61555687337638", uid);
                 RandomSleep.randomSleep();
 
-                invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                        "61555687337638", uid);
+                // invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
+                // jazoest, uidUser,
+                // "61555687337638", uid);
                 if (memberCount != "" || adminCount != "" | memberCount != null | adminCount != null) {
                     inforGroup = uidUser + "|Admin " + uid + "|members: " + memberCount + "|Admin Count: " + adminCount
                             + "|location: " + location + "| Invited: " + invitedAdmin;
@@ -170,7 +176,7 @@ public class GetMyGroups implements Runnable {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
                                     new FileOutputStream(
-                                            "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\MyGroups.txt", true),
+                                            "./MyGroups.txt", true),
                                     StandardCharsets.UTF_8))) {
 
                         writer.println(inforGroup);
@@ -191,9 +197,9 @@ public class GetMyGroups implements Runnable {
 
     // Main --------------------------
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookiesClaimAdmin.txt";
-        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
-        String fileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUIDNoAdmins.txt";
+        String fileCookie = "./CookiesClaimAdmin.txt";
+        String fileProxies = "./Proxies.txt";
+        String fileUID = "./DataUIDNoAdmins.txt";
         ArrayList<String> listUIDSplit = splitUID(ContainsVariable.numberOfGroupsNeededToJoin, fileUID);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
@@ -231,7 +237,7 @@ public class GetMyGroups implements Runnable {
 
     public static String getRandomUserAgent() throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(
-                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+                "./src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
         ArrayList<String> listUserAgent = new ArrayList<>();
         String line = reader.readLine();
         while (line != null) {

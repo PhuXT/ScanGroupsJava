@@ -3,8 +3,6 @@ package controllers;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
@@ -17,6 +15,7 @@ public class getUnique {
         Set<String> uniqueLines = new HashSet<>();
         // Check Line Uiniqe
         // DataUID
+        // DataUIDScanInforgroup
         // InforGroupsAll
         // NameGroups
         // DataUIDNoAdminAll
@@ -29,8 +28,9 @@ public class getUnique {
         // KeyWordNotFind
         // out
         // DataUIDGood
-        String outputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUnique.txt";
-        String inputFilePath = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
+        // InforGroupsProfileAll
+        String outputFilePath = "./DataUnique.txt";
+        String inputFilePath = "./DataUID.txt";
 
         // Check DataNoAdmin Unique
         // writer = new PrintWriter(new OutputStreamWriter(new

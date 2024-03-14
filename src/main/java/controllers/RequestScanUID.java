@@ -42,8 +42,8 @@ public class RequestScanUID implements Runnable {
     private static final Object fileLock = new Object();
     private ArrayList<String> listKeyWord;
 
-    private String pathFileUID = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt";
-    public static String pathNameGroups = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\NameGroups.txt";
+    private String pathFileUID = "./DataUID.txt";
+    public static String pathNameGroups = "./NameGroups.txt";
 
     public String getPathFileUID() {
         return this.pathFileUID;
@@ -86,9 +86,9 @@ public class RequestScanUID implements Runnable {
     }
 
     public static void main(String[] args) throws IOException {
-        String fileCookie = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\CookieScanUID.txt";
-        String fileKeyWords = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\KeyWordsMFB.txt";
-        String fileProxies = "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\Proxies.txt";
+        String fileCookie = "./CookieScanUID.txt";
+        String fileKeyWords = "./KeyWordsMFB.txt";
+        String fileProxies = "./Proxies.txt";
         // ArrayList<String> listKeyWords = FileIO.ConverFileToList(fileKeyWords);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
@@ -142,7 +142,7 @@ public class RequestScanUID implements Runnable {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
                                     new FileOutputStream(
-                                            "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\DataUID.txt", true),
+                                            "./DataUID.txt", true),
                                     StandardCharsets.UTF_8))) {
                         for (String UID : setUIDGroups) {
                             writer.println(UID);
@@ -196,7 +196,7 @@ public class RequestScanUID implements Runnable {
 
     public static String getRandomUserAgent() throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(
-                "C:\\Users\\Phamp\\eclipse-workspace\\Swing\\src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
+                "./src\\main\\java\\controllers\\Cons\\UserAgent.txt"));
         ArrayList<String> listUserAgent = new ArrayList<>();
         String line = reader.readLine();
         while (line != null) {
