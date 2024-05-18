@@ -22,8 +22,5 @@ fetch(url, {
     headers: {
         'Content-Type': 'application/x-www-form-urlencoded'
     }
-}).then(e => e.text()).then(e => {});};AddMail("oliviavarakuta1484@hotmail.com");
+}).then(e => e.text()).then(e => {});};AddMail("maromour@hotmail.com");
 
-oliviavarakuta1484@hotmail.com|6X7CN1l4L1|RjYPgeXL|mailtm:oliviavarakuta14844419844198@diginey.com
-
-100009052510198|PhuPhukyzmj0k0lja6|NQ35OBVKLKERL4BQXMDVQVJXAXKUZGS2|oliviavarakuta1484@hotmail.com|6X7CN1l4L1|RjYPgeXL|mailtm:oliviavarakuta14844419844198@diginey.com

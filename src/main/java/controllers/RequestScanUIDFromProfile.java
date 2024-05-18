@@ -172,24 +172,34 @@ public class RequestScanUIDFromProfile implements Runnable {
         for (String uidProfile : this.dataUID) {
             inforGroup = "";
             try {
-                until.randomSleep(6000, 20000);
+                until.randomSleep(ContainsVariable.minDelayScanUID, ContainsVariable.maxDelayScanUID);
                 inforGroup = getUIDFromProfile(httpClient, uidProfile, uidUser, cookieUser, this.token, userAgent);
 
             } catch (Exception e) {
                 e.printStackTrace();
                 System.out.println(uidProfile + "ERROR Proxy , next UID ....");
+                try {
+                    until.randomSleep(1000, 6000);
+                } catch (InterruptedException e1) {
+                    // TODO Auto-generated catch block
+                    e1.printStackTrace();
+                }
                 continue;
             }
 
             if (inforGroup.equals("368")) {
-                try {
-                    System.out.println("sleep waiting unlock ...");
-                    until.randomSleep(1800000, 1900000);
-                    continue;
-                } catch (InterruptedException e) {
-                    // TODO Auto-generated catch block
-                    e.printStackTrace();
-                }
+                System.out.println("block fast");
+                break;
+                // try {
+                // // System.out.println("sleep waiting unlock ...");
+                // // until.randomSleep(1800000, 1900000);
+                // // continue;
+                // System.out.println("block fast");
+                // break;
+                // } catch (InterruptedException e) {
+                // // TODO Auto-generated catch block
+                // e.printStackTrace();
+                // }
             }
             if (inforGroup.equals("190")
                     || inforGroup.equals("104")) {
@@ -197,6 +207,7 @@ public class RequestScanUIDFromProfile implements Runnable {
                 break;
             }
             if (inforGroup.equals("1")) {
+                System.out.println(uidUser + " Loi Code " + inforGroup);
                 // lỗi này là do time out hoạc không xác định, thay uid vẫn chạy
                 continue;
             }
@@ -358,7 +369,7 @@ public class RequestScanUIDFromProfile implements Runnable {
                 JSONArray listGroup = objectInforGroups.getJSONObject(uidProfile).getJSONObject("groups")
                         .getJSONArray("nodes");
 
-                // System.out.println(uidProfile + " joined " + listGroup.length() + " group");
+                System.out.println(uidProfile + " joined " + listGroup.length() + " group");
                 // 1776290515946234|members: 3039|Admins: undefined
                 for (int i = 0; i < listGroup.length(); i++) {
                     JSONObject detailInfosGroup = listGroup.getJSONObject(i);
@@ -369,6 +380,10 @@ public class RequestScanUIDFromProfile implements Runnable {
                     String membersCount = detailInfosGroup.getJSONObject("group_member_profiles").get("count") + "";
                     if (Integer.parseInt(membersCount) > ContainsVariable.membersCountClaimUIDProfile) {
                         inforGroup += uidGr + "\n";
+                        // inforGroup += uidGr + "|" + name + "|" + membersCount + "\n";
+                        // inforGroup += uidGr + "|" + name + "|" + membersCount + "|" + postStatus +
+                        // "\n";
+
                     }
                     // inforGroup += uidGr + "|" + name + "|" + membersCount + "\n";
                 }

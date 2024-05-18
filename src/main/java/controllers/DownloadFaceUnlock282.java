@@ -46,7 +46,7 @@ public class DownloadFaceUnlock282 {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
                     String timestamp = sdf.format(new Date());
                     String randomId = UUID.randomUUID().toString();
-                    String fileName = "D:\\TEMPPPPPPPPPPPPPPPPPPPPP\\Anh2\\image_" + timestamp + "_" + randomId
+                    String fileName = "D:\\Image\\All\\image_" + timestamp + "_" + randomId
                             + ".jpg";
 
                     // Định đường dẫn lưu ảnh

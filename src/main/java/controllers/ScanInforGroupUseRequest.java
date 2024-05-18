@@ -172,54 +172,48 @@ public class ScanInforGroupUseRequest implements Runnable {
             }
 
             if (inforGroup.equals("368") || inforGroup.equals("1") || inforGroup.equals("190")
-                    || inforGroup.equals("104")) {
+                    || inforGroup.equals("104") || inforGroup.equals("100")) {
+                if (inforGroup.equals("100")) {
+                    System.out.println(uidUser + " token khong du quyen");
+                }
                 System.out.println(inforGroup);
                 break;
             }
+            if (inforGroup.contains("Loi chua xu li")) {
+                continue;
+            }
+
             if (inforGroup != "") {
+                // System.out.println(inforGroup);
                 listInfoGr.add(inforGroup);
             }
             // int flag = random.nextInt(100) + 120;
             if (flagSleep >= flag) {
-                // synchronized (fileWriteLock) {
-                // try (PrintWriter writer = new PrintWriter(
-                // new OutputStreamWriter(
-                // new FileOutputStream(
-                // "./InforGroups.txt", true),
-                // StandardCharsets.UTF_8))) {
-                // for (String infosGr : listInfoGr) {
-                // writer.println(infosGr);
-                // writer.flush();
-                // }
-                // } catch (IOException e) {
-                // e.printStackTrace();
-                // }
-                // }
+                synchronized (fileWriteLock) {
+                    try (PrintWriter writer = new PrintWriter(
+                            new OutputStreamWriter(
+                                    new FileOutputStream(
+                                            "./InforGroups.txt", true),
+                                    StandardCharsets.UTF_8))) {
+                        for (String infosGr : listInfoGr) {
+                            writer.println(infosGr);
+                            writer.flush();
+                        }
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
 
                 try {
                     System.out.println(threadName + "| " + uidUser + " is in sleep mode...");
-                    until.randomSleep(10000, 20000);
+                    until.randomSleep(10000, 40000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
-                // System.out.println(threadName + "| " + uidUser + "|" + listInfoGr.size());
+                System.out.println(threadName + "| " + uidUser + "|" + listInfoGr.size());
                 flagSleep = 0;
-                // listInfoGr.clear();
+                listInfoGr.clear();
                 flag = random.nextInt(100) + 120;
-            }
-        }
-        synchronized (fileWriteLock) {
-            try (PrintWriter writer = new PrintWriter(
-                    new OutputStreamWriter(
-                            new FileOutputStream(
-                                    "./InforGroups.txt", true),
-                            StandardCharsets.UTF_8))) {
-                for (String infosGr : listInfoGr) {
-                    writer.println(infosGr);
-                    writer.flush();
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
             }
         }
 
@@ -449,9 +443,9 @@ public class ScanInforGroupUseRequest implements Runnable {
         } catch (UnsupportedEncodingException e) {
             System.err.println("UTF-8 encoding is not supported.");
         }
-        urlName = urlName.replace("GroupsID", encodedString);
+        urlName = urlName.replace("GroupsID", uidGroup);
         urlName = urlName.replace("AccessToken", token);
-        urlAdmin = urlAdmin.replace("GroupsID", encodedString);
+        urlAdmin = urlAdmin.replace("GroupsID", uidGroup.trim());
         urlAdmin = urlAdmin.replace("AccessToken", token);
         HttpGet httpGet = new HttpGet(urlName);
         Header cookieHeader = new BasicHeader("Cookie", cookieUser);
@@ -507,11 +501,21 @@ public class ScanInforGroupUseRequest implements Runnable {
                     return errorCode;
 
                 }
+                // if (errorMessage.contains("accessing nonexisting") ||
+                // errorCode.equals("100")) {
+                // return errorCode;
+
+                // }
                 if (errorMessage.contains("does not exist")) {
                     inforGroup = uidGroup + "|members: Not Exist";
                     return inforGroup;
                 } else {
                     // Xử lí chưa hết lỗi ở đây
+                    System.out.println("_______________");
+                    System.out.println(htmlContent
+                            + " |||" + urlName);
+                    System.out.println("_______________");
+
                     return uidGroup + errorMessage + "Loi chua xu li" + errorCode;
                 }
 
@@ -520,6 +524,9 @@ public class ScanInforGroupUseRequest implements Runnable {
             JSONObject objectInforGroups = new JSONObject(htmlContent);
             int memberCount = (int) objectInforGroups.get("member_count");
             String name = objectInforGroups.getString("name");
+            name = name.replace("|", " ");
+            name = name.replace("\\|", " ");
+
             int adminCount;
             try {
                 JSONArray listAdmin = objectInforGroups.getJSONObject("admins").getJSONArray("data");
@@ -530,7 +537,9 @@ public class ScanInforGroupUseRequest implements Runnable {
 
             } catch (Exception e) {
                 adminCount = 0;
-                return uidGroup + "|name: " + name + "|members: " + memberCount + "|Admins: " + adminCount;
+                return uidGroup + "|name: " + name + "|members: " + memberCount + "|Admins: "
+                        + adminCount;
+                // return "";
             }
 
         } catch (Exception e) {

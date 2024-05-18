@@ -147,10 +147,6 @@ public class RequestClaimGroupsVer02 implements Runnable {
 
                     if (mapInforGroup.get("BECOME_ADMIN").contains("true")) {
                         hasButtonBecomAdmin = "co nut";
-                        until.randomSleep(ContainsVariable.minDelayClaimAdmin, ContainsVariable.maxDelayClaimAdmin);
-                        statusCheckAdmin = becomeAdmin(httpClient, gr, uidUser, cookieUser, userAgent, fb_dtsg,
-                                jazoest);
-                        System.out.println("Loi o day2");
 
                     } else {
                         statusCheckAdmin = "Khong nut";

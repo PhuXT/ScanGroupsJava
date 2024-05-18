@@ -345,9 +345,12 @@ public class RequestScanInforGroupOnlyAdmin implements Runnable {
                 // return "Loi nay chua biet";
             }
         } else {
+
+            // 961323478611311|name: R Rajesh Vlogs|members: 67277|Admins: 2
+
             JSONArray dataArray = jsonObject.getJSONArray("data");
             int adminsCount = dataArray.length();
-            return uidGroup + "|Admins: " + adminsCount;
+            return uidGroup + "| name: XXX| members: XXX" + "|Admins: " + "|" + "" + adminsCount;
         }
 
     }

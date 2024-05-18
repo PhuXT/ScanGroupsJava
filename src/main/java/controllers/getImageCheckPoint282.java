@@ -3,7 +3,7 @@ package controllers;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.http.HttpClient;
+// import java.net.http.HttpClient;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.UUID;
@@ -70,7 +70,7 @@ public class getImageCheckPoint282 {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
                     String timestamp = sdf.format(new Date());
                     String randomId = UUID.randomUUID().toString();
-                    String fileName = "D:\\TEMPPPPPPPPPPPPPPPPPPPPP\\Anh\\image_" + timestamp +
+                    String fileName = "D:\\Image\\All\\image_" + timestamp +
                             "_" + randomId
                             + ".jpg";
                     // Định đường dẫn lưu ảnh

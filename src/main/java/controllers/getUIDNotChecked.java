@@ -23,14 +23,16 @@ public class getUIDNotChecked {
         //
         // UIDUSER
         // UIDUSERCHECKALL
-
         // DataUIDPofileVietAll
         // InforGroupsViet
 
         // DataUIDPofileUSAll
         // InforGroupsUSAll
-        String fileUIDAll = "./DataUIDProfileVietAll.txt";
-        String fileInforAll = "./InforGroupsViet.txt";
+
+        // DataUIDScanInforGroups3
+        // InforGroups3OnlyAdmin
+        String fileUIDAll = "./DataUIDScanInforGroups.txt";
+        String fileInforAll = "./InforGroups.txt";
 
         try {
             Set<String> linesInB = readLinesFromInfoAll(fileInforAll);

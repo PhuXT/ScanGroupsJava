@@ -142,7 +142,7 @@ public class RequestScanUID implements Runnable {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
                                     new FileOutputStream(
-                                            "./DataUID.txt", true),
+                                            "./DataUIDKeyWords.txt", true),
                                     StandardCharsets.UTF_8))) {
                         for (String UID : setUIDGroups) {
                             writer.println(UID);

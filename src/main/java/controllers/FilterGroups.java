@@ -33,10 +33,14 @@ public class FilterGroups {
             // Đọc dữ liệu từ file với mã hóa UTF-8
             // InforGroups3OnlyAdmin
             // InforGroups
+            // InforGroupsTongHopAll
             // InforGroups2
             // DataUID
             // InforGroupsAll
             // InforGroupsUSAll
+            // InforGroupsProFile7000All
+            // /InforGroupsViet
+            // InforGroupsViet2
             List<String> lines = Files.readAllLines(Paths.get("./InforGroups.txt"),
                     StandardCharsets.UTF_8);
 
@@ -48,6 +52,8 @@ public class FilterGroups {
 
                 // if (line.contains("Admins: 0")) {
                 // data.add(line.split("\\|")[0]);
+                // System.out.println(data.size());
+
                 // }
 
                 // -------- End Loc 0 Admin Tu Only Admin-------------------------------------
@@ -91,7 +97,8 @@ public class FilterGroups {
                 // }
                 // End Loc Name
 
-                // -----------Loc Groups noadmins
+                // ------------------------LOC UID NO ADMIN
+
                 if (line.contains("Admins: 0")) {
                     try {
                         int members = Integer.parseInt(infosGr[infosGr.length -
@@ -99,15 +106,15 @@ public class FilterGroups {
                         int adminCount = Integer.parseInt(infosGr[infosGr.length -
                                 1].split("\\:")[1].trim());
                         String name = infosGr[1];
-                        if (hasVietnameseCharacter(name) && adminCount == 0 && members > 15000
+                        if (hasVietnameseCharacter(name) && adminCount == 0 && members > 20000
                                 &&
-                                members < 10000000) {
+                                members < 100000000) {
                             data.add(line.split("\\|")[0]);
                             // data.add(line + " GRVIET");
                             // data.add(line);
 
                             continue;
-                        } else if (adminCount == 0 && members >= 100000) {
+                        } else if (adminCount == 0 && members >= 80000) {
                             data.add(line.split("\\|")[0]);
                             // data.add(line);
 
@@ -125,8 +132,8 @@ public class FilterGroups {
                 // int adminCount = Integer.parseInt(infosGr[infosGr.length -
                 // 1].split("\\:")[1].trim());
                 // String name = infosGr[1];
-                // if (membersLocName >= 970 && membersLocName <= 50000000 && adminCount != 0
-                // && hasVietnameseCharacter(name)) {
+                // if (membersLocName >= 10000 && membersLocName <= 50000000 && adminCount != 0)
+                // {
                 // data.add(line.split("\\|")[0]);
                 // // data.add(line);
                 // if (data.size() >= 50) {

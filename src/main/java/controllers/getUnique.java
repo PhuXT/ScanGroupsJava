@@ -15,6 +15,8 @@ public class getUnique {
         Set<String> uniqueLines = new HashSet<>();
         // Check Line Uiniqe
         // DataUID
+        // DataUIDKeyWords
+        // DataUIDNoInfos
         // DataUIDScanInforgroup
         // InforGroupsAll
         // NameGroups
@@ -22,9 +24,7 @@ public class getUnique {
         // KeyWords
         // GroupsReCheckedAdmins
         // NameGroups
-        // DataUIDNoInfos
         // NameVietNam
-        // DataUIDNoInfos
         // KeyWordNotFind
         // out
         // DataUIDGood

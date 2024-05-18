@@ -8,6 +8,9 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -659,7 +662,7 @@ public class until implements StatusScanInfosCookie {
         return dataUIDAll;
     }
 
-    public static boolean inviteAdmin(HttpClient httpClient, String cookie,
+    public static String inviteAdmin(HttpClient httpClient, String cookie,
             String userAgent, String FBDTSG, String jazoest, String uidUser, String uidUserTarget, String uidGroups)
             throws ClientProtocolException, IOException {
 
@@ -708,10 +711,10 @@ public class until implements StatusScanInfosCookie {
         int statusCode = statusLine.getStatusCode();
         String responeString = EntityUtils.toString(response.getEntity());
         if (responeString.contains(uidGroups) && responeString.contains("count")) {
-            return true;
+            return true + " " + uidUserTarget;
         }
 
-        return false;
+        return false + " " + uidUserTarget;
     }
 
     public static Map<String, String> getFBDTSG2(HttpClient httpClient, String cookie, String userAgent,
@@ -856,5 +859,16 @@ public class until implements StatusScanInfosCookie {
             return uidGroup + "|name: " + nameGroups + "|members: " + memberCount + "|Admins: " + adminCount;
         }
         return "Loi 956 hoac gi roi";
+    }
+
+    public static Connection connectDataBase(String url, String userName, String passWord) {
+        try {
+            Connection connection = DriverManager.getConnection(url, userName, passWord);
+            return connection;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 }
