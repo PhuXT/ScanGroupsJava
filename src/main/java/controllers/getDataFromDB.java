@@ -23,10 +23,10 @@ public class getDataFromDB {
             FileWriter fileWriter = null;
             fileWriter = new FileWriter("./DataUnique.txt", true);
             Document query = new Document();
-            // query.append("Location", "Italia");
+            query.append("Location", "Indonesia");
             // query.append("Admins", 9999);
             // query.append("Members", new Document("$gt", 8000));
-            query.append("Members", new Document("$gt", 15000));
+            query.append("Members", new Document("$gt", 10000));
             query.append("Admins", new Document("$ne", 0));
 
             FindIterable<Document> iterable = collection.find(query)

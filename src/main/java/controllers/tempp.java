@@ -1,28 +1,48 @@
 package controllers;
 
-import java.util.regex.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class tempp {
-    public static void main(String[] args) {
-        String chuoi = "\"facepile_admin_profiles\":{\"count\":12.3,\"edges\":[]},\"facepile_moderator_profiles\":";
+    public static void processFile(String inputFile, String outputFile) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
+                BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile))) {
 
-        String patternString = "\\b\\d+(\\.\\d+)?\\b";
-        Pattern pattern = Pattern.compile(patternString);
-        Matcher matcher = pattern.matcher(chuoi);
-
-        // Lặp qua tất cả các kết quả tìm kiếm và in ra màn hình
-        while (matcher.find()) {
-            String soStr = matcher.group();
-            soStr = soStr.replace(",", "");
-            soStr = soStr.replace(".", "");
-
-            // Chuyển đổi số từ dạng chuỗi sang dạng số thực và in ra màn hình
-            try {
-                int soThuc = Integer.parseInt(soStr);
-                System.out.println("Số từ chuỗi: " + soThuc);
-            } catch (NumberFormatException e) {
-                System.out.println("Không thể chuyển đổi số từ chuỗi thành dạng số.");
+            String line;
+            while ((line = reader.readLine()) != null) {
+                // Tách dòng theo ký tự "|"
+                String[] parts = line.split("\\|");
+                // Ghép các phần lại với ký tự ":"
+                String newLine = parts[0] + "|" + parts[1] + "|" + parts[2] + "|" + parts[3] + "|" + parts[4] + "|"
+                        + parts[5];
+                // "|" + parts[7] + "|" + parts[13];
+                try {
+                    newLine += "|" + parts[6];
+                } catch (Exception e) {
+                }
+                try {
+                    newLine += "|" + parts[13];
+                } catch (Exception e) {
+                }
+                // Ghi dòng mới vào file đầu ra
+                writer.write(newLine);
+                writer.newLine();
             }
+            System.out.println("File '" + outputFile + "' đã được tạo thành công.");
+        } catch (IOException e) {
+            System.err.println("Đã có lỗi xảy ra: " + e.getMessage());
         }
+    }
+
+    public static void main(String[] args) {
+        // Đường dẫn đến file gốc và file đầu ra
+        String inputFile = "./NameGroups.txt"; // Thay thế bằng đường dẫn thực tế của bạn
+        String outputFile = "./DataUnique.txt"; // Thay thế bằng đường dẫn thực tế của bạn
+
+        // Gọi hàm để xử lý file
+        processFile(inputFile, outputFile);
     }
 }

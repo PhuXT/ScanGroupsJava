@@ -5,6 +5,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Random;
@@ -131,23 +132,35 @@ public class UpdateGroupJoined implements Runnable {
                         "https://mbasic.facebook.com/groups/709664864591915");
 
             }
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                randomSleep(1000, 2000);
+
+                System.out.println(uidUser + " Khong lay dc dtsg 4");
+
+                mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
+                        "https://www.facebook.com/");
+
+            }
 
             jazoest = mapInforDTSG.get("jazoest");
             fb_dtsg = mapInforDTSG.get("fb_dtsg");
+            System.out.println(jazoest);
+            System.out.println(fb_dtsg);
+
             until.randomSleep(3000, 6000);
 
             Set<String> setGroupsReCheck = new HashSet<>();
             try {
-                setGroupsReCheck = until.loopGetUIDGroupsNonAdmins(httpClient, cookieUser,
+                setGroupsReCheck = loopGetUIDGroups(httpClient, cookieUser,
                         userAgent, fb_dtsg, jazoest, uidUser);
+                // setGroupsReCheck = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
+                // userAgent, uidUser, 2000, fb_dtsg, jazoest);
             } catch (Exception e) {
-                e.getMessage();
+                setGroupsReCheck.clear();
                 e.printStackTrace();
-                until.logger(
-                        uidUser + " Loi lay setGroupsReCheck" + "\n" + e.getMessage() + "\n" + e.getStackTrace());
-                Thread.sleep(6000);
-                setGroupsReCheck = until.loopGetUIDGroupsNonAdmins(httpClient, cookieUser,
-                        userAgent, fb_dtsg, jazoest, uidUser);
+                // Thread.sleep(6000);
+                // setGroupsReCheck = until.loopGetUIDGroupsNonAdmins(httpClient, cookieUser,
+                // userAgent, fb_dtsg, jazoest, uidUser);
             } finally {
             }
             System.out.println(uidUser + " Joined " + setGroupsReCheck.size());
@@ -163,7 +176,9 @@ public class UpdateGroupJoined implements Runnable {
                         .append("MyGroups", new HashSet<>());
 
                 // Chèn document vào collection
-                collection.insertOne(document);
+                if (setGroupsReCheck.size() != 0) {
+                    collection.insertOne(document);
+                }
 
                 System.out.println("Dữ liệu đã được chèn thành công!");
             } catch (Exception e) {
@@ -434,6 +449,141 @@ public class UpdateGroupJoined implements Runnable {
         return setGroupsReCheck;
     }
 
-    // Get Location
+    // looop
+
+    public static Set<String> loopGetUIDGroups(HttpClient httpClient, String cookie,
+            String userAgent, String FBDTSG, String jazoest, String uidUser)
+            throws Exception {
+        String endCursor = "";
+        Boolean hasNextPage = true;
+        Set<String> dataUIDAll = new HashSet<>();
+        String[] arrUID = null;
+        Map<String, String> mapInfoScanUIDNonAdmin = new HashMap<>();
+        String dataUID = "";
+        mapInfoScanUIDNonAdmin = getAllUIDGroupsRequestFist(httpClient, cookie, userAgent, FBDTSG, jazoest,
+                uidUser);
+        dataUID = mapInfoScanUIDNonAdmin.get("DATAUID");
+        endCursor = mapInfoScanUIDNonAdmin.get("CURSOR");
+        hasNextPage = Boolean.parseBoolean(mapInfoScanUIDNonAdmin.get("HAS_NEXTPAGE"));
+
+        arrUID = dataUID.split("\\|");
+        for (String uid : arrUID) {
+            dataUIDAll.add(uid);
+        }
+
+        int i = 0;
+        while (hasNextPage != false) {
+            // until.randomSleep(4000, 10000);
+            until.randomSleep(1000, 2000);
+
+            try {
+                System.out.println(i++);
+                endCursor = "shfasfsafka";
+                mapInfoScanUIDNonAdmin = until.getAllUIDGroups(httpClient, cookie, userAgent, FBDTSG, jazoest,
+                        uidUser, endCursor);
+                System.out.println(endCursor);
+                dataUID = mapInfoScanUIDNonAdmin.get("DATAUID");
+                endCursor = mapInfoScanUIDNonAdmin.get("CURSOR");
+                System.out.println(endCursor);
+                hasNextPage = Boolean.parseBoolean(mapInfoScanUIDNonAdmin.get("HAS_NEXTPAGE"));
+
+                arrUID = dataUID.split("\\|");
+                for (String uid : arrUID) {
+                    System.out.println(uid);
+                    dataUIDAll.add(uid);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                break;
+            }
+            dataUID = mapInfoScanUIDNonAdmin.get("DATAUID");
+            endCursor = mapInfoScanUIDNonAdmin.get("CURSOR");
+            System.out.println("_____" + endCursor);
+            hasNextPage = Boolean.parseBoolean(mapInfoScanUIDNonAdmin.get("HAS_NEXTPAGE"));
+
+        }
+        return dataUIDAll;
+    }
+
+    // lấy cursor đầu tiên qua lấy order by date
+    public static Map<String, String> getAllUIDGroupsRequestFist(HttpClient httpClient, String cookie,
+            String userAgent, String FBDTSG, String jazoest, String uidUser)
+            throws Exception {
+        Map<String, String> mapInforScanUID = new HashMap<>();
+
+        Set<String> dataUID = new HashSet<>();
+        Boolean hasNextPage = false;
+        String urlGraph = "https://www.facebook.com/api/graphql/";
+        HttpPost httpPost = new HttpPost(urlGraph);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", "https://www.facebook.com");
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "GroupsCometAllJoinedGroupsSectionPaginationQuery");
+
+        String requestBody = "";
+
+        requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=2p&dpr=1&__ccg=EXCELLENT&__rev=1013912855&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_r=1013912855&__spin_b=trunk&__spin_t=1717239133&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAllJoinedGroupsSectionPaginationQuery&variables={\\\"count\\\":20,\\\"cursor\\\": null,\\\"ordering\\\":[\\\"integrity_signals\\\"],\\\"scale\\\":1}&server_timestamps=true&doc_id=6009728632468556";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("FBDTSG", FBDTSG);
+
+        HttpEntity entity = new StringEntity(requestBody);
+        httpPost.setEntity(entity);
+        HttpResponse response = httpClient.execute(httpPost);
+
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
+        String responeString = EntityUtils.toString(response.getEntity());
+        if (statusCode != 200) {
+            throw new Exception("Loi scan uid groups, co the check point");
+        }
+
+        try {
+            JSONObject jsonObject = new JSONObject(responeString);
+            JSONArray adgeArray = jsonObject.getJSONObject("data").getJSONObject("viewer")
+                    .getJSONObject("all_joined_groups").getJSONObject("tab_groups_list").getJSONArray("edges");
+            JSONObject page_infor = jsonObject.getJSONObject("data").getJSONObject("viewer")
+                    .getJSONObject("all_joined_groups").getJSONObject("tab_groups_list").getJSONObject("page_info");
+            hasNextPage = page_infor.getBoolean("has_next_page");
+            String endCursor = page_infor.getString("end_cursor");
+            String uid = "";
+            for (int i = 0; i < adgeArray.length(); i++) {
+                JSONObject edge = adgeArray.getJSONObject(i);
+                uid += edge.getJSONObject("node").getString("id")
+                        + "|";
+                mapInforScanUID.put("DATAUID", uid);
+                mapInforScanUID.put("CURSOR", endCursor);
+                mapInforScanUID.put("HAS_NEXTPAGE", hasNextPage + "");
+            }
+
+            // return mapInforScanUID;
+
+        } catch (Exception e) {
+            until.logger(uidUser + "lay group joined fail\n" + responeString);
+            e.printStackTrace();
+        }
+        return mapInforScanUID;
+    }
 
 }

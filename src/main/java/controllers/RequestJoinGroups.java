@@ -142,6 +142,15 @@ public class RequestJoinGroups implements Runnable {
                         "https://mbasic.facebook.com/groups/709664864591915");
 
             }
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                randomSleep(1000, 2000);
+
+                System.out.println(uidUser + " Khong lay dc dtsg 4");
+
+                mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
+                        "https://www.facebook.com/");
+
+            }
 
             jazoest = mapInforDTSG.get("jazoest");
             fb_dtsg = mapInforDTSG.get("fb_dtsg");
@@ -211,35 +220,71 @@ public class RequestJoinGroups implements Runnable {
                                     String locationGroup = getLocationsGroup(httpClient, gr, uidUser,
                                             cookieUser, userAgent, fb_dtsg, jazoest);
                                     String statusInviteAdmin = "false";
-                                    if (locationGroup.contains("hilippin") || locationGroup.contains("ndone")
-                                            || locationGroup.contains("Ấn Độ") || locationGroup.contains("India")
-                                            || locationGroup.contains("Thailand") || locationGroup.contains("Thái")
+                                    // Gr Backup
+                                    until.inviteAdmin(httpClient, cookieUser,
+                                            userAgent,
+                                            fb_dtsg, jazoest, uidUser, "61551674947313", gr);
+                                    until.inviteAdmin(httpClient, cookieUser,
+                                            userAgent,
+                                            fb_dtsg, jazoest, uidUser, "61560183917318", gr);
+                                    // Gr Backup
+                                    if (locationGroup.contains("Vietnam") || locationGroup.contains("Việt")) {
+
+                                        // VN BE
+                                        if (999 <= Integer.parseInt(memberCount)
+                                                && Integer.parseInt(memberCount) <= 5000) {
+                                            statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                    fb_dtsg,
+                                                    jazoest, uidUser,
+                                                    "61560815363822", gr);
+                                        }
+
+                                        // VN TO
+                                        if (Integer.parseInt(memberCount) > 5000) {
+                                            statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                    fb_dtsg,
+                                                    jazoest, uidUser,
+                                                    "61557988473386", gr);
+                                        }
+
+                                    } else if (locationGroup.contains("hilippin")) {
+                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest, uidUser,
+                                                "61558557785100", gr);
+
+                                    } else if ((locationGroup.contains("ndonesia"))) {
+                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest, uidUser,
+                                                "61560506073162", gr);
+                                    } else if ((locationGroup.contains("hailan")) || (locationGroup.contains("Thái"))) {
+                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest, uidUser,
+                                                "61560583350061", gr);
+                                    } else if (locationGroup.contains("Ấn Độ") || locationGroup.contains("India")
                                             || locationGroup.contains("Myanmar") || locationGroup.contains("Madagascar")
                                             || locationGroup.contains("Đài Loan")
                                             || locationGroup.contains("Iraq")) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, "61558246886705", gr);
-                                    } else if ((locationGroup.contains("ietnam")
-                                            && Integer.parseInt(memberCount) <= 5000)
-                                            || (locationGroup.contains("Việt")
-                                                    && Integer.parseInt(memberCount) <= 5000)) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, "61558810441602", gr);
-                                    } else if ((locationGroup.contains("ietnam")
-                                            && Integer.parseInt(memberCount) > 5000)
-                                            || (locationGroup.contains("Việt")
-                                                    && Integer.parseInt(memberCount) > 5000)
-
-                                    ) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, "61557988473386", gr);
+                                        // Asia
+                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest, uidUser,
+                                                "61560301811556", gr);
+                                    } else if (locationGroup.contains("Hoa Kỳ")
+                                            || locationGroup.contains("United States")
+                                            || locationGroup.contains("France")) {
+                                        // EU US
+                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest, uidUser,
+                                                "61558173478737", gr);
                                     } else {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, "61558256843324", gr);
+                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest, uidUser,
+                                                "61558256843324", gr);
                                     }
                                     randomSleep(5000, 10000);
 
@@ -317,6 +362,15 @@ public class RequestJoinGroups implements Runnable {
                             }
                             if (statusCheckAdmin == "true") {
 
+                                // Gr Backup
+                                until.inviteAdmin(httpClient, cookieUser,
+                                        userAgent,
+                                        fb_dtsg, jazoest, uidUser, "61551674947313", arrUIDGroup[i]);
+                                until.inviteAdmin(httpClient, cookieUser,
+                                        userAgent,
+                                        fb_dtsg, jazoest, uidUser, "61560183917318", arrUIDGroup[i]);
+                                // Gr Backup
+
                                 Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
                                         cookieUser, userAgent,
                                         arrUIDGroup[i],
@@ -327,35 +381,55 @@ public class RequestJoinGroups implements Runnable {
                                 String locationGroup = getLocationsGroup(httpClient, arrUIDGroup[i], uidUser,
                                         cookieUser, userAgent, fb_dtsg, jazoest);
 
-                                if (locationGroup.contains("hilippin") || locationGroup.contains("ndone")
-                                        || locationGroup.contains("Ấn Độ") || locationGroup.contains("India")
-                                        || locationGroup.contains("Thailand") || locationGroup.contains("Thái")
+                                if (locationGroup.contains("Vietnam") || locationGroup.contains("Việt")) {
+
+                                    // VN BE
+                                    if (999 <= Integer.parseInt(memberCount) && Integer.parseInt(memberCount) <= 5000) {
+                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest, uidUser,
+                                                "61560815363822", arrUIDGroup[i]);
+                                    }
+
+                                    // VN TO
+                                    if (Integer.parseInt(memberCount) > 5000) {
+                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest, uidUser,
+                                                "61557988473386", arrUIDGroup[i]);
+                                    }
+
+                                } else if (locationGroup.contains("hilippin")) {
+                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
+                                            jazoest, uidUser,
+                                            "61558557785100", arrUIDGroup[i]);
+
+                                } else if ((locationGroup.contains("ndonesia"))) {
+                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
+                                            jazoest, uidUser,
+                                            "61560506073162", arrUIDGroup[i]);
+                                } else if ((locationGroup.contains("hailan")) || (locationGroup.contains("Thái"))) {
+                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
+                                            jazoest, uidUser,
+                                            "61560583350061", arrUIDGroup[i]);
+                                } else if (locationGroup.contains("Ấn Độ") || locationGroup.contains("India")
                                         || locationGroup.contains("Myanmar") || locationGroup.contains("Madagascar")
                                         || locationGroup.contains("Đài Loan")
                                         || locationGroup.contains("Iraq")) {
-                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, "61558246886705", arrUIDGroup[i]);
-                                } else if ((locationGroup.contains("ietnam")
-                                        && Integer.parseInt(memberCount) <= 5000)
-                                        || (locationGroup.contains("Việt")
-                                                && Integer.parseInt(memberCount) <= 5000)) {
-                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, "61558810441602", arrUIDGroup[i]);
-                                } else if ((locationGroup.contains("ietnam")
-                                        && Integer.parseInt(memberCount) > 5000)
-                                        || (locationGroup.contains("Việt")
-                                                && Integer.parseInt(memberCount) > 5000)
-
-                                ) {
-                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, "61557988473386", arrUIDGroup[i]);
+                                    // Asia
+                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
+                                            jazoest, uidUser,
+                                            "61560301811556", arrUIDGroup[i]);
+                                } else if (locationGroup.contains("Hoa Kỳ") || locationGroup.contains("United States")
+                                        || locationGroup.contains("France")) {
+                                    // EU US
+                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
+                                            jazoest, uidUser,
+                                            "61558173478737", arrUIDGroup[i]);
                                 } else {
-                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, "61558256843324", arrUIDGroup[i]);
+                                    statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
+                                            jazoest, uidUser,
+                                            "61558256843324", arrUIDGroup[i]);
                                 }
                                 randomSleep(5000, 10000);
                                 detailInfos += "| invited: " + statusInviteAdmin + locationGroup;
@@ -425,6 +499,12 @@ public class RequestJoinGroups implements Runnable {
 
                     String inforGroupBecomAdmin = "";
                     if (statusCheckAdmin == "true") {
+                        until.inviteAdmin(httpClient, cookieUser,
+                                userAgent,
+                                fb_dtsg, jazoest, uidUser, "61551674947313", gr.split("\\|")[0]);
+                        until.inviteAdmin(httpClient, cookieUser,
+                                userAgent,
+                                fb_dtsg, jazoest, uidUser, "61560183917318", gr.split("\\|")[0]);
                         Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
                                 cookieUser, userAgent,
                                 gr.split("\\|")[0],
@@ -435,22 +515,33 @@ public class RequestJoinGroups implements Runnable {
                         String locationGroup = getLocationsGroup(httpClient, gr.split("\\|")[0], uidUser,
                                 cookieUser, userAgent, fb_dtsg, jazoest);
 
-                        if (locationGroup.contains("hilippin") || locationGroup.contains("ndone")
-                                || locationGroup.contains("Ấn Độ") || locationGroup.contains("India")
-                                || locationGroup.contains("Thailand") || locationGroup.contains("Thái")
+                        if (locationGroup.contains("hilippin")) {
+                            statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest,
+                                    uidUser,
+                                    "61558557785100", gr.split("\\|")[0]);
+
+                        } else if ((locationGroup.contains("ndonesia"))) {
+                            statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest,
+                                    uidUser,
+                                    "61560506073162", gr.split("\\|")[0]);
+                        } else if ((locationGroup.contains("hailan")) || (locationGroup.contains("Thái"))) {
+                            statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest,
+                                    uidUser,
+                                    "61560583350061", gr.split("\\|")[0]);
+                        } else if (locationGroup.contains("Ấn Độ") || locationGroup.contains("India")
                                 || locationGroup.contains("Myanmar") || locationGroup.contains("Madagascar")
                                 || locationGroup.contains("Đài Loan")
                                 || locationGroup.contains("Iraq")) {
                             statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
                                     userAgent,
-                                    fb_dtsg, jazoest, uidUser, "61558246886705", gr.split("\\|")[0]);
+                                    fb_dtsg, jazoest, uidUser, "61560301811556", gr.split("\\|")[0]);
                         } else if ((locationGroup.contains("ietnam")
                                 && Integer.parseInt(memberCount) <= 5000)
                                 || (locationGroup.contains("Việt")
                                         && Integer.parseInt(memberCount) <= 5000)) {
                             statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
                                     userAgent,
-                                    fb_dtsg, jazoest, uidUser, "61558810441602", gr.split("\\|")[0]);
+                                    fb_dtsg, jazoest, uidUser, "61560815363822", gr.split("\\|")[0]);
                         } else if ((locationGroup.contains("ietnam")
                                 && Integer.parseInt(memberCount) > 5000)
                                 || (locationGroup.contains("Việt")

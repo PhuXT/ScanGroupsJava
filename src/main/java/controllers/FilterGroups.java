@@ -106,15 +106,15 @@ public class FilterGroups {
                         int adminCount = Integer.parseInt(infosGr[infosGr.length -
                                 1].split("\\:")[1].trim());
                         String name = infosGr[1];
-                        if (hasVietnameseCharacter(name) && adminCount == 0 && members > 20000
+                        if (isVietnamese(name) && adminCount == 0 && members > 10000
                                 &&
-                                members < 100000000) {
+                                members < 1000000000) {
                             data.add(line.split("\\|")[0]);
                             // data.add(line + " GRVIET");
                             // data.add(line);
 
                             continue;
-                        } else if (adminCount == 0 && members >= 80000) {
+                        } else if (adminCount == 0 && members >= 10000) {
                             data.add(line.split("\\|")[0]);
                             // data.add(line);
 
@@ -183,10 +183,27 @@ public class FilterGroups {
 
     private static boolean hasVietnameseCharacter(String input) {
         // Biểu thức chính quy kiểm tra xem chuỗi có chứa ký tự tiếng Việt không
-        String regex = ".*[\\p{InLatin-1Supplement}\\p{InLatinExtended-A}&&[^0-9]].*";
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(input);
+        // String regex =
+        // ".*[\\p{InLatin-1Supplement}\\p{InLatinExtended-A}&&[^0-9]].*";
+        // Pattern pattern = Pattern.compile(regex);
+        // Matcher matcher = pattern.matcher(input);
 
-        return matcher.matches();
+        // return matcher.matches();
+        Pattern pattern = Pattern.compile("\"[ăâêôơưđĩũỹắằẳẵặấầẩẫậếềểễệốồổỗộớờởỡợứừửữự]\"");
+        return pattern.matcher(input).find();
+
+    }
+
+    private static final Pattern VIETNAMESE_CHARACTERS = Pattern.compile(
+            "[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ" +
+                    "ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]");
+
+    // Các ký tự đặc trưng của tiếng Tây Ban Nha
+    private static final Pattern SPANISH_CHARACTERS = Pattern.compile(
+            "[áéíóúüñÁÉÍÓÚÜÑ]");
+
+    // Phương thức kiểm tra chuỗi có phải là tiếng Việt hay không
+    public static boolean isVietnamese(String text) {
+        return VIETNAMESE_CHARACTERS.matcher(text).find() && !SPANISH_CHARACTERS.matcher(text).find();
     }
 }

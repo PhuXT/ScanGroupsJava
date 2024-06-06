@@ -11,6 +11,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 public class ImportInforToMongoDB {
+    @SuppressWarnings("finally")
     public static void main(String[] args) {
         try {
             // Kết nối đến cơ sở dữ liệu MongoDB
@@ -25,9 +26,14 @@ public class ImportInforToMongoDB {
                     // InforGroupsViet3
                     // InforGroupsUSAll
                     // InforGroupsAll
+                    //
                     // InforGroupsAll2
-
-                    new InputStreamReader(new FileInputStream("InforGroups.txt"), StandardCharsets.UTF_8));
+                    // InforGroupGOOD
+                    // InforGroupsAllGood
+                    // InforGroupsTonghopAll
+                    // GeoriaInforAll
+                    new InputStreamReader(new FileInputStream("InforGroups.txt"),
+                            StandardCharsets.UTF_8));
             String line;
             while ((line = br.readLine()) != null) {
                 String[] parts = line.split("\\|");
@@ -39,6 +45,7 @@ public class ImportInforToMongoDB {
                 String members = parts[2].split(":")[1].trim();
                 String admins = parts[3].split(":")[1].trim();
                 try {
+
                     Document document = new Document("UID", UID)
                             .append("Name", name)
                             .append("Members", Integer.parseInt(members))
@@ -49,12 +56,18 @@ public class ImportInforToMongoDB {
                     // Thêm document vào collection
                     collection.insertOne(document);
                 } catch (Exception e) {
+
                     Document filter = new Document("UID", UID);
 
-                    Document update = new Document("$set", new Document("Admins", Integer.parseInt(admins)));
-                    System.out.println(UID + "   update");
+                    Document document = new Document("UID", UID)
+                            .append("Admins", Integer.parseInt(admins))
+                            .append("Members", Integer.parseInt(members));
+                    Document update = new Document("$set", document);
+                    // System.out.println(UID + " update");
 
                     collection.updateOne(filter, update);
+                } finally {
+                    continue;
                 }
 
                 // Tạo một document để lưu trữ thông tin

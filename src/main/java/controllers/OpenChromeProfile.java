@@ -1,7 +1,11 @@
 package controllers;
 
 import java.util.ArrayList;
+import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -9,50 +13,80 @@ import org.openqa.selenium.chrome.ChromeOptions;
 public class OpenChromeProfile {
 
     public static void main(String[] args) {
-        // Mảng chứa đường dẫn đến các thư mục hồ sơ
-        String[] uid = {
-                "100041455669179",
-        };
+        String fileUID = "./DataUnique.txt";
+        ArrayList<String> listUID = FileIO.ConverFileToList(fileUID);
+        ExecutorService executor = Executors.newFixedThreadPool(50);
 
-        ArrayList<String> profilePaths = new ArrayList<>();
+        for (int i = 0; i <= listUID.size() - 1; i++) {
 
-        for (String i : uid) {
-            String url = "E:\\Documents\\FPlus\\ChromeProfiles\\" + i;
-            profilePaths.add(url);
-
+            Runnable worker = new ChromeThread(listUID.get(i));
+            executor.execute(worker);
         }
-        // String[] profilePaths = {
-        // "D:\\Documents\\FPlus\\ChromeProfiles\\100011226399293",
-        // "D:\\Documents\\FPlus\\ChromeProfiles\\100036003751651",
-        // // Thêm các đường dẫn khác nếu cần
-        // };
 
-        // Thiết lập đường dẫn đến driver Chrome
-        System.setProperty("webdriver.chrome.driver",
-                "E:\\Driver\\chromedriver-win64\\chromedriver-win64\\chromedriver.exe");
-
-        // Lặp qua mảng đường dẫn và mở Chrome với từng hồ sơ
-        for (String profilePath : profilePaths) {
-            // Tạo ChromeOptions để cấu hình trình duyệt
-            ChromeOptions options = new ChromeOptions();
-
-            // Thiết lập đường dẫn đến thư mục hồ sơ
-            options.addArguments("user-data-dir=" + profilePath);
-
-            // Khởi tạo WebDriver với ChromeOptions
-            WebDriver driver = new ChromeDriver(options);
-
-            // Mở một trang web để kiểm tra
-            // driver.get("https://www.example.com");
-
-            // Đợi một thời gian và sau đó đóng trình duyệt
-            // try {
-            // Thread.sleep(5000);
-            // } catch (InterruptedException e) {
-            // e.printStackTrace();
-            // }
-
-            // driver.quit();
-        }
     }
+
+}
+
+class ChromeThread implements Runnable {
+    public String UID;
+
+    public void setUID(String UID) {
+        this.UID = UID;
+    }
+
+    public String getUID() {
+        return this.UID;
+    }
+
+    public ChromeThread(String UID) {
+        this.UID = UID;
+    }
+
+    @Override
+    public void run() {
+
+        String url = "C:\\Users\\love\\Documents\\FPlus\\ChromeProfiles\\" + this.UID;
+
+        System.setProperty("webdriver.chrome.driver",
+                "D:\\ChromeDriver\\chromedriver-win64\\chromedriver.exe");
+
+        ChromeOptions options = new ChromeOptions();
+
+        options.addArguments("user-data-dir=" + url);
+
+        WebDriver driver = new ChromeDriver(options);
+
+        driver.get("https://mbasic.facebook.com/");
+        try {
+            Thread.sleep(5000);
+            driver.findElement(By.xpath("/html/body/div/div/div/div/table/tbody/tr/td/div/div[7]")).click();
+            Thread.sleep(5000);
+            driver.findElement(By.xpath("/html/body/div/div/div/div/table/tbody/tr/td/div/div[3]")).click();
+            Thread.sleep(5000);
+            driver.findElement(By.xpath("/html/body/div/div/div/div/table/tbody/tr/td/form/div/div[3]"))
+                    .click();
+            Thread.sleep(5000);
+            driver.findElement(By.xpath("/html/body/div/div/div/div/table/tbody/tr/td/form/div/div[4]"))
+                    .click();
+
+            // Click gửi mã
+            Thread.sleep(5000);
+            driver.findElement(
+                    By.xpath("/html/body/div/div/div/div/table/tbody/tr/td/div/div[2]/form/div[2]/input"))
+                    .click();
+            for (int i = 0; i <= 10; i++) {
+                Thread.sleep(1000);
+                driver.findElement(
+                        By.xpath("/html/body/div/div/div/div/table/tbody/tr/td/div/div[2]/form/div[2]/input"))
+                        .click();
+            }
+
+            driver.close();
+
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+    }
+
 }

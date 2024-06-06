@@ -21,8 +21,15 @@ import java.util.concurrent.Executors;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.bson.codecs.pojo.PojoCodecProvider;
+
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
+
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
 
 import controllers.Cons.untils.until;
 
@@ -41,6 +48,7 @@ public class RequestScanUID implements Runnable {
     private String keyWords;
     private static final Object fileLock = new Object();
     private ArrayList<String> listKeyWord;
+    public static final MongoClient mongoClient = MongoClients.create("mongodb://PVP123456:PVP123456@localhost:27017/");
 
     private String pathFileUID = "./DataUID.txt";
     public static String pathNameGroups = "./NameGroups.txt";
@@ -118,6 +126,8 @@ public class RequestScanUID implements Runnable {
         String cookieUser = "";
         String userAgent = "";
         ArrayList<String> dataNameGroups = new ArrayList<>();
+        MongoDatabase database = mongoClient.getDatabase("VanPhuFB");
+        MongoCollection<UID> collection = database.getCollection("UIDGroups", UID.class);
 
         try {
             Map<String, String> mapInfosAccount = until.getCookie(this.cookie);
@@ -134,10 +144,12 @@ public class RequestScanUID implements Runnable {
         try {
             System.out.println(this.getListKeyWord());
             for (String key : this.getListKeyWord()) {
+
                 until.randomSleep(ContainsVariable.minDelayScanUID, ContainsVariable.maxDelayScanUID);
                 Set<String> setUIDGroups = getUIDGroups(httpClient, cookieUser, key, userAgent, uidUser);
                 System.out.println(
                         threadName + " " + uidUser + " receive " + setUIDGroups.size() + " UID + KEYWORD:" + key);
+
                 synchronized (fileLock) {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
@@ -145,6 +157,16 @@ public class RequestScanUID implements Runnable {
                                             "./DataUIDKeyWords.txt", true),
                                     StandardCharsets.UTF_8))) {
                         for (String UID : setUIDGroups) {
+                            // Thêm vào trong db base
+                            try {
+                                UID uidGroup = new UID(UID, "NAN", 99, 9999, ContainsVariable.locations,
+                                        "NAN");
+                                collection.insertOne(uidGroup);
+                            } catch (Exception e) {
+                                System.out.println(UID + "  Exist");
+                            }
+
+                            // Thêm vào trong db base
                             writer.println(UID);
                             writer.flush();
                         }
@@ -319,6 +341,27 @@ public class RequestScanUID implements Runnable {
         }
         reader.close();
         return partsUID;
+    }
+
+    public class UID {
+        private String UID;
+        private String Name;
+        private int Members;
+        private int Admins;
+        private String Location;
+        private String PostStatus;
+
+        // Constructors, getters, and setters
+        public UID(String UID, String name, int membersCount, int admins, String location, String postStatus) {
+            this.UID = UID;
+            this.Name = name;
+            this.Members = membersCount;
+            this.Admins = admins;
+            this.Location = location;
+            this.PostStatus = postStatus;
+        }
+
+        // Getters and setters (omitted for brevity)
     }
 
 }

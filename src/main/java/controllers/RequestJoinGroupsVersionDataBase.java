@@ -17,6 +17,7 @@ import java.nio.file.Paths;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -175,15 +176,15 @@ public class RequestJoinGroupsVersionDataBase implements Runnable {
                     coutLoopCheking++;
 
                     // -----Cách lam bỏ lặp
+                    System.out.println(uidUser + " Dang kiem tra lai lan " + coutLoopCheking);
                     Iterator<String> iterator = listGroupsReCheck.iterator();
                     while (iterator.hasNext()) {
                         String UIDGroup = iterator.next();
-                        System.out.println(uidUser + "Dang kiem tra lai lan " + coutLoopCheking);
 
-                        // until.randomSleep(ContainsVariable.minDelayClaimAdmin,
-                        // ContainsVariable.maxDelayClaimAdmin);
-                        until.randomSleep(1000,
-                                20000);
+                        until.randomSleep(ContainsVariable.minDelayClaimAdmin,
+                                ContainsVariable.maxDelayClaimAdmin);
+                        // until.randomSleep(1000,
+                        // 2000);
                         // Fix lai o day
                         try {
                             statusCheckAdmin = becomeAdmin(httpClient, UIDGroup, uidUser, cookieUser,
@@ -197,6 +198,9 @@ public class RequestJoinGroupsVersionDataBase implements Runnable {
                                         jazoest) + " Lan 2";
                             }
                             if (statusCheckAdmin == "true") {
+                                until.inviteAdmin(httpClient, cookieUser,
+                                        userAgent,
+                                        fb_dtsg, jazoest, uidUser, "61551674947313", UIDGroup);
                                 iterator.remove();
                                 try {
                                     Document updateQuery = new Document("$pull", new Document("Groups", UIDGroup));
@@ -272,7 +276,7 @@ public class RequestJoinGroupsVersionDataBase implements Runnable {
                                 try (PrintWriter writer = new PrintWriter(
                                         new OutputStreamWriter(
                                                 new FileOutputStream(
-                                                        "./DataUID.txt",
+                                                        "./GroupsReCheckedAdmins.txt",
                                                         true),
                                                 StandardCharsets.UTF_8))) {
                                     writer.println(lineCheck);
@@ -305,6 +309,7 @@ public class RequestJoinGroupsVersionDataBase implements Runnable {
                 for (String uidGroupsJoin : setUIDGroup) {
                     try {
                         String detailInfos = "";
+                        uidGroupsJoin = uidGroupsJoin.trim();
                         if (listGroupsReCheck.contains(uidGroupsJoin)) {
                             System.out.println(uidUser + "| Joined: " + uidGroupsJoin + "| participated before");
                             lineCheck = uidUser + "| Joined: " + uidGroupsJoin + "| participated before";
@@ -404,7 +409,7 @@ public class RequestJoinGroupsVersionDataBase implements Runnable {
                             try (PrintWriter writer = new PrintWriter(
                                     new OutputStreamWriter(
                                             new FileOutputStream(
-                                                    "./GroupsCheckedAdmins.txt",
+                                                    "./GroupsReCheckedAdmins.txt",
                                                     true),
                                             StandardCharsets.UTF_8))) {
 
@@ -425,21 +430,28 @@ public class RequestJoinGroupsVersionDataBase implements Runnable {
                 // Sau khi join Recheck lai
                 // query = new Document("UID", uidUser);
                 // result = collection.find(query).first();
-                listGroupsReCheck = (ArrayList<String>) result.getList("Groups", String.class);
+                // listGroupsReCheck = (ArrayList<String>) result.getList("Groups",
+                // String.class);
+                Document query3 = new Document("UID", uidUser);
+                Document result3 = collection.find(query3).first();
+                ArrayList<String> listGroupsReCheck3 = (ArrayList<String>) result3.getList("Groups", String.class);
+
+                System.out.println(uidUser + " " + listGroupsReCheck3.size() + "  hihihi");
 
                 while (true) {
                     coutLoopCheking++;
 
                     // -----Cách lam bỏ lặp
-                    Iterator<String> iterator = listGroupsReCheck.iterator();
+                    Iterator<String> iterator = listGroupsReCheck3.iterator();
+                    System.out.println(uidUser + " Dang kiem tra lai lan " + coutLoopCheking);
+
                     while (iterator.hasNext()) {
                         String UIDGroup = iterator.next();
-                        System.out.println(uidUser + "Dang kiem tra lai lan " + coutLoopCheking);
 
                         // until.randomSleep(ContainsVariable.minDelayClaimAdmin,
                         // ContainsVariable.maxDelayClaimAdmin);
                         until.randomSleep(1000,
-                                20000);
+                                2000);
                         // Fix lai o day
                         try {
                             statusCheckAdmin = becomeAdmin(httpClient, UIDGroup, uidUser, cookieUser,
@@ -528,7 +540,7 @@ public class RequestJoinGroupsVersionDataBase implements Runnable {
                                 try (PrintWriter writer = new PrintWriter(
                                         new OutputStreamWriter(
                                                 new FileOutputStream(
-                                                        "./DataUID.txt",
+                                                        "./GroupsReCheckedAdmins.txt",
                                                         true),
                                                 StandardCharsets.UTF_8))) {
                                     writer.println(lineCheck);

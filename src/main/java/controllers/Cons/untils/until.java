@@ -871,4 +871,163 @@ public class until implements StatusScanInfosCookie {
         }
         return null;
     }
+
+    public static Map<String, String> getFBDTSG3(HttpClient httpClient, String cookie, String userAgent,
+            String urlGetFBDTSG)
+            throws Exception {
+        Map<String, String> mapInforDTSG = new HashMap<>();
+
+        // String urlGetFBDTSG = "https://facebook.com";
+        HttpGet httpGet = new HttpGet(urlGetFBDTSG);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpGet.setHeader(cookieHeader);
+        httpGet.setHeader("authority", "https://facebook.com");
+
+        httpGet.setHeader("accept",
+                "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+        httpGet.setHeader("accept-language", "en-US,en;q=0.9");
+        httpGet.setHeader("cache-control", "max-age=0");
+        httpGet.setHeader("dpr", "1");
+        httpGet.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpGet.setHeader("sec-ch-ua", "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpGet.setHeader("sec-ch-ua-full-version-list", "");
+        httpGet.setHeader("sec-ch-ua-mobile", "?0");
+        httpGet.setHeader("sec-ch-ua-model", "\"\"");
+        httpGet.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpGet.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpGet.setHeader("sec-fetch-dest", "document");
+        httpGet.setHeader("sec-fetch-mode", "navigate");
+        httpGet.setHeader("sec-fetch-site", "none");
+        httpGet.setHeader("sec-fetch-user", "?1");
+        httpGet.setHeader("upgrade-insecure-requests", "1");
+        httpGet.setHeader("user-agent",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.5091.97 Safari/537.36");
+        httpGet.setHeader("viewport-width", "564");
+
+        randomSleep(4000, 15000);
+        HttpResponse response = ((HttpClient) httpClient).execute(httpGet);
+        String fb_dtsg = null;
+        String jazoest = null;
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
+
+        // tesst
+        Header[] headers = response.getAllHeaders();
+        String urlRiderect = "";
+        for (Header header : headers) {
+            String name = header.getName().toString().trim();
+            if (name.equals("Request URL")) {
+                // System.out.println("Header Value: " + header.getValue());
+                urlRiderect = header.getValue();
+            }
+            if (name.equals("Location")) {
+                // System.out.println("Header Value: " + header.getValue());
+                urlRiderect = header.getValue();
+            }
+        }
+
+        if (urlRiderect.contains("956"))
+            throw new Exception("Checkpoint 956");
+        if (urlRiderect.contains("282"))
+            throw new Exception("Checkpoint 282");
+        if (urlRiderect.contains("login"))
+            throw new Exception("Bat Login");
+
+        String htmlContent = EntityUtils.toString(response.getEntity(), "UTF-8");
+
+        jazoest = htmlContent.substring(htmlContent.indexOf("15&jazoest") + 11,
+                htmlContent.indexOf("\",\"", htmlContent.indexOf("15&jazoest")) + 11);
+
+        fb_dtsg = htmlContent.substring(htmlContent.indexOf("token\":\"NA") + 8,
+                htmlContent.indexOf("\"", htmlContent.indexOf("token\":\"NA") + 10));
+        mapInforDTSG.put("jazoest", jazoest);
+        mapInforDTSG.put("fb_dtsg", fb_dtsg);
+
+        return mapInforDTSG;
+    }
+
+    public static Map<String, String> getAllUIDGroups(HttpClient httpClient, String cookie,
+            String userAgent, String FBDTSG, String jazoest, String uidUser, String endCursor)
+            throws Exception {
+        Map<String, String> mapInforScanUID = new HashMap<>();
+
+        Set<String> dataUID = new HashSet<>();
+        Boolean hasNextPage = false;
+        String urlGraph = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com";
+        HttpPost httpPost = new HttpPost(urlGraph);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", "https://www.facebook.com");
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "GroupsCometAllJoinedGroupsSectionPaginationQuery");
+
+        String requestBody = "";
+
+        requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=2p&dpr=1&__ccg=EXCELLENT&__rev=1013912855&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAllJoinedGroupsSectionPaginationQuery&variables={\\\"count\\\":20,\\\"cursor\\\": \\\"CURSORRR\\\",\\\"ordering\\\":[\\\"integrity_signals\\\"],\\\"scale\\\":1}&server_timestamps=true&doc_id=6009728632468556";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("FBDTSG", FBDTSG);
+        requestBody = requestBody.replace("CURSORRR", endCursor);
+        System.out.println("_" + requestBody);
+
+        HttpEntity entity = new StringEntity(requestBody);
+        httpPost.setEntity(entity);
+        HttpResponse response = httpClient.execute(httpPost);
+
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
+        String responeString = EntityUtils.toString(response.getEntity());
+        if (statusCode != 200) {
+            throw new Exception("Loi scan uid groups, co the check point");
+        }
+
+        try {
+
+            JSONObject jsonObject = new JSONObject(responeString);
+            JSONArray adgeArray = jsonObject.getJSONObject("data").getJSONObject("viewer")
+                    .getJSONObject("all_joined_groups").getJSONObject("tab_groups_list").getJSONArray("edges");
+            JSONObject page_infor = jsonObject.getJSONObject("data").getJSONObject("viewer")
+                    .getJSONObject("all_joined_groups").getJSONObject("tab_groups_list").getJSONObject("page_info");
+            hasNextPage = page_infor.getBoolean("has_next_page");
+            endCursor = page_infor.getString("end_cursor");
+            String uid = "";
+            for (int i = 0; i < adgeArray.length(); i++) {
+                JSONObject edge = adgeArray.getJSONObject(i);
+                uid += edge.getJSONObject("node").getString("id")
+                        + "|";
+                mapInforScanUID.put("DATAUID", uid);
+                mapInforScanUID.put("CURSOR", endCursor);
+                mapInforScanUID.put("HAS_NEXTPAGE", hasNextPage + "");
+            }
+
+            // return mapInforScanUID;
+
+        } catch (Exception e) {
+            until.logger(uidUser + "lay group joined fail\n" + responeString);
+            e.printStackTrace();
+        }
+        return mapInforScanUID;
+    }
+
 }

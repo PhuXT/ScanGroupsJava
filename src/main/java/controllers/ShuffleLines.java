@@ -11,8 +11,8 @@ public class ShuffleLines {
         // NameGroups.txt
         // DataUnique.txt
         // Đường dẫn đến file gốc và file mới sau khi xáo trộn
-        String inputFile = "NameGroups.txt";
         String outputFile = "DataUnique.txt";
+        String inputFile = "NameGroups.txt";
 
         // Đọc dữ liệu từ file gốc và lưu vào danh sách
         List<String> lines = new ArrayList<>();

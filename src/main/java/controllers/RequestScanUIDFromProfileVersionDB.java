@@ -351,7 +351,6 @@ public class RequestScanUIDFromProfileVersionDB implements Runnable {
                     String membersCount = detailInfosGroup.getJSONObject("group_member_profiles").get("count") + "";
                     String location = ContainsVariable.locations;
                     if (Integer.parseInt(membersCount) > ContainsVariable.membersCountClaimUIDProfile) {
-                        inforGroup += uidGr + "\n";
                         Document document = new Document("UID", uidGr)
                                 .append("Name", name)
                                 .append("Members", Integer.parseInt(membersCount))
@@ -361,10 +360,20 @@ public class RequestScanUIDFromProfileVersionDB implements Runnable {
 
                         try {
                             collection.insertOne(document);
+                            inforGroup += uidGr + "\n";
 
                         } catch (Exception e) {
+                            Document filter = new Document("UID", uidGr);
+                            Document document2 = new Document("UID", uidGr)
+                                    .append("Name", name)
+                                    .append("Members", Integer.parseInt(membersCount))
+                                    .append("Location", location.trim())
+                                    .append("PostStatus", postStatus);
+                            Document update = new Document("$set", document2);
+
+                            collection.updateOne(filter, update);
                             // e.printStackTrace();
-                            continue;
+                            // continue;
                         }
 
                         // inforGroup += uidGr + "|" + name + "|" + membersCount + "\n";
