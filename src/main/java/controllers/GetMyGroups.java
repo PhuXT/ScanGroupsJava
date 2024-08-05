@@ -32,6 +32,7 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
+import org.checkerframework.checker.units.qual.s;
 // import org.apache.http.util.ExceptionUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -145,70 +146,119 @@ public class GetMyGroups implements Runnable {
             Set<String> myGroups = getUIDMyGroups(httpClient, cookieUser, userAgent, uidUser, fb_dtsg, jazoest);
             Map<String, String> mapInforGroup = new HashMap<>();
             String inforGroup = "";
+            int flagGiuLaiNhom = 0;
             for (String uid : myGroups) {
+                System.out.println(uid + " Process... ");
+                uid.trim();
                 until.randomSleep(1000, 3000);
                 mapInforGroup = until.scanInforGroup(httpClient, cookieUser, userAgent, uid,
                         uidUser, fb_dtsg, jazoest);
                 String memberCount = mapInforGroup.get("MEMBER_COUNT");
                 String adminCount = mapInforGroup.get("ADMIN_COUNT");
                 String hasBecomeAdmin = mapInforGroup.get("BECOME_ADMIN");
-                System.out.println(memberCount + "|" + adminCount + "|" + hasBecomeAdmin);
-                RandomSleep.randomSleep();
-                String location = this.getLocationsGroup(httpClient, uid, uidUser, cookieUser, userAgent,
-                        fb_dtsg, jazoest);
+                until.randomSleep(1000, 3000);
+                String location = "";
+                try {
+                    location = this.getLocationsGroup(httpClient, uid, uidUser, cookieUser, userAgent,
+                            fb_dtsg, jazoest);
+                } catch (Exception e) {
+                    until.unarrchiveGroup(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg, jazoest);
+                }
+                if (location != "") {
+                    location = this.getLocationsGroup(httpClient, uid, uidUser, cookieUser, userAgent,
+                            fb_dtsg, jazoest);
+                }
                 RandomSleep.randomSleep();
 
                 String invitedAdmin = "false";
                 // Backup
-                invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                        "61551674947313", uid);
-                invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                        "61560183917318", uid);
+                String invitedAdminBackup = "false";
+                String statusInviteAdminBackup = "Backup: ";
+                int countAdminInvited = 0;
+                try {
+                    invitedAdminBackup = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
+                            ContainsVariable.AdminBackupAll1, uid);
+                    if (invitedAdminBackup.contains("true")) {
+                        ++countAdminInvited;
+                        statusInviteAdminBackup += invitedAdminBackup;
+                        invitedAdminBackup = "false";
+                    }
+                    until.randomSleep(3000, 5000);
+
+                    invitedAdminBackup = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
+                            ContainsVariable.AdminBackupAll2, uid);
+                    if (invitedAdminBackup.contains("true")) {
+                        ++countAdminInvited;
+                        statusInviteAdminBackup += " " + invitedAdminBackup;
+                        invitedAdminBackup = "false";
+                    }
+
+                } catch (Exception e) {
+                    System.out.println("Backup false");
+                    break;
+
+                }
+                System.out.println("Count Numbers Admin Invited: " + countAdminInvited);
+
                 if (location.contains("Vietnam") || location.contains("Việt")) {
 
                     // VN BE
                     if (999 <= Integer.parseInt(memberCount) && Integer.parseInt(memberCount) <= 5000) {
                         invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                                "61560815363822", uid);
+                                ContainsVariable.AdminVNBe, uid);
                     }
 
                     // VN TO
                     if (Integer.parseInt(memberCount) > 5000) {
                         invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                                "61557988473386", uid);
+                                ContainsVariable.AdminVNAll, uid);
                     }
 
                 } else if (location.contains("hilippin")) {
                     invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            "61558557785100", uid);
+                            ContainsVariable.AdminPhilip, uid);
 
                 } else if ((location.contains("ndonesia"))) {
                     invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            "61560506073162", uid);
+                            ContainsVariable.AdminIndonexia, uid);
                 } else if ((location.contains("hailan")) || (location.contains("Thái"))) {
                     invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            "61560583350061", uid);
+                            ContainsVariable.AdminThailand, uid);
                 } else if (location.contains("Ấn Độ") || location.contains("India")
                         || location.contains("Myanmar") || location.contains("Madagascar")
                         || location.contains("Đài Loan")
                         || location.contains("Iraq")) {
                     // Asia
                     invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            "61560301811556", uid);
+                            ContainsVariable.AdminAsia, uid);
                 } else if (location.contains("Hoa Kỳ") || location.contains("United States")
                         || location.contains("France")) {
                     // EU US
                     invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            "61558173478737", uid);
+
+                            ContainsVariable.AdminUS_EU, uid);
                 } else {
                     invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            "61558256843324", uid);
+                            ContainsVariable.AdminAll, uid);
                 }
                 RandomSleep.randomSleep();
+                String statusOutGroup = "false";
+                if (invitedAdmin.contains("rue") && statusInviteAdminBackup.contains("rue")
+                        && Integer.parseInt(memberCount) < 10000) {
+                    ++flagGiuLaiNhom;
+                    if (flagGiuLaiNhom == 1) {
+                        continue;
+                    }
+                }
+                if (invitedAdmin.contains("rue") && statusInviteAdminBackup.contains("rue")) {
+                    System.out.println(uidUser + "Out Group" + uid);
+                    statusOutGroup = until.outGroup(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg, jazoest);
+                }
 
                 if (memberCount != "" || adminCount != "" | memberCount != null | adminCount != null) {
                     inforGroup = uidUser + "|Admin " + uid + "|members: " + memberCount + "|Admin Count: " + adminCount
-                            + "|location: " + location + "| Invited: " + invitedAdmin;
+                            + "|location: " + location + "| Invited: " + invitedAdmin + "| " + statusInviteAdminBackup
+                            + "|Out: " + statusOutGroup;
                 }
                 synchronized (fileWriteLock) {
                     try (PrintWriter writer = new PrintWriter(

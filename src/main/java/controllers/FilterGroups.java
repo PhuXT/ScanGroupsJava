@@ -114,7 +114,7 @@ public class FilterGroups {
                             // data.add(line);
 
                             continue;
-                        } else if (adminCount == 0 && members >= 10000) {
+                        } else if (adminCount == 0 && members >= 20000) {
                             data.add(line.split("\\|")[0]);
                             // data.add(line);
 

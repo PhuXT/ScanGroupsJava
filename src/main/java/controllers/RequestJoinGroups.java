@@ -223,10 +223,13 @@ public class RequestJoinGroups implements Runnable {
                                     // Gr Backup
                                     until.inviteAdmin(httpClient, cookieUser,
                                             userAgent,
-                                            fb_dtsg, jazoest, uidUser, "61551674947313", gr);
+                                            fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll1, gr);
                                     until.inviteAdmin(httpClient, cookieUser,
                                             userAgent,
-                                            fb_dtsg, jazoest, uidUser, "61560183917318", gr);
+                                            fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll2, gr);
+                                    until.inviteAdmin(httpClient, cookieUser,
+                                            userAgent,
+                                            fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll3, gr);
                                     // Gr Backup
                                     if (locationGroup.contains("Vietnam") || locationGroup.contains("Việt")) {
 
@@ -236,7 +239,7 @@ public class RequestJoinGroups implements Runnable {
                                             statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
                                                     fb_dtsg,
                                                     jazoest, uidUser,
-                                                    "61560815363822", gr);
+                                                    ContainsVariable.AdminVNBe, gr);
                                         }
 
                                         // VN TO
@@ -279,7 +282,7 @@ public class RequestJoinGroups implements Runnable {
                                         statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
                                                 fb_dtsg,
                                                 jazoest, uidUser,
-                                                "61558173478737", gr);
+                                                ContainsVariable.AdminUS_EU, gr);
                                     } else {
                                         statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent,
                                                 fb_dtsg,
@@ -313,12 +316,12 @@ public class RequestJoinGroups implements Runnable {
                                                         "./GroupsReCheckedAdmins.txt",
                                                         true),
                                                 StandardCharsets.UTF_8))) {
-                                    writer.println(lineCheck);
-                                    writer.flush();
-                                    // if (!lineCheck.contains("Become Admin: false")) {
                                     // writer.println(lineCheck);
                                     // writer.flush();
-                                    // }
+                                    if (!lineCheck.contains("Become Admin: false")) {
+                                        writer.println(lineCheck);
+                                        writer.flush();
+                                    }
 
                                 } catch (IOException e) {
                                     e.printStackTrace();
@@ -365,10 +368,13 @@ public class RequestJoinGroups implements Runnable {
                                 // Gr Backup
                                 until.inviteAdmin(httpClient, cookieUser,
                                         userAgent,
-                                        fb_dtsg, jazoest, uidUser, "61551674947313", arrUIDGroup[i]);
+                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll1, arrUIDGroup[i]);
                                 until.inviteAdmin(httpClient, cookieUser,
                                         userAgent,
-                                        fb_dtsg, jazoest, uidUser, "61560183917318", arrUIDGroup[i]);
+                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll2, arrUIDGroup[i]);
+                                until.inviteAdmin(httpClient, cookieUser,
+                                        userAgent,
+                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll3, arrUIDGroup[i]);
                                 // Gr Backup
 
                                 Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
@@ -425,7 +431,7 @@ public class RequestJoinGroups implements Runnable {
                                     // EU US
                                     statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
                                             jazoest, uidUser,
-                                            "61558173478737", arrUIDGroup[i]);
+                                            ContainsVariable.AdminUS_EU, arrUIDGroup[i]);
                                 } else {
                                     statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg,
                                             jazoest, uidUser,
@@ -501,10 +507,13 @@ public class RequestJoinGroups implements Runnable {
                     if (statusCheckAdmin == "true") {
                         until.inviteAdmin(httpClient, cookieUser,
                                 userAgent,
-                                fb_dtsg, jazoest, uidUser, "61551674947313", gr.split("\\|")[0]);
+                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll1, gr.split("\\|")[0]);
                         until.inviteAdmin(httpClient, cookieUser,
                                 userAgent,
-                                fb_dtsg, jazoest, uidUser, "61560183917318", gr.split("\\|")[0]);
+                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll2, gr.split("\\|")[0]);
+                        until.inviteAdmin(httpClient, cookieUser,
+                                userAgent,
+                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll3, gr.split("\\|")[0]);
                         Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
                                 cookieUser, userAgent,
                                 gr.split("\\|")[0],
@@ -556,7 +565,7 @@ public class RequestJoinGroups implements Runnable {
                             // Hoa kì
                             statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
                                     userAgent,
-                                    fb_dtsg, jazoest, uidUser, "61558173478737", gr.split("\\|")[0]);
+                                    fb_dtsg, jazoest, uidUser, ContainsVariable.AdminUS_EU, gr.split("\\|")[0]);
                         } else {
                             statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
                                     userAgent,

@@ -151,10 +151,10 @@ public class UpdateGroupJoined implements Runnable {
 
             Set<String> setGroupsReCheck = new HashSet<>();
             try {
-                setGroupsReCheck = loopGetUIDGroups(httpClient, cookieUser,
-                        userAgent, fb_dtsg, jazoest, uidUser);
-                // setGroupsReCheck = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
-                // userAgent, uidUser, 2000, fb_dtsg, jazoest);
+                // setGroupsReCheck = loopGetUIDGroups(httpClient, cookieUser,
+                // userAgent, fb_dtsg, jazoest, uidUser);
+                setGroupsReCheck = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
+                        userAgent, uidUser, 5000, fb_dtsg, jazoest);
             } catch (Exception e) {
                 setGroupsReCheck.clear();
                 e.printStackTrace();
@@ -168,8 +168,8 @@ public class UpdateGroupJoined implements Runnable {
 
             try (MongoClient mongoClient = MongoClients.create("mongodb://PVP123456:PVP123456@localhost:27017/")) {
                 // Chọn một cơ sở dữ liệu
-                MongoDatabase database = mongoClient.getDatabase("VanPhuFB");
-                collection = database.getCollection("Admins");
+                MongoDatabase database = mongoClient.getDatabase("AccountAdmin");
+                collection = database.getCollection("Admin");
 
                 Document document = new Document("UID", uidUser)
                         .append("Groups", setGroupsReCheck)
@@ -185,7 +185,7 @@ public class UpdateGroupJoined implements Runnable {
                 System.err.println(uidUser + "| " + e.getMessage());
             } finally {
                 MongoClient mongoClient = MongoClients.create("mongodb://PVP123456:PVP123456@localhost:27017/");
-                MongoDatabase database = mongoClient.getDatabase("VanPhuFB");
+                MongoDatabase database = mongoClient.getDatabase("AccountAdmin");
                 collection = database.getCollection("Admin");
 
                 Document updateQuery2 = new Document("$addToSet",
@@ -217,7 +217,6 @@ public class UpdateGroupJoined implements Runnable {
         ArrayList<String> uidGroupsCheckedError = new ArrayList<>();
 
         for (int i = 0; i <= cookies.size() - 1; i++) {
-            until.randomSleep(500, 2000);
             Random random = new Random();
 
             int randomIndexPRoxy = random.nextInt(proxies.size());

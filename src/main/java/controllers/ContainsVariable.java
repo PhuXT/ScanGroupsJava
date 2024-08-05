@@ -20,14 +20,14 @@ public class ContainsVariable {
 
     public static int threadRequestScanUID = 200;
     public static int numberPageGetUID = 30;
-    public static int minDelayScanUID = 4000;
-    public static int maxDelayScanUID = 10000;
+    public static int minDelayScanUID = 6000;
+    public static int maxDelayScanUID = 14000;
     public static boolean isPublic = false;
     public static boolean useProxyScanUID = false;
     public static int countUID = 60;
-    public static int countKeyWordCheck = 20;
+    public static int countKeyWordCheck = 18;
     public static int membersCountClaimUIDProfile = 5000;
-    public static String locations = "Bồ đào nha";
+    public static String locations = "India";
 
     // United States
     // Ukraina
@@ -41,6 +41,9 @@ public class ContainsVariable {
     // Peru
     // Indonesia
     // Bồ đào nha
+    // Germany
+    // Japan
+    // India
 
     // Scan Infor Groups
 
@@ -51,25 +54,44 @@ public class ContainsVariable {
     public static int count_UIDCheck2 = 2000;
 
     public static int minDelayScanInfor = 1000;
-    public static int maxDelayScamInfor = 4500;
+    public static int maxDelayScamInfor = 6000;
     public static int countMembersGetName = 50000;
 
     // Claim Groups
     public static boolean useRandomUserAgentClaimGroups = false;
     public static boolean usePRoxyClaimGroups = false;
     public static int threadRequestJoinAndClaimGroups = 5000;
-    public static int numberOfGroupsNeededToJoin = 25;
+    public static int numberOfGroupsNeededToJoin = 8;
     public static int minDelayClaimAdmin = 10000;
-    public static int maxDelayClaimAdmin = 30000;
+    public static int maxDelayClaimAdmin = 17000;
     // public static int minDelayClaimAdmin = 10000;
     // public static int maxDelayClaimAdmin = 30000;
-    public static int minDelayJoin = 250000;
+    // public static int minDelayJoin = 250000;
+    public static int minDelayJoin = 300000;
     public static int maxDelayJoin = 600000;
-    //
 
     // GetToken
     public static boolean useRandomUserAgentGetToken = false;
 
     //
     public static String chromeriverURL = "D:\\Driver\\chromedriver-win64\\chromedriver-win64\\chromedriver.exe";
+
+    // Owner
+    public static String AdminVNBe = "61563318833770";
+    public static String AdminGlobalTinyAll = "61560700417231";
+
+    public static String AdminBackupAll1 = "61560183917318";
+    public static String AdminBackupAll2 = "61551674947313";
+    public static String AdminBackupAll3 = "100058909847334";
+    public static String AdminBackupAll4 = "100085959255274";
+
+    public static String AdminAll = "61562867320304"; // mới all2
+    public static String AdminVNAll = "61557988473386";
+    public static String AdminUS_EU = "61558173478737";
+    public static String AdminUS_Latin = "61558390671107";
+    public static String AdminAsia = "61560301811556";
+    public static String AdminIndonexia = "61560506073162";
+    public static String AdminThailand = "61560583350061";
+    public static String AdminPhilip = "61558557785100";
+
 }

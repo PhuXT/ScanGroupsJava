@@ -48,7 +48,7 @@ class ChromeThread implements Runnable {
         String url = "C:\\Users\\love\\Documents\\FPlus\\ChromeProfiles\\" + this.UID;
 
         System.setProperty("webdriver.chrome.driver",
-                "D:\\ChromeDriver\\chromedriver-win64\\chromedriver.exe");
+                "D:\\ChromeDriver\\chromedriver-win642\\chromedriver-win64\\chromedriver.exe");
 
         ChromeOptions options = new ChromeOptions();
 

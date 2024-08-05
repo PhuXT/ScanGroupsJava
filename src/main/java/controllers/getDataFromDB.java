@@ -23,11 +23,24 @@ public class getDataFromDB {
             FileWriter fileWriter = null;
             fileWriter = new FileWriter("./DataUnique.txt", true);
             Document query = new Document();
-            query.append("Location", "Indonesia");
+            // United States
+            // Ukraina
+            // France
+            // Tong Hop
+            // Vietnam
+            // Italia
+            // Thailand
+            // Ethiopia
+            // Mexico
+            // Peru
+            // Indonesia
+            // Bồ đào nha
+            // Germany
+            query.append("Location", "Thailand");
             // query.append("Admins", 9999);
-            // query.append("Members", new Document("$gt", 8000));
-            query.append("Members", new Document("$gt", 10000));
-            query.append("Admins", new Document("$ne", 0));
+            query.append("Members", new Document("$gt", 9000));
+            // query.append("Members", new Document("$gt", 20000));
+            // query.append("Admins", new Document("$ne", 0));
 
             FindIterable<Document> iterable = collection.find(query)
                     .projection(new Document("UID", 1).append("_id", 0));

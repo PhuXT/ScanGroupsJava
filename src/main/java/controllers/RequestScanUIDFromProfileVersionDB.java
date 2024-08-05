@@ -372,6 +372,7 @@ public class RequestScanUIDFromProfileVersionDB implements Runnable {
                             Document update = new Document("$set", document2);
 
                             collection.updateOne(filter, update);
+                            System.out.println(uidGr + ": " + membersCount + " update");
                             // e.printStackTrace();
                             // continue;
                         }
