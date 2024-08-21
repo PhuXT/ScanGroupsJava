@@ -20,14 +20,14 @@ public class ContainsVariable {
 
     public static int threadRequestScanUID = 200;
     public static int numberPageGetUID = 30;
-    public static int minDelayScanUID = 6000;
-    public static int maxDelayScanUID = 14000;
+    public static int minDelayScanUID = 8000;
+    public static int maxDelayScanUID = 16000;
     public static boolean isPublic = false;
     public static boolean useProxyScanUID = false;
     public static int countUID = 60;
     public static int countKeyWordCheck = 18;
-    public static int membersCountClaimUIDProfile = 5000;
-    public static String locations = "India";
+    public static int membersCountClaimUIDProfile = 7000;
+    public static String locations = "Ethiopia";
 
     // United States
     // Ukraina
@@ -57,18 +57,20 @@ public class ContainsVariable {
     public static int maxDelayScamInfor = 6000;
     public static int countMembersGetName = 50000;
 
+    // Out Groups
+    public static int minDelayOut = 300000;
+    public static int maxDelayOut = 600000;
+
     // Claim Groups
     public static boolean useRandomUserAgentClaimGroups = false;
     public static boolean usePRoxyClaimGroups = false;
     public static int threadRequestJoinAndClaimGroups = 5000;
-    public static int numberOfGroupsNeededToJoin = 8;
-    public static int minDelayClaimAdmin = 10000;
-    public static int maxDelayClaimAdmin = 17000;
-    // public static int minDelayClaimAdmin = 10000;
-    // public static int maxDelayClaimAdmin = 30000;
-    // public static int minDelayJoin = 250000;
-    public static int minDelayJoin = 300000;
-    public static int maxDelayJoin = 600000;
+    public static int numberOfGroupsNeededToJoin = 15;
+    public static int minDelayClaimAdmin = 3000;
+    public static int maxDelayClaimAdmin = 8000;
+
+    public static int minDelayJoin = 400000;
+    public static int maxDelayJoin = 1300000;
 
     // GetToken
     public static boolean useRandomUserAgentGetToken = false;

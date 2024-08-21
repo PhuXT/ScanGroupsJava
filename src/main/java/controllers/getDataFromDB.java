@@ -1,5 +1,6 @@
 package controllers;
 
+import com.mongodb.BasicDBObject;
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -12,6 +13,7 @@ import org.bson.Document;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.regex.Pattern;
 
 public class getDataFromDB {
     @SuppressWarnings("resource")
@@ -23,6 +25,8 @@ public class getDataFromDB {
             FileWriter fileWriter = null;
             fileWriter = new FileWriter("./DataUnique.txt", true);
             Document query = new Document();
+            // BasicDBObject query = new BasicDBObject();
+
             // United States
             // Ukraina
             // France
@@ -36,11 +40,15 @@ public class getDataFromDB {
             // Indonesia
             // Bồ đào nha
             // Germany
-            query.append("Location", "Thailand");
+            // query.append("Location", "Vietnam");
             // query.append("Admins", 9999);
-            query.append("Members", new Document("$gt", 9000));
-            // query.append("Members", new Document("$gt", 20000));
-            // query.append("Admins", new Document("$ne", 0));
+            query.append("Members", new Document("$gt", 9500));
+            query.append("Admins", new Document("$ne", 0));
+
+            // Lấy ra theo language
+            String thaiRegex = "[\u0E00-\u0E7F]";
+            query.append("Name", new BasicDBObject("$regex", thaiRegex));
+            // Lấy ra theo language
 
             FindIterable<Document> iterable = collection.find(query)
                     .projection(new Document("UID", 1).append("_id", 0));
@@ -58,5 +66,13 @@ public class getDataFromDB {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public static boolean isThaiLanguage(String paragraphs) {
+        Pattern thaiPattern = Pattern.compile("[\\u0E00-\\u0E7F]+");
+        if (thaiPattern.matcher(paragraphs).find()) {
+            return true;
+        }
+        return false;
     }
 }

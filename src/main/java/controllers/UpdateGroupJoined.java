@@ -180,17 +180,42 @@ public class UpdateGroupJoined implements Runnable {
                     collection.insertOne(document);
                 }
 
-                System.out.println("Dữ liệu đã được chèn thành công!");
+                System.out.println(uidUser + "them moi toan bo");
             } catch (Exception e) {
-                System.err.println(uidUser + "| " + e.getMessage());
-            } finally {
                 MongoClient mongoClient = MongoClients.create("mongodb://PVP123456:PVP123456@localhost:27017/");
                 MongoDatabase database = mongoClient.getDatabase("AccountAdmin");
                 collection = database.getCollection("Admin");
+                Document query = new Document("UID", uidUser);
+                Document result = collection.find(query).first();
+                ArrayList<String> listMyGroups = (ArrayList<String>) result.getList("MyGroups", String.class);
+                ArrayList<String> listAllGroupsDB = (ArrayList<String>) result.getList("Groups", String.class);
 
-                Document updateQuery2 = new Document("$addToSet",
-                        new Document("Groups", new Document("$each", setGroupsReCheck)));
-                collection.updateOne(Filters.eq("UID", uidUser), updateQuery2);
+                Set<String> setListMyGroup = new HashSet<>(listMyGroups);
+                System.out.println("++++++++++++++");
+                System.out.println(listAllGroupsDB);
+                System.out.println("++++++++++++++");
+                for (String uidGroup : setGroupsReCheck) {
+                    if (!listAllGroupsDB.contains(uidGroup)) {
+                        if (!listMyGroups.contains(uidGroup.trim())) {
+                            query = new Document("$push", new Document("Groups", uidGroup));
+                            collection.updateOne(new Document("UID", uidUser), query);
+                            System.out.println(uidUser + " Update + " + uidGroup);
+                        }
+
+                    }
+
+                }
+
+                System.err.println(uidUser + "| " + e.getMessage());
+            } finally {
+                // MongoClient mongoClient =
+                // MongoClients.create("mongodb://PVP123456:PVP123456@localhost:27017/");
+                // MongoDatabase database = mongoClient.getDatabase("AccountAdmin");
+                // collection = database.getCollection("Admin");
+
+                // Document updateQuery2 = new Document("$addToSet",
+                // new Document("Groups", new Document("$each", setGroupsReCheck)));
+                // collection.updateOne(Filters.eq("UID", uidUser), updateQuery2);
 
             }
 
