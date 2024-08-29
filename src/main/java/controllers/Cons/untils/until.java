@@ -990,7 +990,7 @@ public class until implements StatusScanInfosCookie {
 
         String requestBody = "";
 
-        requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=2p&dpr=1&__ccg=EXCELLENT&__rev=1013912855&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAllJoinedGroupsSectionPaginationQuery&variables={\\\"count\\\":20,\\\"cursor\\\": \\\"CURSORRR\\\",\\\"ordering\\\":[\\\"integrity_signals\\\"],\\\"scale\\\":1}&server_timestamps=true&doc_id=6009728632468556";
+        requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=2p&dpr=1&__ccg=EXCELLENT&__rev=1013912855&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAllJoinedGroupsSectionPaginationQuery&variables={\"count\":20,\"cursor\": \"CURSORRR\",\"ordering\":[\"integrity_signals\"],\"scale\":1}&server_timestamps=true&doc_id=6009728632468556";
 
         requestBody = requestBody.replace("UIDUSER", uidUser);
         requestBody = requestBody.replace("FBJAZOEST", jazoest);
@@ -1042,11 +1042,6 @@ public class until implements StatusScanInfosCookie {
             String userAgent,
             String fb_dtsg,
             String jazoest) throws ClientProtocolException, IOException {
-        Instant thoi_diem_hien_tai = Instant.now();
-        long timestampNow = thoi_diem_hien_tai.getEpochSecond();
-        String endTime = timestampNow + "";
-        System.out.println(timestampNow);
-        String startTime = "949363199";
         String urlAPI = "https://www.facebook.com/api/graphql/";
         String urlReferRer = "https://www.facebook.com";
         urlReferRer = urlReferRer.replace("UIDGROUP", uidGroup);
@@ -1075,10 +1070,13 @@ public class until implements StatusScanInfosCookie {
         httpPost.setHeader("origin", "https://www.facebook.com");
         httpPost.setHeader("referer", urlReferRer);
         httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
-        httpPost.setHeader("x-asbd-id", "129477");
         httpPost.setHeader("x-fb-friendly-name", "useGroupUnarchiveMutation");
 
-        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=44&dpr=1&__ccg=EXCELLENT&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupUnarchiveMutation&variables={\"currentSection\":null,\"input\":{\"group_id\":\"GROUPIDD\",\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"1\"},\"inviteShortLinkKey\":null,\"imageMediaType\":\"image/x-auto\",\"isChainingRecommendationUnit\":false,\"scale\":1,\"groupID\":\"GROUPIDD\"}&server_timestamps=true&doc_id=8083140085070757";
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=1e&__hs=19957.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=GOOD&__s=dxl4cf:basqpp:ppu5o5&__hsi=7405966002276463525&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupUnarchiveMutation&variables={\"currentSection\":null,\"input\":{\"group_id\":\"GROUPIDD\",\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"1\"},\"inviteShortLinkKey\":null,\"imageMediaType\":\"image/x-auto\",\"isChainingRecommendationUnit\":false,\"scale\":1,\"groupID\":\"GROUPIDD\"}&server_timestamps=true&doc_id=8029813637109486";
+
+        // String requestBody =
+        // "av=100080493767621&__aaid=0&__user=100080493767621&__a=1&__req=z&__hs=19957.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=NAcM3yJBWFelXzqCS0CBQOYJ0oGWhSJCE9-TtGgqS6xk7XA0PvTlaDQ:50:1720604176&jazoest=25264&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupUnarchiveMutation&variables={\"currentSection\":null,\"input\":{\"group_id\":\"1235078147345556\",\"actor_id\":\"100080493767621\",\"client_mutation_id\":\"1\"},\"inviteShortLinkKey\":null,\"imageMediaType\":\"image/x-auto\",\"isChainingRecommendationUnit\":false,\"scale\":1,\"groupID\":\"1235078147345556\"}&server_timestamps=true&doc_id=8029813637109486";
+
         requestBody = requestBody.replace("UIDUSER", uidUser);
         requestBody = requestBody.replace("FBJAZOEST", jazoest);
         requestBody = requestBody.replace("GROUPIDD", uidGroup);

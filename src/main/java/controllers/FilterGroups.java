@@ -73,20 +73,20 @@ public class FilterGroups {
                         int adminCount = Integer.parseInt(infosGr[infosGr.length -
                                 1].split("\\:")[1].trim());
                         String name = infosGr[1];
-                        if (isVietnamese(name) && adminCount == 0 && members > 200000
-                                &&
-                                members < 1000000000) {
+                        if (isVietnamese(name) && adminCount == 0 && members > 100000) {
                             data.add(line.split("\\|")[0]);
 
                             // data.add(line + " GRVIET");
                             // data.add(line);
 
                             continue;
-                        } else if (isThaiLanguage(name) && adminCount == 0 && members > 9999) {
+                        } else if (isThaiLanguage(name) && adminCount == 0 && members > 100000) {
                             data.add(line.split("\\|")[0]);
+                            continue;
+
                             // data.add(line);
 
-                        } else if (adminCount == 0 && members >= 500000) {
+                        } else if (adminCount == 0 && members >= 300000) {
                             data.add(line.split("\\|")[0]);
                             // data.add(line);
 

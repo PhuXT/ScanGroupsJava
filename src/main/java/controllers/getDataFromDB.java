@@ -42,12 +42,12 @@ public class getDataFromDB {
             // Germany
             // query.append("Location", "Vietnam");
             // query.append("Admins", 9999);
-            query.append("Members", new Document("$gt", 9500));
-            query.append("Admins", new Document("$ne", 0));
+            query.append("Members", new Document("$gt", 100000));
+            // query.append("Admins", new Document("$ne", 0));
 
             // Lấy ra theo language
-            String thaiRegex = "[\u0E00-\u0E7F]";
-            query.append("Name", new BasicDBObject("$regex", thaiRegex));
+            // String thaiRegex = "[\u0E00-\u0E7F]";
+            // query.append("Name", new BasicDBObject("$regex", thaiRegex));
             // Lấy ra theo language
 
             FindIterable<Document> iterable = collection.find(query)
@@ -75,4 +75,5 @@ public class getDataFromDB {
         }
         return false;
     }
+
 }

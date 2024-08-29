@@ -32,11 +32,11 @@ public class getUIDNotChecked {
         // DataUIDScanInforGroups3
         // InforGroups3OnlyAdmin
 
-        String fileUIDAll = "./DataUIDAcountADAll.txt";
-        String fileInforAll = "./DataUnique.txt";
+        // String fileUIDAll = "./DataUIDAcountADAll.txt";
+        // String fileInforAll = "./DataUnique.txt";
 
-        // String fileUIDAll = "./DataUIDScanInforGroups.txt";
-        // String fileInforAll = "./InforGroups.txt";
+        String fileUIDAll = "./DataUIDScanInforGroups.txt";
+        String fileInforAll = "./InforGroups.txt";
 
         try {
             Set<String> linesInB = readLinesFromInfoAll(fileInforAll);

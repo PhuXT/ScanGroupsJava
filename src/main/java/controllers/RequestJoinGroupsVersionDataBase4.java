@@ -110,6 +110,7 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
         String statusJoinGroup;
         String lineCheck = "";
         int membersCountInt = 0;
+        String statusUNARCHIVE = "false";
 
         try {
             Map<String, String> mapInfosAccount = until.getCookie(this.cookie);
@@ -189,6 +190,7 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                     System.out.println(uidUser + " Loading " + coutLoopCheking + " %");
                     Iterator<String> iterator = listGroupsReCheck.iterator();
                     while (iterator.hasNext()) {
+                        statusUNARCHIVE = "false";
                         String UIDGroup = iterator.next();
 
                         until.randomSleep(ContainsVariable.minDelayClaimAdmin,
@@ -200,12 +202,14 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                     fb_dtsg,
                                     jazoest);
                             if (statusCheckAdmin == "khong xac dinh") {
+                                until.randomSleep(3000, 5000);
                                 statusCheckAdmin = becomeAdmin(httpClient, UIDGroup, uidUser, cookieUser,
                                         userAgent,
                                         fb_dtsg,
                                         jazoest) + " Lan 2";
                             }
-                            if (statusCheckAdmin == "true") {
+                            if (statusCheckAdmin == "true" || statusCheckAdmin.contains("true")) {
+
                                 // Backkup admin
                                 until.inviteAdmin(httpClient, cookieUser,
                                         userAgent,
@@ -218,7 +222,21 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                 until.inviteAdmin(httpClient, cookieUser,
                                         userAgent,
                                         fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll3, UIDGroup);
+                                until.randomSleep(1000, 3000);
+                                until.inviteAdmin(httpClient, cookieUser,
+                                        userAgent,
+                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll4, UIDGroup);
+                                until.randomSleep(1000, 3000);
+
                                 // End Backup admin
+
+                                until.randomSleep(3000, 5000);
+
+                                statusUNARCHIVE = until.unarrchiveGroup(httpClient, UIDGroup, uidUser,
+                                        cookieUser, userAgent, fb_dtsg, jazoest);
+                                until.randomSleep(3000, 5000);
+
+                                // End Unarchive
                                 String locationGroup = "";
                                 until.inviteAdmin(httpClient, cookieUser,
                                         userAgent,
@@ -317,6 +335,14 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                     System.out.println(UIDGroup + "location");
                                     if (locationGroup != "") {
                                         statusCheckAdmin += "|location: " + locationGroup;
+                                    } else {
+                                        try {
+                                            statusUNARCHIVE = until.unarrchiveGroup(httpClient, UIDGroup, uidUser,
+                                                    cookieUser, userAgent, fb_dtsg, jazoest);
+                                        } catch (Exception e) {
+                                            System.out.println("loi unarchive");
+                                        }
+                                        statusCheckAdmin += "|location: ARCHIVE| unarchive: " + statusUNARCHIVE;
                                     }
                                     System.out.println(locationGroup);
                                 } catch (Exception e) {
@@ -326,6 +352,8 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                             }
 
                             lineCheck = uidUser + "| " + UIDGroup + "| Become Admin: " + statusCheckAdmin
+                                    + "| Unarchive: "
+                                    + statusUNARCHIVE
                                     + "| checking count: " + coutLoopCheking;
                             if (membersCountInt > 50000) {
                                 lineCheck += "| LARGE";
@@ -359,7 +387,8 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                         }
 
                     }
-                    until.randomSleep(30000, 60000);
+                    statusUNARCHIVE = "false";
+                    until.randomSleep(60000, 120000);
                     // -----Cách lam bỏ lặp
 
                 }
@@ -388,10 +417,15 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                             if (statusJoinGroup.equals("true")) {
 
                                 if (!listGroupsReCheck.contains("uidGroupsJoin")) {
-                                    Document updateQuery = new Document("$push",
-                                            new Document("Groups", uidGroupsJoin));
-                                    collection.updateOne(new Document("UID", uidUser), updateQuery);
-                                    System.out.println(uidUser + " joind db " + uidGroupsJoin);
+                                    try {
+                                        Document updateQuery = new Document("$push",
+                                                new Document("Groups", uidGroupsJoin));
+                                        collection.updateOne(new Document("UID", uidUser), updateQuery);
+                                        System.out.println(uidUser + " joind db " + uidGroupsJoin);
+
+                                    } catch (Exception e) {
+
+                                    }
                                 }
 
                                 statusTraLoi = traLoiCauHoi(httpClient, uidGroupsJoin, uidUser, cookieUser,
@@ -420,6 +454,12 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                     until.inviteAdmin(httpClient, cookieUser,
                                             userAgent,
                                             fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll3, uidGroupsJoin);
+                                    until.randomSleep(1000, 3000);
+                                    until.inviteAdmin(httpClient, cookieUser,
+                                            userAgent,
+                                            fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll4, uidGroupsJoin);
+                                    until.randomSleep(1000, 3000);
+
                                     // End Backup admin
                                     try {
                                         Document updateQuery = new Document("$pull",
@@ -587,6 +627,12 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                 until.inviteAdmin(httpClient, cookieUser,
                                         userAgent,
                                         fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll3, UIDGroup);
+                                until.randomSleep(1000, 3000);
+                                until.inviteAdmin(httpClient, cookieUser,
+                                        userAgent,
+                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll4, UIDGroup);
+                                until.randomSleep(1000, 3000);
+
                                 // End Backup admin
                                 iterator.remove();
                                 try {
@@ -682,6 +728,14 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                     System.out.println(UIDGroup + "location");
                                     if (locationGroup != "") {
                                         statusCheckAdmin += "|location: " + locationGroup;
+                                    } else {
+                                        try {
+                                            statusUNARCHIVE = until.unarrchiveGroup(httpClient, UIDGroup, uidUser,
+                                                    cookieUser, userAgent, fb_dtsg, jazoest);
+                                        } catch (Exception e) {
+                                            System.out.println("loi unarchive");
+                                        }
+                                        statusCheckAdmin += "|location: ARCHIVE| unarchive: " + statusUNARCHIVE;
                                     }
                                     System.out.println(locationGroup);
                                 } catch (Exception e) {
