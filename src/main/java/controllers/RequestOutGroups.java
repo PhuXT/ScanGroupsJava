@@ -117,8 +117,7 @@ public class RequestOutGroups implements Runnable {
                 randomSleep(5000, 10000);
 
                 mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
-                        "https://mbasic.facebook.com/profile.php");
-                System.out.println(uidUser + " Khong lay dc dtsg 1");
+                        "https://mbasic.facebook.com/groups/930498478323121");
 
             }
 
@@ -127,16 +126,16 @@ public class RequestOutGroups implements Runnable {
 
                 mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
                         "https://mbasic.facebook.com/messages");
-                System.out.println(uidUser + " Khong lay dc dtsg 2");
+                // System.out.println(uidUser + " Khong lay dc dtsg 2");
 
             }
             if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(5000, 10000);
+                randomSleep(1000, 2000);
 
-                System.out.println(uidUser + " Khong lay dc dtsg 3");
+                System.out.println(uidUser + " Khong lay dc dtsg 4");
 
-                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
-                        "https://mbasic.facebook.com/groups/709664864591915");
+                mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
+                        "https://www.facebook.com/");
 
             }
 

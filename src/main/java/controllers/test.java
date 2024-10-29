@@ -1,11 +1,19 @@
 package controllers;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 
 public class test {
     public static void main(String[] args) {
+        String a = "tề";
+        byte[] ut = a.getBytes(StandardCharsets.UTF_8);
+        String test = new String(ut, StandardCharsets.UTF_8);
+        String charset = "UTF-8"; // Mã hóa
+
+        // In ra chuỗi và mã hóa
+        System.out.printf("AAAAAAAAA" + test);
         // String fileUIDAll =
         // "./DataUIDAll.txt";
         String outputFilePath = "./DataUIDNoInfos.txt";

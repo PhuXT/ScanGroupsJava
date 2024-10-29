@@ -8,6 +8,9 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -19,6 +22,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.time.temporal.ChronoUnit;
 
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
@@ -43,7 +47,10 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
+import com.google.gson.JsonArray;
+
 import controllers.ContainsVariable;
+import controllers.requestScanUIDVer02;
 import controllers.Cons.Interface.StatusScanInfosCookie;
 
 public class until implements StatusScanInfosCookie {
@@ -345,6 +352,7 @@ public class until implements StatusScanInfosCookie {
             throw new Exception("Loi nay");
 
         } else {
+
             jsonObject = new JSONObject(responeString);
 
             JSONObject inforGroupsJson = jsonObject.getJSONObject("data").getJSONObject("group");
@@ -1073,10 +1081,6 @@ public class until implements StatusScanInfosCookie {
         httpPost.setHeader("x-fb-friendly-name", "useGroupUnarchiveMutation");
 
         String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=1e&__hs=19957.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=GOOD&__s=dxl4cf:basqpp:ppu5o5&__hsi=7405966002276463525&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupUnarchiveMutation&variables={\"currentSection\":null,\"input\":{\"group_id\":\"GROUPIDD\",\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"1\"},\"inviteShortLinkKey\":null,\"imageMediaType\":\"image/x-auto\",\"isChainingRecommendationUnit\":false,\"scale\":1,\"groupID\":\"GROUPIDD\"}&server_timestamps=true&doc_id=8029813637109486";
-
-        // String requestBody =
-        // "av=100080493767621&__aaid=0&__user=100080493767621&__a=1&__req=z&__hs=19957.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=NAcM3yJBWFelXzqCS0CBQOYJ0oGWhSJCE9-TtGgqS6xk7XA0PvTlaDQ:50:1720604176&jazoest=25264&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupUnarchiveMutation&variables={\"currentSection\":null,\"input\":{\"group_id\":\"1235078147345556\",\"actor_id\":\"100080493767621\",\"client_mutation_id\":\"1\"},\"inviteShortLinkKey\":null,\"imageMediaType\":\"image/x-auto\",\"isChainingRecommendationUnit\":false,\"scale\":1,\"groupID\":\"1235078147345556\"}&server_timestamps=true&doc_id=8029813637109486";
-
         requestBody = requestBody.replace("UIDUSER", uidUser);
         requestBody = requestBody.replace("FBJAZOEST", jazoest);
         requestBody = requestBody.replace("GROUPIDD", uidGroup);
@@ -1142,6 +1146,1113 @@ public class until implements StatusScanInfosCookie {
         String responseBody = EntityUtils.toString(response.getEntity());
         if (responseBody.contains("leave_forum_group") && responseBody.contains(uidGroup)) {
             return "true";
+        }
+        return "false";
+    }
+
+    // Get Status Group
+    public static String getStatusGroup(HttpClient httpClient, String uidGroup, String uidUser, String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name", "IntegrityHubProfileStatusRootQuery");
+
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=22&__hs=19990.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=IntegrityHubProfileStatusRootQuery&variables={\"profile_id\":\"GROUPIDD\",\"scale\":1}&server_timestamps=true&doc_id=7939781586090496";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        String textStatusGroup = "";
+
+        try {
+
+            JSONObject jsonObject = new JSONObject(responseBody);
+
+            textStatusGroup = jsonObject.getJSONObject("data").getJSONObject("cix_screen_profile_status")
+                    .getJSONObject("view_model").getJSONObject("integrity_status").getJSONObject("body")
+                    .getString("text");
+
+            // return mapInforScanUID;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return textStatusGroup;
+    }
+
+    // Get list Inited Admin Group
+    public static ArrayList<String> getAdminInvite(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometRoleCandidateSuggestionsDetailViewSeeAllInvitesDialogQuery");
+
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=29&__hs=19990.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__rev=1016746436&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometRoleCandidateSuggestionsDetailViewSeeAllInvitesDialogQuery&variables={\"groupID\":\"GROUPIDD\",\"scale\":1}&server_timestamps=true&doc_id=7735018659866869";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        ArrayList<String> listAdminInvited = new ArrayList<>();
+
+        try {
+
+            JSONObject jsonObject = new JSONObject(responseBody);
+            JSONArray arrayInfosAdminInvited = jsonObject.getJSONObject("data").getJSONObject("group")
+                    .getJSONObject("adminInvites").getJSONArray("edges");
+            for (int i = 0; i < arrayInfosAdminInvited.length(); i++) {
+                String id = arrayInfosAdminInvited.getJSONObject(i).getJSONObject("node")
+                        .getJSONObject("invited_member").get("id").toString();
+                listAdminInvited.add(id);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return listAdminInvited;
+    }
+
+    // Get list Inited Admin Group
+    public static String removeInviteAdmin(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, String uidUserRemoveInvite) throws ClientProtocolException, IOException {
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometCancelPendingAdminshipInvitationMutation");
+
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=10&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometCancelPendingAdminshipInvitationMutation&variables={\"groupID\":\"GROUPIDD\",\"memberID\":\"UID_USER_REMOVE_INVITE\",\"input\":{\"action_source\":\"MEMBER_LIST\",\"group_id\":\"GROUPIDD\",\"pending_adminship_member_id\":\"UID_USER_REMOVE_INVITE\",\"pending_adminship_type\":\"ADMIN\",\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"1\"},\"scale\":1,\"isContextualProfile\":false}&server_timestamps=true&doc_id=27079032861710436";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("UID_USER_REMOVE_INVITE", uidUserRemoveInvite);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        if (requestBody.contains("{\"data\":{\"group_cancel_pending_adminship_invitation\":")) {
+            return "rm " + uidUserRemoveInvite;
+        }
+        return uidUserRemoveInvite;
+    }
+
+    // Becom admin Page
+    public static String becomeAdminUsePage(HttpClient httpClient, String uidGroup, String uidUser, String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+        String urlClaimGroups = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID/members";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlClaimGroups);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("cache-control", "max-age=0");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("sec-fetch-user", "?1");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        // httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "useGroupsCometAcceptAdminshipInvitationMutation");
+
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=l&dpr=1&__ccg=EXCELLENT&__rev=1017119691&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&qpl_active_flow_ids=25305590&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupsCometAcceptAdminshipInvitationMutation&variables={\"input\":{\"admin_type\":\"ADMIN\",\"group_id\":\"GROUPIDD\",\"source\":\"COMET_GROUP_PAGE\",\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"1\"},\"inviteShortLinkKey\":null,\"scale\":1,\"__relay_internal__pv__GroupsCometGroupChatLazyLoadLastMessageSnippetrelayprovider\":false}&server_timestamps=true&doc_id=8199442433487696&fb_api_analytics_tags=[\"qpl_active_flow_ids=25305590\"]";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+
+        // Check lai
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
+        if (responseBody.contains("A server error field_exception occured.")) {
+            // until.logger(uidUser + " Becom admin False + " + statusCode + "\n" +
+            // responseBody);
+
+            return "false";
+
+        } else if (responseBody.contains("Please review your account")) {
+            // until.logger(uidUser + "_______Check Admin" + "\n" + responseBody);
+
+            return "checkpoint";
+        } else if (responseBody.contains("group_accept_admin_invite\":{\"group\":")) {
+
+            return "true";
+        } else if (responseBody.contains(":1357053,")) {
+            return "checkpoint";
+
+        } else {
+
+            until.logger(uidUser + " Becom admin khong xac dinh + " + statusCode + "\n" + responseBody);
+            return "khong xac dinh";
+        }
+
+    }
+
+    // Join Use Page Profile
+    public static String joinGroupsUsePage(HttpClient httpClient, String cookieUser, String userAgent,
+            String uidGroup,
+            String uidUser, String fb_dtsg, String jazoest) throws ClientProtocolException, IOException {
+        Map<String, String> mapInforJoinGr = new HashMap<>();
+
+        String urlJoinGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlJoinGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookieUser);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "GroupCometJoinForumMutation");
+        String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=1b&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupCometJoinForumMutation&variables={\"feedType\":\"DISCUSSION\",\"groupID\":\"GROUPIDD\",\"imageMediaType\":\"image/x-auto\",\"input\":{\"action_source\":\"GROUP_MALL\",\"attribution_id_v2\":\"CometGroupDiscussionRoot.react,comet.group,unexpected,1728333737406,403832,2361831622,,;CometGroupMembersAdminsRoot.react,comet.group.members.admins,via_cold_start,1728333728505,384007,,,\",\"group_id\":\"GROUPIDD\",\"group_share_tracking_params\":{\"app_id\":\"2220391788200892\",\"exp_id\":\"null\",\"is_from_share\":false},\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"2\"},\"inviteShortLinkKey\":null,\"isChainingRecommendationUnit\":false,\"scale\":1,\"source\":\"GROUP_MALL\",\"renderLocation\":\"group_mall\",\"__relay_internal__pv__GroupsCometRelatedGroupsDataSourcerelayprovider\":true,\"__relay_internal__pv__GroupsCometGroupChatLazyLoadLastMessageSnippetrelayprovider\":false}&server_timestamps=true&doc_id=9223454507715963&fb_api_analytics_tags=[\"qpl_active_flow_ids=25305590\\";
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity = new StringEntity(requestBody);
+        httpPost.setEntity(entity);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        StatusLine statusLine = response.getStatusLine();
+        int statusCode = statusLine.getStatusCode();
+        String responeString = EntityUtils.toString(response.getEntity());
+
+        JSONObject jsonObject;
+        mapInforJoinGr.put("UIDUSER", uidUser);
+        mapInforJoinGr.put("UIDGROUP", uidGroup);
+        // System.out.println(responeString);
+
+        if (responeString.contains("group_request_to_join") && responeString.contains("viewer")) {
+            return "true";
+
+        }
+        return "false";
+    }
+
+    // get insights groups
+    public static String getInsights(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+
+        Instant thoi_diem_hien_tai = Instant.now();
+        long timestampNow = thoi_diem_hien_tai.getEpochSecond() - (24 * 60 * 60);
+        String endTime = timestampNow + "";
+        long startTimeLong = timestampNow - (30 * 24 * 60 * 60);
+        String startTime = startTimeLong + "";
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometForumInsightsGrowthRootQuery");
+
+        // String requestBody =
+        // "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=n&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometForumInsightsGrowthRootQuery&variables={\"audienceFilter\":\"EVERYONE\",\"currentGroupID\":\"GROUPIDD\",\"endTime\":1729270799,\"includeChildGroupMetrics\":true,\"startTime\":1726851599}&server_timestamps=true&doc_id=6380472982017708";
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=n&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometForumInsightsGrowthRootQuery&variables={\"audienceFilter\":\"EVERYONE\",\"currentGroupID\":\"GROUPIDD\",\"endTime\":1729270799,\"includeChildGroupMetrics\":true,\"startTime\":1726851599}&server_timestamps=true&doc_id=6380472982017708";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("END_TIMEE", endTime);
+        requestBody = requestBody.replace("START_TIMEE", startTime);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        String instightsDetail = "";
+        try {
+            // TODO:
+            JSONObject jsonObject = new JSONObject(responseBody);
+            JSONObject group_insights = jsonObject.getJSONObject("data").getJSONObject("group")
+                    .getJSONObject("group_insights");
+            String total_joined_count = group_insights.get("total_joined_count") + "";
+            String joined_count_delta = group_insights.get("joined_count_delta") + "";
+            double double_joined_count_delta = Double.parseDouble(joined_count_delta);
+
+            String daily_post_comment_count = group_insights.get("daily_post_comment_count") + "";
+            String post_comment_count_delta = group_insights.getInt("post_comment_count_delta") + "";
+            double double_post_comment_count_delta = Double.parseDouble(post_comment_count_delta);
+
+            String total_view_count = group_insights.get("total_view_count") + "";
+            String view_count_delta = group_insights.get("view_count_delta") + "";
+            double double_view_count_delta = Double.parseDouble(view_count_delta) * 100;
+            int int_view_count_delta = (int) Math.round(double_view_count_delta);
+
+            instightsDetail = "View: " + total_view_count + " - Growth: " + int_view_count_delta + "| Join count: "
+                    + total_joined_count;
+            if (int_view_count_delta > 100 || Integer.parseInt(total_joined_count) > 10000) {
+                instightsDetail += "| An De Xuat Roi >>>>>";
+
+            }
+            return instightsDetail;
+
+        } catch (Exception e) {
+            return instightsDetail;
+        }
+    }
+
+    // Tạm dừng nhóm
+    public static String FreezeGroup(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+
+        Instant thoi_diem_hien_tai = Instant.now();
+        long endTimeLong = thoi_diem_hien_tai.getEpochSecond() + (30 * 24 * 60 * 60);
+        String endTimeString = endTimeLong + "";
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometFreezeGroupMutation");
+
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=27&dpr=1&__ccg=EXCELLENT&__rev=1017621113&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometFreezeGroupMutation&variables={\"currentSection\":null,\"feedbackSource\":null,\"feedLocation\":null,\"focusCommentID\":null,\"groupID\":\"GROUPIDD\",\"hasHoistStories\":false,\"hoistStoriesCount\":0,\"hoistStories\":[],\"imageMediaType\":\"image/x-auto\",\"input\":{\"announcement\":\"\",\"group_id\":\"GROUPIDD\",\"resume_date\":END_TIMEE,\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"1\"},\"inviteShortLinkKey\":null,\"isChainingRecommendationUnit\":false,\"privacySelectorRenderLocation\":\"COMET_STREAM\",\"renderLocation\":\"group\",\"scale\":1,\"shouldDeferMainFeed\":false,\"sortingSetting\":null,\"useDefaultActor\":false,\"__relay_internal__pv__GroupsCometLazyLoadFeaturedSectionrelayprovider\":false,\"__relay_internal__pv__EventCometCardImage_prefetchEventImagerelayprovider\":true,\"__relay_internal__pv__GHLShouldChangeAdIdFieldNamerelayprovider\":false,\"__relay_internal__pv__GHLShouldChangeSponsoredDataFieldNamerelayprovider\":true,\"__relay_internal__pv__CometImmersivePhotoCanUserDisable3DMotionrelayprovider\":false,\"__relay_internal__pv__IsWorkUserrelayprovider\":false,\"__relay_internal__pv__IsMergQAPollsrelayprovider\":false,\"__relay_internal__pv__FBReelsMediaFooter_comet_enable_reels_ads_gkrelayprovider\":true,\"__relay_internal__pv__CometUFIReactionsEnableShortNamerelayprovider\":false,\"__relay_internal__pv__CometUFIShareActionMigrationrelayprovider\":true,\"__relay_internal__pv__IncludeCommentWithAttachmentrelayprovider\":true,\"__relay_internal__pv__StoriesArmadilloReplyEnabledrelayprovider\":true,\"__relay_internal__pv__GroupsCometGroupChatLazyLoadLastMessageSnippetrelayprovider\":false,\"__relay_internal__pv__GroupsCometRelatedGroupsDataSourcerelayprovider\":false}&server_timestamps=true&doc_id=27425185163763008";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("END_TIMEE", endTimeString);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        if (responseBody.contains("\"data\":{\"group_freeze\"")) {
+            return "true";
+
+        }
+        return "false";
+    }
+
+    // Bật Chế độ phê duyệt bài viết
+    public static String postApprovalModeSetting(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, boolean isPostApproval) throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        String post_APPROVAL_MODE_Value = "OFF";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "useGroupsCometPostApprovalModeSettingMutation");
+
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=67&dpr=1&__ccg=EXCELLENT&__rev=1017621113&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=useGroupsCometPostApprovalModeSettingMutation&variables={\"input\":{\"client_mutation_id\":\"8\",\"actor_id\":\"UIDUSER\",\"group_id\":\"GROUPIDD\",\"setting_type\":\"POST_APPROVAL_MODE\",\"string_value\":\"APPROVAL_MODEEE\"}}&server_timestamps=true&doc_id=6971985732911115";
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        if (isPostApproval) {
+            post_APPROVAL_MODE_Value = "ALL_POSTS";
+        }
+        requestBody = requestBody.replace("APPROVAL_MODEEE", post_APPROVAL_MODE_Value);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        if (responseBody.contains("group_update_setting")) {
+            return "true";
+
+        }
+        return "false";
+    }
+
+    // Xóa bài chứa từ khóa
+    public static String tuChoiBaiVietTheoTuKhoa(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, String commnadID, String sequenceID, ArrayList<String> listKeyWord)
+            throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        String post_APPROVAL_MODE_Value = "OFF";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometAAV5ApplySingleCriteriaMutation");
+
+        String requestBody = "av=UIDUSERR&__aaid=0&__user=UIDUSERR&__a=1&__req=3t&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5ApplySingleCriteriaMutation&variables={\"currentSection\":\"ADMIN_ASSISTANT\",\"input\":{\"action_type\":\"DECLINE_PENDING_POST\",\"automation_target_id\":\"GROUPIDD\",\"command_id\":\"COMMANDIDD\",\"command_sequence_id\":\"SEQUENCEIDD\",\"condition_object\":{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":\"\",\"condition_input\":{\"input_type\":\"ARRAY_OF_STRING\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[LISTKEYY],\"string_input\":null},\"condition_type\":\"POST_CONTAINS_KEYWORDS\",\"enabled_by_source\":\"DEFAULT\"},\"content_object\":null,\"selected_chats_ids\":null,\"actor_id\":\"UIDUSERR\",\"client_mutation_id\":\"6\"},\"scale\":1,\"suggestionParams\":null}&server_timestamps=true&doc_id=8608182875904695";
+
+        requestBody = requestBody.replace("UIDUSERR", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("COMMANDIDD", commnadID);
+        requestBody = requestBody.replace("SEQUENCEIDD", sequenceID);
+
+        String keyWords = "\"true\"";
+        for (String key : listKeyWord) {
+
+            keyWords += ",\"" + key + "\"";
+        }
+
+        keyWords = keyWords.replaceFirst(",$", "");
+        // \"true\",\"message\",\"bless\"
+        requestBody = requestBody.replace("LISTKEYY", keyWords);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        System.out.println(requestBody);
+        System.out.println("======================");
+
+        if (responseBody.contains("When should Admin Assist suspend a person?")) {
+            return "true";
+
+        }
+        return "false";
+    }
+
+    // Từ chối bài chứa link
+    public static String tuChoiBaiVietChuaLink(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, String commnadID, String sequenceID, ArrayList<String> listKeyWord)
+            throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        String post_APPROVAL_MODE_Value = "OFF";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometAAV5ApplySingleCriteriaMutation");
+
+        // String requestBody =
+        // "av=UIDUSERR&__aaid=0&__user=UIDUSERR&__a=1&__req=3t&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5ApplySingleCriteriaMutation&variables={\"currentSection\":\"ADMIN_ASSISTANT\",\"input\":{\"action_type\":\"DECLINE_PENDING_POST\",\"automation_target_id\":\"GROUPIDD\",\"command_id\":\"COMMANDIDD\",\"command_sequence_id\":\"SEQUENCEIDD\",\"condition_object\":{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":\"\",\"condition_input\":{\"input_type\":\"ARRAY_OF_STRING\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[LISTKEYY],\"string_input\":null},\"condition_type\":\"POST_CONTAINS_KEYWORDS\",\"enabled_by_source\":\"DEFAULT\"},\"content_object\":null,\"selected_chats_ids\":null,\"actor_id\":\"UIDUSERR\",\"client_mutation_id\":\"6\"},\"scale\":1,\"suggestionParams\":null}&server_timestamps=true&doc_id=8608182875904695";
+
+        String requestBody = "av=UIDUSERR&__aaid=0&__user=UIDUSERR&__a=1&__req=3t&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5ApplySingleCriteriaMutation&variables={\"currentSection\":\"ADMIN_ASSISTANT\",\"input\":{\"action_type\":\"DECLINE_PENDING_POST\",\"automation_target_id\":\"GROUPIDD\",\"command_id\":\"COMMANDIDD\",\"command_sequence_id\":\"SEQUENCEIDD\",\"condition_object\":{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":\"\",\"condition_input\":{\"input_type\":\"ARRAY_OF_STRING\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[LISTKEYY],\"string_input\":null},\"condition_type\":\"TYPEEE\",\"enabled_by_source\":\"DEFAULT\"},\"content_object\":null,\"selected_chats_ids\":null,\"actor_id\":\"UIDUSERR\",\"client_mutation_id\":\"6\"},\"scale\":1,\"suggestionParams\":null}&server_timestamps=true&doc_id=8608182875904695";
+        // POST_CONTAINS_LINK
+        // POST_CONTAINS_KEYWORDS
+        // POST_CONTAINS_CONTENT_RATED_BY_3PFC_AS_MISINFO
+
+        requestBody = requestBody.replace("UIDUSERR", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("COMMANDIDD", commnadID);
+        requestBody = requestBody.replace("SEQUENCEIDD", sequenceID);
+        requestBody = requestBody.replace("TYPEEE", "POST_CONTAINS_LINK");
+
+        String keyWords = "\"true\"";
+        for (String key : listKeyWord) {
+            keyWords += ",\"" + key + "\"";
+        }
+        keyWords = keyWords.replaceFirst(",$", "");
+        // \"true\",\"message\",\"bless\"
+        requestBody = requestBody.replace("LISTKEYY", keyWords);
+        requestBody = requestBody.replace("LISTKEYY", "");
+
+        System.out.println("======================");
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        if (responseBody.contains("When should Admin Assist suspend a person?")) {
+            return "true";
+
+        }
+        return "false";
+
+    }
+
+    // Từ chối bài chứa SĐT
+    public static String tuChoiBaiVietChuaSDT(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, String commnadID, String sequenceID)
+            throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        String post_APPROVAL_MODE_Value = "OFF";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometAAV5ApplySingleCriteriaMutation");
+
+        String requestBody = "av=UIDUSERR&__aaid=0&__user=UIDUSERR&__a=1&__req=54&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5ApplySingleCriteriaMutation&variables={\"currentSection\":\"ADMIN_ASSISTANT\",\"input\":{\"action_type\":\"DECLINE_PENDING_POST\",\"automation_target_id\":\"GROUPIDD\",\"command_id\":\"COMMANDIDD\",\"command_sequence_id\":\"SEQUENCEIDD\",\"condition_object\":{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":\"QUFCb3Q6R3JvdXBBZG1pbkJvdENvbmRpdGlvbkJhc2U6ODI5NzIxNzA4MzcxNjI3OmRlY2xpbmVfcGVuZGluZ19wb3N0X2FjdGlvbjpncm91cF9hZG1pbl9ib3RfcG9zdF9jb250YWluc19waG9uZV9udW1iZXI6\",\"condition_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"GROUP_ADMIN_BOT_POST_CONTAINS_PHONE_NUMBER\",\"enabled_by_source\":\"DEFAULT\"},\"content_object\":null,\"selected_chats_ids\":null,\"actor_id\":\"UIDUSERR\",\"client_mutation_id\":\"7\"},\"scale\":1,\"suggestionParams\":null}&server_timestamps=true&doc_id=8691925020900135";
+        // POST_CONTAINS_LINK
+        // POST_CONTAINS_KEYWORDS
+        // POST_CONTAINS_CONTENT_RATED_BY_3PFC_AS_MISINFO
+
+        requestBody = requestBody.replace("UIDUSERR", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("COMMANDIDD", commnadID);
+        requestBody = requestBody.replace("SEQUENCEIDD", sequenceID);
+        requestBody = requestBody.replace("TYPEEE", "GROUP_ADMIN_BOT_POST_CONTAINS_PHONE_NUMBER");
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        if (responseBody.contains("When should Admin Assist suspend a person?")) {
+            return "true";
+
+        }
+        return "false";
+
+    }
+
+    // Từ chối bài sai sự thật
+    public static String tuChoiBaiVietSaiSuThat(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, String commnadID, String sequenceID, ArrayList<String> listKeyWord)
+            throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        String post_APPROVAL_MODE_Value = "OFF";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometAAV5ApplySingleCriteriaMutation");
+
+        // String requestBody =
+        // "av=UIDUSERR&__aaid=0&__user=UIDUSERR&__a=1&__req=3t&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5ApplySingleCriteriaMutation&variables={\"currentSection\":\"ADMIN_ASSISTANT\",\"input\":{\"action_type\":\"DECLINE_PENDING_POST\",\"automation_target_id\":\"GROUPIDD\",\"command_id\":\"COMMANDIDD\",\"command_sequence_id\":\"SEQUENCEIDD\",\"condition_object\":{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":\"\",\"condition_input\":{\"input_type\":\"ARRAY_OF_STRING\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[LISTKEYY],\"string_input\":null},\"condition_type\":\"POST_CONTAINS_KEYWORDS\",\"enabled_by_source\":\"DEFAULT\"},\"content_object\":null,\"selected_chats_ids\":null,\"actor_id\":\"UIDUSERR\",\"client_mutation_id\":\"6\"},\"scale\":1,\"suggestionParams\":null}&server_timestamps=true&doc_id=8608182875904695";
+
+        String requestBody = "av=UIDUSERR&__aaid=0&__user=UIDUSERR&__a=1&__req=3t&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5ApplySingleCriteriaMutation&variables={\"currentSection\":\"ADMIN_ASSISTANT\",\"input\":{\"action_type\":\"DECLINE_PENDING_POST\",\"automation_target_id\":\"GROUPIDD\",\"command_id\":\"COMMANDIDD\",\"command_sequence_id\":\"SEQUENCEIDD\",\"condition_object\":{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":\"\",\"condition_input\":{\"input_type\":\"ARRAY_OF_STRING\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[LISTKEYY],\"string_input\":null},\"condition_type\":\"TYPEEE\",\"enabled_by_source\":\"DEFAULT\"},\"content_object\":null,\"selected_chats_ids\":null,\"actor_id\":\"UIDUSERR\",\"client_mutation_id\":\"6\"},\"scale\":1,\"suggestionParams\":null}&server_timestamps=true&doc_id=8608182875904695";
+        // POST_CONTAINS_LINK
+        // POST_CONTAINS_KEYWORDS
+        // POST_CONTAINS_CONTENT_RATED_BY_3PFC_AS_MISINFO
+
+        requestBody = requestBody.replace("UIDUSERR", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("COMMANDIDD", commnadID);
+        requestBody = requestBody.replace("SEQUENCEIDD", sequenceID);
+        requestBody = requestBody.replace("TYPEEE", "POST_CONTAINS_CONTENT_RATED_BY_3PFC_AS_MISINFO");
+
+        String keyWords = "\"true\"";
+        for (String key : listKeyWord) {
+            keyWords += ",\"" + key + "\"";
+        }
+        keyWords = keyWords.replaceFirst(",$", "");
+        // \"true\",\"message\",\"bless\"
+        requestBody = requestBody.replace("LISTKEYY", keyWords);
+        requestBody = requestBody.replace("LISTKEYY", "");
+
+        System.out.println("======================");
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        if (responseBody.contains("When should Admin Assist suspend a person?")) {
+            return "true";
+
+        }
+        return "false";
+    }
+
+    // Chuyển file to List
+    public static ArrayList<String> converFileToList(String Path) {
+        Path pathFile = Paths.get(Path);
+        ArrayList<String> list = new ArrayList<>();
+        try (BufferedReader reader = Files.newBufferedReader(pathFile, StandardCharsets.UTF_8)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                list.add(line);
+            }
+            return list;
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // lấy command id từ chối tự động post
+    public static String getCommandIDPost(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometAAV5RootGroupsContainerQuery");
+
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=1b&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&__jssesw=1&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5RootGroupsContainerQuery&variables={\"automationTargetID\":\"GROUPIDD\",\"expandedCategory\":null,\"scale\":1,\"timeFilter\":\"TODAY\"}&server_timestamps=true&doc_id=9295077770520939";
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        try {
+            Map<String, String> mapIDCommand = new HashMap<>();
+            JSONObject jsonObject = new JSONObject(responseBody);
+            JSONArray command_sequences_Array = jsonObject.getJSONObject("data")
+                    .getJSONObject("automation_assistant_home").getJSONArray("command_sequence_sets");
+            for (int i = 0; i <= command_sequences_Array.length(); i++) {
+                String textManage = command_sequences_Array.getJSONObject(i).getJSONObject("title").get("text") + "";
+                System.out.println(textManage);
+                if (textManage.trim().contains("Manage posts")) {
+                    System.out.println("vao dayne ==============");
+                    String commandID = command_sequences_Array.getJSONObject(i).getJSONArray("command_sequences")
+                            .getJSONObject(1).get("id") + "";
+                    String commandSequenceID = command_sequences_Array.getJSONObject(i)
+                            .getJSONArray("command_sequences")
+                            .getJSONObject(0).get("id") + "";
+                    return commandID + "|" + commandSequenceID;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    // lấy command id quản lí commment
+    public static String getCommandIDComment(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometAAV5RootGroupsContainerQuery");
+
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=1b&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&__jssesw=1&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5RootGroupsContainerQuery&variables={\"automationTargetID\":\"GROUPIDD\",\"expandedCategory\":null,\"scale\":1,\"timeFilter\":\"TODAY\"}&server_timestamps=true&doc_id=9295077770520939";
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        try {
+            Map<String, String> mapIDCommand = new HashMap<>();
+            JSONObject jsonObject = new JSONObject(responseBody);
+            JSONArray command_sequences_Array = jsonObject.getJSONObject("data")
+                    .getJSONObject("automation_assistant_home").getJSONArray("command_sequence_sets");
+            for (int i = 0; i <= command_sequences_Array.length(); i++) {
+                String textManage = command_sequences_Array.getJSONObject(i).getJSONObject("title").get("text") + "";
+                System.out.println(textManage);
+                if (textManage.trim().contains("Manage comments")) {
+                    System.out.println("vao dayne ==============");
+                    String commandID = command_sequences_Array.getJSONObject(i).getJSONArray("command_sequences")
+                            .getJSONObject(0).get("id") + "";
+                    String commandSequenceID = command_sequences_Array.getJSONObject(i)
+                            .getJSONArray("command_sequences")
+                            .getJSONObject(0).get("id") + "";
+                    return commandID + "|" + commandSequenceID;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    // Từ chối comments từ khóa
+    public static String tuChoiBinhLuanTuKhoa(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, String commnadID, String sequenceID, ArrayList<String> listKeyWord)
+            throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        String post_APPROVAL_MODE_Value = "OFF";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometAAV5ApplySingleCriteriaMutation");
+
+        String requestBody = "av=UIDUSERR&__aaid=0&__user=UIDUSERR&__a=1&__req=1z&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5ApplySingleCriteriaMutation&variables={\"currentSection\":\"ADMIN_ASSISTANT\",\"input\":{\"action_type\":\"REMOVE_COMMENT\",\"automation_target_id\":\"GROUPIDD\",\"command_id\":\"COMMANDIDD\",\"command_sequence_id\":\"SEQUENCEIDD\",\"condition_object\":{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_COMMENT\"}],\"condition_id\":\"\",\"condition_input\":{\"input_type\":\"ARRAY_OF_STRING\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[LISTKEYY],\"string_input\":null},\"condition_type\":\"COMMENT_CONTAINS_KEYWORDS\",\"enabled_by_source\":\"DEFAULT\"},\"content_object\":null,\"selected_chats_ids\":null,\"actor_id\":\"UIDUSERR\",\"client_mutation_id\":\"3\"},\"scale\":1,\"suggestionParams\":null}&server_timestamps=true&doc_id=8608182875904695";
+
+        requestBody = requestBody.replace("UIDUSERR", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("COMMANDIDD", commnadID);
+        requestBody = requestBody.replace("SEQUENCEIDD", sequenceID);
+
+        String keyWords = "\"true\"";
+        for (String key : listKeyWord) {
+            keyWords += ",\"" + key + "\"";
+        }
+        keyWords = keyWords.replaceFirst(",$", "");
+        // \"true\",\"message\",\"bless\"
+        requestBody = requestBody.replace("LISTKEYY", keyWords);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        if (responseBody.contains("When should Admin Assist suspend a person?")) {
+            return "true";
+
+        }
+        return "false";
+    }
+
+    // Từ chối comments chứa link
+    public static String tuChoiBinhLuanChuaLink(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, String commnadID, String sequenceID)
+            throws ClientProtocolException, IOException {
+
+        String urlOutGroup = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UID";
+        String post_APPROVAL_MODE_Value = "OFF";
+        urlReferRer = urlReferRer.replace("UID", uidGroup);
+        HttpPost httpPost = new HttpPost(urlOutGroup);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("x-fb-friendly-name",
+                "GroupsCometAAV5ApplySingleCriteriaMutation");
+
+        String requestBody = "av=UIDUSERR&__aaid=0&__user=UIDUSERR&__a=1&__req=1z&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometAAV5ApplySingleCriteriaMutation&variables={\"currentSection\":\"ADMIN_ASSISTANT\",\"input\":{\"action_type\":\"REMOVE_COMMENT\",\"automation_target_id\":\"GROUPIDD\",\"command_id\":\"COMMANDIDD\",\"command_sequence_id\":\"SEQUENCEIDD\",\"condition_object\":{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_COMMENT\"}],\"condition_id\":\"\",\"condition_input\":{\"input_type\":\"ARRAY_OF_STRING\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"COMMENT_CONTAINS_LINK\",\"enabled_by_source\":\"DEFAULT\"},\"content_object\":null,\"selected_chats_ids\":null,\"actor_id\":\"UIDUSERR\",\"client_mutation_id\":\"3\"},\"scale\":1,\"suggestionParams\":null}&server_timestamps=true&doc_id=8608182875904695";
+
+        requestBody = requestBody.replace("UIDUSERR", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("GROUPIDD", uidGroup);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("COMMANDIDD", commnadID);
+        requestBody = requestBody.replace("SEQUENCEIDD", sequenceID);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+        if (responseBody.contains("When should Admin Assist suspend a person?")) {
+            return "true";
+
         }
         return "false";
     }

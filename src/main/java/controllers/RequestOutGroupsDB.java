@@ -162,26 +162,32 @@ public class RequestOutGroupsDB implements Runnable {
             MongoCollection<org.bson.Document> collection = database.getCollection("Admin");
             // End Ngam
 
-            Set<String> setGroupsReCheck = new HashSet<>();
-            try {
-                setGroupsReCheck = until.loopGetUIDGroupsNonAdmins(httpClient, cookieUser,
-                        userAgent, fb_dtsg, jazoest, uidUser);
-                if (setGroupsReCheck.contains("Admins")) {
-                }
+            // Set<String> setGroupsReCheck = new HashSet<>();
+            // try {
+            // setGroupsReCheck = until.loopGetUIDGroupsNonAdmins(httpClient, cookieUser,
+            // userAgent, fb_dtsg, jazoest, uidUser);
+            // if (setGroupsReCheck.contains("Admins")) {
+            // }
 
-            } catch (Exception e) {
-                e.getMessage();
-                e.printStackTrace();
-                until.logger(
-                        uidUser + " Loi lay setGroupsReCheck" + "\n" + e.getMessage() + "\n" + e.getStackTrace());
-                Thread.sleep(6000);
-                setGroupsReCheck = until.loopGetUIDGroupsNonAdmins(httpClient, cookieUser,
-                        userAgent, fb_dtsg, jazoest, uidUser);
-            } finally {
-            }
+            // } catch (Exception e) {
+            // e.getMessage();
+            // e.printStackTrace();
+            // until.logger(
+            // uidUser + " Loi lay setGroupsReCheck" + "\n" + e.getMessage() + "\n" +
+            // e.getStackTrace());
+            // Thread.sleep(6000);
+            // setGroupsReCheck = until.loopGetUIDGroupsNonAdmins(httpClient, cookieUser,
+            // userAgent, fb_dtsg, jazoest, uidUser);
+            // } finally {
+            // }
 
-            System.out.println(uidUser + " ReCheck " + setGroupsReCheck.size());
-            for (String uidGroup : setGroupsReCheck) {
+            // System.out.println(uidUser + " ReCheck " + setGroupsReCheck.size());
+            // TODO: Lay list group database
+            Document query = new Document("UID", uidUser);
+            Document result = collection.find(query).first();
+            ArrayList<String> listGroupsReCheck = (ArrayList<String>) result.getList("Groups", String.class);
+            //
+            for (String uidGroup : listGroupsReCheck) {
                 String inforGroups = until.scanInforGroupGraphpAPI(httpClient, cookieUser, userAgent, uidGroup, uidUser,
                         fb_dtsg, jazoest);
                 System.out.println(inforGroups);
@@ -194,10 +200,10 @@ public class RequestOutGroupsDB implements Runnable {
                                 userAgent, fb_dtsg,
                                 jazoest);
                         if (statusOutGroup.equals("true")) {
-                            Document query = new Document("UID", uidUser.trim());
+                            Document query2 = new Document("UID", uidUser.trim());
                             String elementToRemove = uidGroup;
                             Document update = new Document("$pull", new Document("Groups", elementToRemove));
-                            collection.updateOne(query, update);
+                            collection.updateOne(query2, update);
                             until.randomSleep(ContainsVariable.minDelayOut, ContainsVariable.maxDelayOut);
 
                         }
@@ -205,10 +211,10 @@ public class RequestOutGroupsDB implements Runnable {
 
                             statusOutGroup = outPrivateGroup(httpClient, uidGroup, uidUser, cookieUser, userAgent,
                                     fb_dtsg, jazoest) + " private";
-                            Document query = new Document("UID", uidUser.trim());
+                            Document query2 = new Document("UID", uidUser.trim());
                             String elementToRemove = uidGroup;
                             Document update = new Document("$pull", new Document("Groups", elementToRemove));
-                            collection.updateOne(query, update);
+                            collection.updateOne(query2, update);
                             until.randomSleep(ContainsVariable.minDelayOut, ContainsVariable.maxDelayOut);
 
                         }
