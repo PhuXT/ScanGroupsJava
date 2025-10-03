@@ -181,28 +181,127 @@ public class TestAPI implements Runnable {
             Set<String> myGroups = null;
             if (this.cookie.split("\\|").length == 3) {
                 System.out.println("lay theo cach moi");
-                myGroups = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
-                        userAgent, uidUser, 5000, fb_dtsg, jazoest);
+                // myGroups = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
+                // userAgent, uidUser, 5000, fb_dtsg, jazoest);
             } else {
                 myGroups = getUIDMyGroups(httpClient, cookieUser, userAgent, uidUser, fb_dtsg, jazoest);
+                System.out.println("My group  " + myGroups.size() + myGroups);
+                System.out.println("========================");
 
             }
             Map<String, String> mapInforGroup = new HashMap<>();
+            String commandID = "";
+            String sequenceID = "";
+
             for (String uid : myGroups) {
+                String command = until.getCommandIDPost(httpClient, uid, uidUser, cookieUser,
+                        userAgent, fb_dtsg, jazoest);
+                commandID = command.split("\\|")[0];
+                sequenceID = command.split("\\|")[1];
                 until.randomSleep(5000, 10000);
-                System.out.println(uid + "Vao day");
+                if (commandID != "" && sequenceID != "") {
+                    break;
+                }
+
+            }
+
+            for (String uid : myGroups) {
+
+                until.randomSleep(5000, 10000);
                 // TODO: Test api my group
-                ArrayList<String> listKey = until.converFileToList("./KeyWordsSpam2.txt");
-                String idcommand = until.getCommandIDComment(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg,
-                        jazoest);
-                String idcommandPost = until.getCommandIDPost(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg,
-                        jazoest);
-                System.out.println(idcommand);
-                String statis = until.tuChoiBaiVietChuaSDT(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg,
-                        jazoest, idcommandPost.split("\\|")[0], idcommandPost.split("\\|")[1]);
-                until.tuChoiBaiVietTheoTuKhoa(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg,
-                        jazoest, idcommandPost.split("\\|")[0], idcommandPost.split("\\|")[1], listKey);
-                System.out.println(statis);
+                // String statusAPI = until.tuChoiBaiVietNeuTaiKhoanMoi(httpClient, uid,
+                // uidUser, cookieUser, userAgent,
+                // fb_dtsg, jazoest,
+                // commandID, sequenceID, 36);
+                String statusAPI = until.tuChoiBaiChuaLinkVaChiaSe(httpClient, uid, uidUser, cookieUser,
+                        userAgent,
+                        fb_dtsg, jazoest);
+                if (statusAPI.contains("true")) {
+                    System.out.println(uid + " Ok tu bai chua link va chia se");
+                } else {
+                    System.out.println(uid + "1 Loi");
+
+                }
+
+                until.randomSleep(1000, 3000);
+                String statusAPI2 = until.tuChoiBaiVietFakeAccKhongAnhVaMoiTao(httpClient, uid, uidUser, cookieUser,
+                        userAgent,
+                        fb_dtsg, jazoest, "42");
+                if (statusAPI2.contains("true")) {
+                    System.out.println(uid + " tk moi");
+                } else {
+                    System.out.println(uid + "2 Loi");
+
+                }
+
+                until.randomSleep(1000, 3000);
+                String statusAPI3 = until.tuChoiBaiVietSpam(httpClient, uid, uidUser, cookieUser,
+                        userAgent,
+                        fb_dtsg, jazoest);
+                if (statusAPI3.contains("true")) {
+                    System.out.println(uid + " Ok Spam");
+                } else {
+                    System.out.println(uid + "3 Loi");
+
+                }
+
+                until.randomSleep(1000, 3000);
+                statusAPI3 = until.tuChoiBaiVietNeuTaiKhoanMoi(httpClient, uid, uidUser, cookieUser,
+                        userAgent,
+                        fb_dtsg, jazoest, commandID, sequenceID, 42);
+                if (statusAPI3.contains("true")) {
+                    System.out.println(uid + " Ok New Account");
+                } else {
+                    System.out.println(uid + "4 Loi");
+
+                }
+
+                until.randomSleep(5000, 10000);
+
+                statusAPI3 = until.tuChoiBaiVietBiBaoCao(httpClient, uid, uidUser, cookieUser,
+                        userAgent,
+                        fb_dtsg, jazoest, commandID, sequenceID, 2);
+                if (statusAPI3.contains("true")) {
+                    System.out.println(uid + " Ok report");
+                } else {
+                    System.out.println(uid + "5 Loi");
+
+                }
+
+                until.randomSleep(5000, 10000);
+
+                statusAPI3 = until.tuChoiBaiVietDangAnDanh(httpClient, uid, uidUser, cookieUser,
+                        userAgent,
+                        fb_dtsg, jazoest, "DISABLED");
+                if (statusAPI3.contains("true")) {
+                    System.out.println(uid + " Ok tat tan danh");
+                } else {
+                    System.out.println(uid + "6 Loi");
+
+                }
+
+                until.randomSleep(5000, 10000);
+
+                statusAPI3 = until.tuChoi_Binh_Luan_Spam(httpClient, uid, uidUser, cookieUser,
+                        userAgent,
+                        fb_dtsg, jazoest, 12);
+                if (statusAPI3.contains("true")) {
+                    System.out.println(uid + " Ok spam binh luan");
+                } else {
+                    System.out.println(uid + "6 Loi");
+
+                }
+                until.randomSleep(5000, 10000);
+
+                statusAPI3 = until.tuChoi_Tin_Nhan_Spam(httpClient, uid, uidUser, cookieUser,
+                        userAgent,
+                        fb_dtsg, jazoest);
+                if (statusAPI3.contains("true")) {
+                    System.out.println(uid + " Ok tat spam tin nhan");
+                } else {
+                    System.out.println(uid + "6 Loi");
+
+                }
 
             }
         } catch (Exception e) {
@@ -220,7 +319,7 @@ public class TestAPI implements Runnable {
         ArrayList<String> listUIDSplit = splitUID(ContainsVariable.numberOfGroupsNeededToJoin, fileUID);
         ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
-        ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestJoinAndClaimGroups);
+        ExecutorService executor = Executors.newFixedThreadPool(30);
 
         ArrayList<String> uidGroupsCheckedError = new ArrayList<>();
 
@@ -518,4 +617,5 @@ public class TestAPI implements Runnable {
         return "";
 
     }
+
 }

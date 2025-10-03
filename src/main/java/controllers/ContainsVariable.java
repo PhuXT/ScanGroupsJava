@@ -25,13 +25,13 @@ public class ContainsVariable {
     public static int minDelayScanUIDNyKeyWords = 3000;
     public static int maxDelayScanUIDNyKeyWords = 5000;
 
-    public static int minDelayScanUID = 10000;
+    public static int minDelayScanUID = 13000;
     public static int maxDelayScanUID = 25000;
     public static boolean isPublic = false;
     public static boolean useProxyScanUID = false;
     public static int countUID = 60;
     public static int countKeyWordCheck = 18;
-    public static int membersCountClaimUIDProfile = 2000;
+    public static int membersCountClaimUIDProfile = 1000;
 
     // United States
     // Ukraina
@@ -54,7 +54,8 @@ public class ContainsVariable {
     // Tanzania
     // Korea
     // Malaysia
-    public static String locations = "Malaysia";
+    // Nga
+    public static String locations = "Korea";
 
     // Scan Infor Groups
 
@@ -64,8 +65,8 @@ public class ContainsVariable {
     public static int count_UIDCheck = 15000;
     public static int count_UIDCheck2 = 2000;
 
-    public static int minDelayScanInfor = 1000;
-    public static int maxDelayScamInfor = 4000;
+    public static int minDelayScanInfor = 2000;
+    public static int maxDelayScamInfor = 5000;
     public static int countMembersGetName = 50000;
 
     // Out Groups
@@ -75,15 +76,13 @@ public class ContainsVariable {
     // Claim Groups
     public static boolean useRandomUserAgentClaimGroups = false;
     public static boolean usePRoxyClaimGroups = false;
-    public static int threadRequestJoinAndClaimGroups = 5000;
-    public static int numberOfGroupsNeededToJoin = 6;
-    // public static int minDelayClaimAdmin = 5000;
-    // public static int maxDelayClaimAdmin = 9000;
+    public static int threadRequestJoinAndClaimGroups = 3;
+    public static int numberOfGroupsNeededToJoin = 15;
     public static int minDelayClaimAdmin = 3000;
-    public static int maxDelayClaimAdmin = 6000;
+    public static int maxDelayClaimAdmin = 15000;
 
-    public static int minDelayJoin = 500000;
-    public static int maxDelayJoin = 1600000;
+    public static int minDelayJoin = 5000;
+    public static int maxDelayJoin = 40000;
 
     // GetToken
     public static boolean useRandomUserAgentGetToken = false;
@@ -114,9 +113,36 @@ public class ContainsVariable {
     public static String AdminPhilip = "61558557785100";
 
     // 61567019992038 : admin group 3
+    // 61567800637716 :Admin Group support
+    // 61567862495470: Beyond Boundaries
 
     public static String TU_CHOI_SAI_SU_THAT = "POST_CONTAINS_CONTENT_RATED_BY_3PFC_AS_MISINFO";
 
     public static String TU_CHOI_LINK = "POST_CONTAINS_LINK";
+
+    // -----------------------------auto assitan POST
+
+    public static String AUTO_POST_RESHARED_FROM_OUTSIDE_GROUP = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"POST_RESHARED_FROM_OUTSIDE_GROUP\",\"enabled_by_source\":\"DEFAULT\"}";
+    public static String AUTO_POST_CONTAINS_KEYWORDS = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"DECLINE_PENDING_POST\"}],\"command_id\":null,\"condition_operator_type\":\"CONDITION_OR\",\"conditions\":[{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"ARRAY_OF_STRING\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[\"true\"],\"string_input\":null},\"condition_type\":\"POST_CONTAINS_KEYWORDS\",\"enabled_by_source\":\"DEFAULT\"}";
+    public static String AUTO_POST_AUTHOR_HAS_PROFILE_PHOTO = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":true,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"POST_AUTHOR_HAS_PROFILE_PHOTO\",\"enabled_by_source\":\"DEFAULT\"}";
+    public static String AUTO_POST_CONTAINS_GIVEN_LINKS = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"NO_INPUT\"},\"condition_type\":\"POST_CONTAINS_GIVEN_LINKS\",\"enabled_by_source\":\"DEFAULT\"}";
+    public static String AUTO_POST_CONTAINS_LINK = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":false,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"POST_CONTAINS_LINK\",\"enabled_by_source\":\"DEFAULT\"}";
+    public static String AUTO_POST_SAI_SU_THAT = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"POST_CONTAINS_CONTENT_RATED_BY_3PFC_AS_MISINFO\",\"enabled_by_source\":\"DEFAULT\"}";
+    // COUNT_THANH_VIEN_REPORT
+    public static String AUTO_POST_AUTHOR_REPORTED_COUNT = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"INT\",\"int_array_input\":[],\"int_input\":COUNT_THANH_VIEN_REPORT,\"negate_input\":false,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"POST_AUTHOR_REPORTED_COUNT\",\"enabled_by_source\":\"DEFAULT\"}";
+
+    // COUNT_KY_TU_BAI_VIET
+    public static String AUTO_POST_HAS_MORE_THAN_N_CHARACTERS = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"INT\",\"int_array_input\":[],\"int_input\":COUNT_KY_TU_BAI_VIET,\"negate_input\":true,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"POST_HAS_MORE_THAN_N_CHARACTERS\"";
+
+    // COUNT_THANG_THAM_GIA
+    public static String AUTO_POST_AUTHOR_AGE = "{\"actions\":[{\"action_id\":null,\"action_input\":{\"input_type\":\"NO_INPUT\",\"int_array_input\":[],\"int_input\":null,\"negate_input\":null,\"string_array_input\":[],\"string_input\":null},\"action_type\":\"SHARE_FEEDBACK_FOR_POST\"}],\"condition_id\":null,\"condition_input\":{\"input_type\":\"INT\",\"int_array_input\":[],\"int_input\":COUNT_THANG_THAM_GIA,\"negate_input\":true,\"string_array_input\":[],\"string_input\":null},\"condition_type\":\"POST_AUTHOR_AGE\",\"enabled_by_source\":\"DEFAULT\"}";
+
+    // =========================================Lên lịch đăng bài
+    public static int COUNT_POST = 4;
+    public static String text = "Welcome to the group! We're glad to have you here.";
+    public static String time = "06";
+
+    // ================================ đường dẫn file lên lịch
+    public static String URL_Auto_Sua_Bai_Len_Lich_IMG = "C:\\Users\\love\\Pictures\\Indonesia Bán nhóm";
 
 }

@@ -1,3 +1,6 @@
+// Sửa bài đã lên lịch, gắn link url video adb
+// Auto_Sua_Bai_Gan_Link
+
 package controllers;
 
 import java.io.BufferedReader;
@@ -7,6 +10,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -22,17 +26,12 @@ import java.util.concurrent.Executors;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
-import org.apache.http.NameValuePair;
 import org.apache.http.StatusLine;
-import org.apache.http.auth.AuthScope;
 import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.message.BasicHeader;
-import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
-import org.checkerframework.checker.units.qual.s;
 // import org.apache.http.util.ExceptionUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -42,11 +41,13 @@ import controllers.Cons.untils.until;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
 
-public class GetMyGroupsRequireOutAdmin implements Runnable {
+public class Auto_Sua_Bai_Gan_Link implements Runnable {
     private String cookie;
     private String proxy;
     private String listUIDNoAdmins;
-    private ArrayList<String> UIDGroupsERRO;
+    private ArrayList<String> listFullInforPage;
+    private ArrayList<String> UIDPost;
+
     FileWriter fileWriter;
     public static int numberPageGetUID = ContainsVariable.numberPageGetUID;
     public static Set<String> setIndexWordsErrors = new HashSet<>();
@@ -68,22 +69,30 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
         return this.listUIDNoAdmins;
     }
 
+    public ArrayList<String> getUIDPost() {
+        return this.UIDPost;
+    }
+
     public String getProxy() {
         return this.proxy;
     }
 
-    public GetMyGroupsRequireOutAdmin(String cookie, String proxy, String listUIDNoAdmins,
-            ArrayList<String> UIDGroupsERRO)
+    public Auto_Sua_Bai_Gan_Link(String cookie, String proxy, String listUIDNoAdmins,
+            ArrayList<String> listFullInforPage,
+            ArrayList<String> UIDPost)
             throws IOException {
         this.cookie = cookie;
         this.proxy = proxy;
         this.listUIDNoAdmins = listUIDNoAdmins;
-        this.UIDGroupsERRO = UIDGroupsERRO;
+        this.listFullInforPage = listFullInforPage;
+        this.UIDPost = UIDPost;
+
     }
 
     // Run ----------------------------
     @Override
     public void run() {
+
         String cookieUser = "";
         String userAgent = "";
         String threadName = Thread.currentThread().getName();
@@ -97,6 +106,15 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
         } catch (IOException e) {
             e.printStackTrace();
         }
+        String uidPage = "";
+        if (this.cookie.split("\\|").length == 3) {
+            uidPage = this.cookie.split("\\|")[2];
+            System.out.println("co page");
+            cookieUser = "i_user=" + uidPage + "; " + cookieUser;
+            uidUser = uidPage;
+            System.out.println(cookieUser);
+            System.out.println(uidUser);
+        }
 
         HttpClient httpClient = null;
         httpClient = until.configHTTPClient(httpClient, proxy);
@@ -104,190 +122,67 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
         String jazoest = "";
         String fb_dtsg = "";
         try {
-            mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent, "https://mbasic.facebook.com");
+            mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
+                    "https://www.facebook.com/");
             if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(5000, 10000);
-
-                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
-                        "https://mbasic.facebook.com/profile.php");
-                System.out.println(uidUser + " Khong lay dc dtsg 1");
-
+                System.out.println(uidUser + " Khong lay dc dtsg ");
             }
 
-            if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(5000, 10000);
-
-                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
-                        "https://mbasic.facebook.com/messages");
-                System.out.println(uidUser + " Khong lay dc dtsg 2");
-
-            }
-            if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(5000, 10000);
-
-                System.out.println(uidUser + " Khong lay dc dtsg 3");
-
-                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
-                        "https://mbasic.facebook.com/groups/709664864591915");
-
-            }
-            if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(1000, 2000);
-
-                System.out.println(uidUser + " Khong lay dc dtsg 4");
-
-                mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
-                        "https://www.facebook.com/");
-
-            }
             jazoest = mapInforDTSG.get("jazoest");
             fb_dtsg = mapInforDTSG.get("fb_dtsg");
             System.out.println(uidUser + " get fb_dtsg success");
 
-            until.randomSleep(10000, 20000);
-            Set<String> myGroups = getUIDMyGroups(httpClient, cookieUser, userAgent, uidUser, fb_dtsg, jazoest);
-            Map<String, String> mapInforGroup = new HashMap<>();
-            String inforGroup = "";
-            int flagGiuLaiNhom = 0;
+            until.randomSleep(3000, 5000);
+            Set<String> myGroups = null;
+            if (this.cookie.split("\\|").length == 3) {
+                System.out.println("lay theo cach moi");
+                myGroups = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
+                        userAgent, uidUser, 800, fb_dtsg, jazoest);
+            } else {
+                // myGroups = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
+                // userAgent, uidUser, 800, fb_dtsg, jazoest);
+                myGroups = getUIDMyGroups(httpClient, cookieUser, userAgent, uidUser,
+                        fb_dtsg, jazoest);
+
+                System.out.println(myGroups);
+            }
+            int count_Share = 0;
             for (String uid : myGroups) {
-                System.out.println(uid + " Process... ");
-                uid.trim();
-                until.randomSleep(1000, 3000);
-                mapInforGroup = until.scanInforGroup(httpClient, cookieUser, userAgent, uid,
-                        uidUser, fb_dtsg, jazoest);
-                String memberCount = mapInforGroup.get("MEMBER_COUNT");
-                String adminCount = mapInforGroup.get("ADMIN_COUNT");
-                String hasBecomeAdmin = mapInforGroup.get("BECOME_ADMIN");
-                until.randomSleep(1000, 3000);
-                String location = "";
-                try {
-                    location = this.getLocationsGroup(httpClient, uid, uidUser, cookieUser, userAgent,
-                            fb_dtsg, jazoest);
-                } catch (Exception e) {
-                    until.unarrchiveGroup(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg, jazoest);
+                int count = 0;
+
+                String listIDPostPending = getAllIDPendingPost(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg,
+                        jazoest);
+                String statusEdit = "";
+                if (listIDPostPending == "") {
+                    continue;
                 }
-                if (location != "") {
-                    location = this.getLocationsGroup(httpClient, uid, uidUser, cookieUser, userAgent,
-                            fb_dtsg, jazoest);
-                } else {
+                for (String IDPostPending : listIDPostPending.split("\\|")) {
                     try {
-                        until.randomSleep(2000, 6000);
-                        statusUnarchiveGroup = until.unarrchiveGroup(httpClient, uid, uidUser, cookieUser, userAgent,
-                                fb_dtsg, jazoest);
-                        until.randomSleep(5000, 15000);
-                        location = this.getLocationsGroup(httpClient, uid, uidUser, cookieUser, userAgent,
-                                fb_dtsg, jazoest);
-                        location += "UNARCHIVE";
+                        System.out.println(IDPostPending + "    ::  " + " grID " + uid);
+                        until.randomSleep(2000, 8000);
+                        String noidung = "";
+                        Random rand = new Random();
+                        String randomUIDPost = this.UIDPost.get(rand.nextInt(this.UIDPost.size()));
+                        System.out.println(randomUIDPost);
+                        statusEdit = editPendingPost(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg, jazoest,
+                                IDPostPending,
+                                noidung, randomUIDPost);
+                        synchronized (fileWriteLock) {
+                            try (PrintWriter writer = new PrintWriter(
+                                    new OutputStreamWriter(
+                                            new FileOutputStream(
+                                                    "./UID_Group_Da_Sua_Bai_Cho_Chia_Se.txt", true),
+                                            StandardCharsets.UTF_8))) {
 
+                                writer.println(uid + " | " + IDPostPending);
+                                writer.flush();
+
+                            } catch (IOException e) {
+                                e.printStackTrace();
+                            }
+                        }
                     } catch (Exception e) {
-                        System.out.println("Unrachive Group ERROR");
-                    }
-
-                }
-                until.randomSleep(5000, 10000);
-
-                String invitedAdmin = "false";
-                // Backup
-                String invitedAdminBackup = "false";
-                String statusInviteAdminBackup = "Backup: ";
-                int countAdminInvited = 0;
-                try {
-                    invitedAdminBackup = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            ContainsVariable.AdminBackupAll1, uid);
-                    if (invitedAdminBackup.contains("true")) {
-                        ++countAdminInvited;
-                        statusInviteAdminBackup += invitedAdminBackup;
-                        invitedAdminBackup = "false";
-                    }
-                    until.randomSleep(3000, 5000);
-
-                    invitedAdminBackup = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            ContainsVariable.AdminBackupAll2, uid);
-                    if (invitedAdminBackup.contains("true")) {
-                        ++countAdminInvited;
-                        statusInviteAdminBackup += " " + invitedAdminBackup;
-                        invitedAdminBackup = "false";
-                    }
-
-                } catch (Exception e) {
-                    System.out.println("Backup false");
-                    break;
-
-                }
-                System.out.println("Count Numbers Admin Invited: " + countAdminInvited);
-
-                if (location.contains("Vietnam") || location.contains("Việt")) {
-
-                    // VN BE
-                    if (999 <= Integer.parseInt(memberCount) && Integer.parseInt(memberCount) <= 5000) {
-                        invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                                ContainsVariable.AdminVNBe, uid);
-                    }
-
-                    // VN TO
-                    if (Integer.parseInt(memberCount) > 5000) {
-                        invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                                ContainsVariable.AdminVNAll, uid);
-                    }
-
-                } else if (location.contains("hilippin")) {
-                    invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            ContainsVariable.AdminPhilip, uid);
-
-                } else if ((location.contains("ndonesia"))) {
-                    invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            ContainsVariable.AdminIndonexia, uid);
-                } else if ((location.contains("hailan")) || (location.contains("Thái"))) {
-                    invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            ContainsVariable.AdminThailand, uid);
-                } else if (location.contains("Ấn Độ") || location.contains("India")
-                        || location.contains("Myanmar") || location.contains("Madagascar")
-                        || location.contains("Đài Loan")
-                        || location.contains("Iraq")) {
-                    // Asia
-                    invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            ContainsVariable.AdminAsia, uid);
-                } else if (location.contains("Hoa Kỳ") || location.contains("United States")
-                        || location.contains("France")) {
-                    // EU US
-                    invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-
-                            ContainsVariable.AdminUS_EU, uid);
-                } else {
-                    invitedAdmin = until.inviteAdmin(httpClient, cookieUser, userAgent, fb_dtsg, jazoest, uidUser,
-                            ContainsVariable.AdminAll, uid);
-                }
-                RandomSleep.randomSleep();
-                String statusOutGroup = "false";
-                if (invitedAdmin.contains("rue") && statusInviteAdminBackup.contains("rue")
-                        && Integer.parseInt(memberCount) < 10000) {
-                    ++flagGiuLaiNhom;
-                    if (flagGiuLaiNhom == 1) {
                         continue;
-                    }
-                }
-                if (invitedAdmin.contains("rue") && statusInviteAdminBackup.contains("rue")) {
-                    System.out.println(uidUser + "Out Group" + uid);
-                    statusOutGroup = until.outGroup(httpClient, uid, uidUser, cookieUser, userAgent, fb_dtsg, jazoest);
-                }
-
-                if (memberCount != "" || adminCount != "" | memberCount != null | adminCount != null) {
-                    inforGroup = uidUser + "|Admin " + uid + "|members: " + memberCount + "|Admin Count: " + adminCount
-                            + "|location: " + location + "| Invited: " + invitedAdmin + "| " + statusInviteAdminBackup
-                            + "|Out: " + statusOutGroup;
-                }
-                synchronized (fileWriteLock) {
-                    try (PrintWriter writer = new PrintWriter(
-                            new OutputStreamWriter(
-                                    new FileOutputStream(
-                                            "./MyGroups.txt", true),
-                                    StandardCharsets.UTF_8))) {
-
-                        writer.println(inforGroup);
-                        writer.flush();
-
-                    } catch (IOException e) {
-                        e.printStackTrace();
                     }
                 }
 
@@ -302,14 +197,54 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
     // Main --------------------------
     public static void main(String[] args) throws IOException {
         String fileCookie = "./CookiesClaimAdmin.txt";
-        String fileProxies = "./Proxies.txt";
+        String listUIDSharePost = "./UID_Bai_Viet_Chia_Se.txt";
         String fileUID = "./DataUIDNoAdmins.txt";
         ArrayList<String> listUIDSplit = splitUID(ContainsVariable.numberOfGroupsNeededToJoin, fileUID);
-        ArrayList<String> proxies = FileIO.ConverFileToList(fileProxies);
+        ArrayList<String> proxies = FileIO.ConverFileToList(listUIDSharePost);
         ArrayList<String> cookies = FileIO.ConverFileToList(fileCookie);
         ExecutorService executor = Executors.newFixedThreadPool(ContainsVariable.threadRequestJoinAndClaimGroups);
+        ArrayList<String> UIDPost = until.converFileToList("./KeyWordsSpam.txt");
 
         ArrayList<String> uidGroupsCheckedError = new ArrayList<>();
+
+        // -----------Lay infor cookie page
+        String fileCookiesPage = "./CookiesPage.txt";
+
+        ArrayList<String> listCookieAndUserAgentPage = FileIO.ConverFileToList(fileCookiesPage);
+
+        ArrayList<String> listFullInforCookiePage = new ArrayList<>();
+        for (String lineCookieAndUserAgentPage : listCookieAndUserAgentPage) {
+            String uidPage = lineCookieAndUserAgentPage.split("\\|")[2];
+            String cookiePage = lineCookieAndUserAgentPage.split("\\|")[0];
+            cookiePage = "i_user=" + uidPage + "; " + cookiePage;
+            String userAgentPage = lineCookieAndUserAgentPage.split("\\|")[1];
+
+            HttpClient httpClient = null;
+            httpClient = until.configHTTPClient(httpClient, "proxy");
+            Map<String, String> mapInforDTSG;
+            String jazoestPage;
+            String fb_dtsgPage;
+            String lineFullInforPage = "";
+
+            try {
+
+                mapInforDTSG = until.getFBDTSG3(httpClient, cookiePage, userAgentPage,
+                        "https://www.facebook.com/");
+
+                jazoestPage = mapInforDTSG.get("jazoest");
+                fb_dtsgPage = mapInforDTSG.get("fb_dtsg");
+                lineFullInforPage = uidPage + "|" + cookiePage + "|" + userAgentPage + "|" + fb_dtsgPage + "|"
+                        + jazoestPage;
+                listFullInforCookiePage.add(lineFullInforPage);
+                lineFullInforPage = "";
+
+            } catch (Exception e) {
+                continue;
+            }
+        }
+        // ------------------------------------END lay infor
+
+        ArrayList<String> listUIDPostShare = FileIO.ConverFileToList(listUIDSharePost);
 
         for (int i = 0; i <= cookies.size() - 1; i++) {
             Random random = new Random();
@@ -319,9 +254,9 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
             if (i <= listUIDSplit.size() - 1) {
                 listStringUIDGroups = listUIDSplit.get(i);
             }
-            Runnable worker = new GetMyGroupsRequireOutAdmin(cookies.get(i),
+            Runnable worker = new Auto_Sua_Bai_Gan_Link(cookies.get(i),
                     proxies.get(randomIndexPRoxy),
-                    listStringUIDGroups, uidGroupsCheckedError);
+                    listStringUIDGroups, listFullInforCookiePage, listUIDPostShare);
             executor.execute(worker);
         }
 
@@ -451,7 +386,7 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
         }
 
         while (hasNextPage != false) {
-            String bodyRequestSeeMoreUIDNoAdmins = "av=UIDUSER&__user=UIDUSER&__a=1&__req=65&__hs=19658.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=JAZOES&lsd=sDfqpuznICJ-kL6f7ELGJN&__aaid=0&__spin_r=1009551078&__spin_b=trunk&__spin_t=1698514516&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsLeftRailGroupsYouManagePaginatedQuery&variables={\\\"count\\\":10,\\\"cursor\\\":\\\"CURSOR\\\",\\\"scale\\\":1}&server_timestamps=true&doc_id=5500019486766376";
+            String bodyRequestSeeMoreUIDNoAdmins = "av=UIDUSER&__user=UIDUSER&__a=1&__req=65&__hs=19658.HYP:comet_pkg.2.1..2.1&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=JAZOES&lsd=sDfqpuznICJ-kL6f7ELGJN&__aaid=0&__spin_r=1009551078&__spin_b=trunk&__spin_t=1698514516&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsLeftRailGroupsYouManagePaginatedQuery&variables={\"count\":10,\"cursor\":\"CURSOR\",\"scale\":1}&server_timestamps=true&doc_id=5500019486766376";
             bodyRequestSeeMoreUIDNoAdmins = bodyRequestSeeMoreUIDNoAdmins.replace("UIDUSER", uidUser);
             bodyRequestSeeMoreUIDNoAdmins = bodyRequestSeeMoreUIDNoAdmins.replace("FBDTSG", fb_dtsg);
             bodyRequestSeeMoreUIDNoAdmins = bodyRequestSeeMoreUIDNoAdmins.replace("JAZOES", jazoest);
@@ -539,15 +474,12 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
         return setGroupsReCheck;
     }
 
-    public String getLocationsGroup(HttpClient httpClient, String uidGroup, String uidUser, String cookie,
+    public static String getIDPendingPostAndPageInfo(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
             String userAgent,
             String fb_dtsg,
-            String jazoest) throws ClientProtocolException, IOException {
-        Instant thoi_diem_hien_tai = Instant.now();
-        long timestampNow = thoi_diem_hien_tai.getEpochSecond();
-        String endTime = timestampNow + "";
-        System.out.println(timestampNow);
-        String startTime = "949363199";
+            String jazoest, String cursor) throws ClientProtocolException, IOException {
+
         String urlClaimGroups = "https://www.facebook.com/api/graphql/";
         String urlReferRer = "https://www.facebook.com/groups/UIDGROUP";
         urlReferRer = urlReferRer.replace("UIDGROUP", uidGroup);
@@ -577,15 +509,14 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
         httpPost.setHeader("referer", urlReferRer);
         httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
         httpPost.setHeader("x-asbd-id", "129477");
-        httpPost.setHeader("x-fb-friendly-name", "GroupsCometForumInsightsParticipantsRootQuery");
+        httpPost.setHeader("x-fb-friendly-name", "GroupsCometScheduledPostsFeedPaginationQuery");
 
-        String requestBody = "av=UIDUSER&__user=UIDUSER&__a=1&__req=w&dpr=1&__ccg=EXCELLENT&__rev=1011112398&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__aaid=0&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometForumInsightsParticipantsRootQuery&variables={\"audienceFilter\":\"EVERYONE\",\"endTime\":ENDTIMEE,\"groupID\":\"GROUPIDD\",\"scale\":1,\"startTime\":STARTTIMEE}&server_timestamps=true&doc_id=6246941915411537";
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=y&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=GroupsCometScheduledPostsFeedPaginationQuery&variables={\"count\":3,\"cursor\":\"CURRSORRR\",\"feedLocation\":\"GROUP_SCHEDULED\",\"feedbackSource\":0,\"focusCommentID\":null,\"privacySelectorRenderLocation\":\"COMET_STREAM\",\"renderLocation\":\"group_scheduled_queue\",\"scale\":1,\"useDefaultActor\":false,\"id\":\"GROUPIDD\",\"__relay_internal__pv__GHLShouldChangeAdIdFieldNamerelayprovider\":false,\"__relay_internal__pv__GHLShouldChangeSponsoredDataFieldNamerelayprovider\":true,\"__relay_internal__pv__IsWorkUserrelayprovider\":false,\"__relay_internal__pv__FBReels_deprecate_short_form_video_context_gkrelayprovider\":true,\"__relay_internal__pv__CometFeedStoryDynamicResolutionPhotoAttachmentRenderer_experimentWidthrelayprovider\":500,\"__relay_internal__pv__CometImmersivePhotoCanUserDisable3DMotionrelayprovider\":false,\"__relay_internal__pv__WorkCometIsEmployeeGKProviderrelayprovider\":false,\"__relay_internal__pv__IsMergQAPollsrelayprovider\":false,\"__relay_internal__pv__FBReelsMediaFooter_comet_enable_reels_ads_gkrelayprovider\":false,\"__relay_internal__pv__CometUFIReactionsEnableShortNamerelayprovider\":false,\"__relay_internal__pv__CometUFIShareActionMigrationrelayprovider\":true,\"__relay_internal__pv__CometIsReplyPagerDisabledrelayprovider\":false,\"__relay_internal__pv__StoriesArmadilloReplyEnabledrelayprovider\":true,\"__relay_internal__pv__CometFeedPYMKHScrollInitialPaginationCountrelayprovider\":10,\"__relay_internal__pv__FBReelsIFUTileContent_reelsIFUPlayOnHoverrelayprovider\":false,\"__relay_internal__pv__EventCometCardImage_prefetchEventImagerelayprovider\":false}&server_timestamps=true&doc_id=29013165211661116";
         requestBody = requestBody.replace("UIDUSER", uidUser);
         requestBody = requestBody.replace("FBJAZOEST", jazoest);
         requestBody = requestBody.replace("GROUPIDD", uidGroup);
         requestBody = requestBody.replace("FBDTSG", fb_dtsg);
-        requestBody = requestBody.replace("ENDTIMEE", endTime);
-        requestBody = requestBody.replace("STARTTIMEE", startTime);
+        requestBody = requestBody.replace("CURRSORRR", cursor);
 
         HttpEntity entity2 = new StringEntity(requestBody);
         httpPost.setEntity(entity2);
@@ -593,17 +524,130 @@ public class GetMyGroupsRequireOutAdmin implements Runnable {
         HttpResponse response = httpClient.execute(httpPost);
         String responseBody = EntityUtils.toString(response.getEntity());
 
-        if (responseBody.contains("forum_user_country_breakdown")) {
+        if (responseBody.contains("should_reverse_message_and_attachment_position")) {
             JSONObject jsonObject = new JSONObject(responseBody);
 
-            JSONArray forum_user_country_breakdown = jsonObject.getJSONObject("data").getJSONObject("group")
-                    .getJSONObject("group_insights").getJSONArray("forum_user_country_breakdown");
-            String topCountry = forum_user_country_breakdown.getJSONObject(0).getString("name");
-            String countMembersCountry = forum_user_country_breakdown.getJSONObject(0).get("value") + "";
-            return topCountry + ": " + countMembersCountry;
+            JSONObject data = jsonObject.getJSONObject("data");
+
+            JSONObject pageInfo = data.getJSONObject("node").getJSONObject("group_scheduled_stories")
+                    .getJSONObject("page_info");
+
+            String has_next_page = pageInfo.get("has_next_page").toString();
+            String end_cursor = pageInfo.get("end_cursor").toString();
+            String pageInfoString = end_cursor + "|" + has_next_page;
+            String listID = "";
+
+            JSONArray listEdges = data.getJSONObject("node").getJSONObject("group_scheduled_stories")
+                    .getJSONArray("edges");
+            for (int i = 0; i < listEdges.length(); i++) {
+                String ID = listEdges.getJSONObject(i).getJSONObject("node").getJSONObject("comet_sections")
+                        .getJSONObject("feedback").getJSONObject("story").get("id").toString();
+                if (i == (listEdges.length() - 1)) {
+                    listID += ID;
+
+                } else {
+                    listID += ID + "|";
+                }
+
+            }
+
+            return listID + "||" + pageInfoString;
+
         }
-        //
+
         return "";
 
+    }
+
+    // llặp đến khi gặp page = false
+    public static String getAllIDPendingPost(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest) throws ClientProtocolException, IOException {
+        String dataID = "";
+
+        String IDAndPageInfo = getIDPendingPostAndPageInfo(httpClient, uidGroup, uidUser, cookie, userAgent, fb_dtsg,
+                jazoest, "");
+        if (IDAndPageInfo != "") {
+            while (true) {
+                String cursor = IDAndPageInfo.split("\\|\\|")[1].split("\\|")[0];
+
+                dataID += IDAndPageInfo.split("\\|\\|")[0] + "|";
+                if (IDAndPageInfo.contains("false")) {
+                    break;
+                }
+                IDAndPageInfo = getIDPendingPostAndPageInfo(httpClient, uidGroup, uidUser, cookie, userAgent, fb_dtsg,
+                        jazoest, cursor);
+
+            }
+        }
+
+        return dataID;
+
+    }
+
+    // Sửa bài viết theo dạng chia sẻ
+    public static String editPendingPost(HttpClient httpClient, String uidGroup, String uidUser,
+            String cookie,
+            String userAgent,
+            String fb_dtsg,
+            String jazoest, String storyID, String content, String IDSHAREPOST)
+            throws ClientProtocolException, IOException {
+
+        String noidung = URLEncoder.encode(content, "UTF-8");
+        String urlClaimGroups = "https://www.facebook.com/api/graphql/";
+        String urlReferRer = "https://www.facebook.com/groups/UIDGROUP/scheduled_posts";
+        urlReferRer = urlReferRer.replace("UIDGROUP", uidGroup);
+        HttpPost httpPost = new HttpPost(urlClaimGroups);
+        Header cookieHeader = new BasicHeader("Cookie", cookie);
+        httpPost.setHeader(cookieHeader);
+        httpPost.setHeader("authority", "www.facebook.com");
+        httpPost.setHeader("accept", "*/*");
+        httpPost.setHeader("accept-language", "en-US,en;q=0.9");
+        httpPost.setHeader("cache-control", "max-age=0");
+        httpPost.setHeader("dpr", "1");
+        httpPost.setHeader("sec-ch-prefers-color-scheme", "light");
+        httpPost.setHeader("sec-ch-ua",
+                "\"Chromium\";v=\"118\", \"Google Chrome\";v=\"118\", \"Not=A?Brand\";v=\"99\"");
+        httpPost.setHeader("sec-ch-ua-full-version-list", "");
+        httpPost.setHeader("sec-ch-ua-mobile", "?0");
+        httpPost.setHeader("sec-ch-ua-model", "\"\"");
+        httpPost.setHeader("sec-ch-ua-platform", "\"Windows\"");
+        httpPost.setHeader("sec-ch-ua-platform-version", "\"\"");
+        httpPost.setHeader("sec-fetch-dest", "empty");
+        httpPost.setHeader("sec-fetch-mode", "cors");
+        httpPost.setHeader("sec-fetch-site", "same-origin");
+        httpPost.setHeader("sec-fetch-user", "?1");
+        httpPost.setHeader("user-agent", userAgent);
+        httpPost.setHeader("viewport-width", "564");
+        httpPost.setHeader("origin", "https://www.facebook.com");
+        httpPost.setHeader("referer", urlReferRer);
+        httpPost.setHeader("content-type", "application/x-www-form-urlencoded");
+        httpPost.setHeader("x-asbd-id", "129477");
+        httpPost.setHeader("x-fb-friendly-name", "ComposerStoryEditMutation");
+
+        // Chạy ổn rồi:=====
+        String requestBody = "av=UIDUSER&__aaid=0&__user=UIDUSER&__a=1&__req=2a&dpr=1&__ccg=EXCELLENT&__comet_req=15&fb_dtsg=FBDTSG=&jazoest=FBJAZOEST&__spin_b=trunk&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=ComposerStoryEditMutation&variables={\"input\":{\"composer_entry_point\":\"inline_composer\",\"composer_source_surface\":\"group\",\"composer_type\":\"edit\",\"logging\":{\"composer_session_id\":\"\"},\"story_id\":\"STORY_IDD\",\"message\":{\"ranges\":[],\"text\":\"CONTENT\"},\"with_tags_ids\":[],\"inline_activities\":[],\"text_format_preset_id\":\"0\",\"attachments\":[{\"link\":{\"share_scrape_data\":\"{\\\"share_type\\\":22,\\\"share_params\\\":[IDSHAREPOST]}\"}}],\"editable_post_feature_capabilities\":[\"CONTAINED_LINK\",\"CONTAINED_MEDIA\",\"POLL\"],\"actor_id\":\"UIDUSER\",\"client_mutation_id\":\"1\"},\"feedLocation\":\"GROUP\",\"feedbackSource\":1,\"focusCommentID\":null,\"scale\":1,\"privacySelectorRenderLocation\":\"COMET_STREAM\",\"renderLocation\":\"group_scheduled_queue\",\"useDefaultActor\":false,\"isGroupViewerContent\":false,\"isSocialLearning\":false,\"isWorkDraftFor\":false,\"__relay_internal__pv__IsWorkUserrelayprovider\":false,\"__relay_internal__pv__GHLShouldChangeAdIdFieldNamerelayprovider\":false,\"__relay_internal__pv__GHLShouldChangeSponsoredDataFieldNamerelayprovider\":true,\"__relay_internal__pv__FBReels_deprecate_short_form_video_context_gkrelayprovider\":true,\"__relay_internal__pv__CometFeedStoryDynamicResolutionPhotoAttachmentRenderer_experimentWidthrelayprovider\":500,\"__relay_internal__pv__CometImmersivePhotoCanUserDisable3DMotionrelayprovider\":false,\"__relay_internal__pv__WorkCometIsEmployeeGKProviderrelayprovider\":false,\"__relay_internal__pv__IsMergQAPollsrelayprovider\":false,\"__relay_internal__pv__FBReelsMediaFooter_comet_enable_reels_ads_gkrelayprovider\":true,\"__relay_internal__pv__CometUFIReactionsEnableShortNamerelayprovider\":false,\"__relay_internal__pv__CometUFIShareActionMigrationrelayprovider\":true,\"__relay_internal__pv__CometIsReplyPagerDisabledrelayprovider\":false,\"__relay_internal__pv__StoriesArmadilloReplyEnabledrelayprovider\":true,\"__relay_internal__pv__CometFeedPYMKHScrollInitialPaginationCountrelayprovider\":10,\"__relay_internal__pv__FBReelsIFUTileContent_reelsIFUPlayOnHoverrelayprovider\":false,\"__relay_internal__pv__EventCometCardImage_prefetchEventImagerelayprovider\":false}&server_timestamps=true&doc_id=9649047038491269";
+        // End chạy r
+
+        requestBody = requestBody.replace("UIDUSER", uidUser);
+        requestBody = requestBody.replace("FBJAZOEST", jazoest);
+        requestBody = requestBody.replace("FBDTSG", fb_dtsg);
+        requestBody = requestBody.replace("IDSHAREPOST", IDSHAREPOST);
+        requestBody = requestBody.replace("CONTENT", noidung);
+        requestBody = requestBody.replace("STORY_IDD", storyID);
+
+        HttpEntity entity2 = new StringEntity(requestBody);
+        httpPost.setEntity(entity2);
+
+        HttpResponse response = httpClient.execute(httpPost);
+        String responseBody = EntityUtils.toString(response.getEntity());
+
+        // if (responseBody.contains("story_edit\":{\"story")) {
+        // return "true";
+        // }
+
+        return responseBody;
     }
 }

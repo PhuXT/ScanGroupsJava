@@ -116,6 +116,10 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
         String statusPageJoinGroup = "";
         String statusInviteAdminBackup = "";
         String statusBecomAdminPage = "false";
+        String statusGroup = "";
+        String memberCount = "";
+        String ipProxy = "";
+        String statusRemoveInvite = "";
         ArrayList<String> listInforCookiePage = new ArrayList<>();
 
         try {
@@ -130,7 +134,20 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
         }
 
         HttpClient httpClient = null;
-        httpClient = until.configHTTPClient(httpClient, proxy);
+        httpClient = until.configHTTPClientTestProxy(httpClient, this.proxy);
+
+        // Check dia chi proxy
+        try {
+            ipProxy = until.getIPV6Proxy(httpClient);
+            System.out.println(ipProxy);
+        } catch (ClientProtocolException e) {
+            // Có thể set vào không proxy
+            e.printStackTrace();
+        } catch (IOException e) {
+        }
+
+        // End Check dia chi proxy
+
         Map<String, String> mapInforDTSG;
         String jazoest;
         String fb_dtsg;
@@ -142,7 +159,6 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
 
                 mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
                         "https://mbasic.facebook.com/profile.php");
-                // System.out.println(uidUser + " Khong lay dc dtsg 1");
 
             }
             if (!mapInforDTSG.containsKey("jazoest")) {
@@ -158,16 +174,18 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
 
                 mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
                         "https://mbasic.facebook.com/messages");
-                // System.out.println(uidUser + " Khong lay dc dtsg 2");
 
             }
             if (!mapInforDTSG.containsKey("jazoest")) {
                 randomSleep(1000, 2000);
 
-                System.out.println(uidUser + " Khong lay dc dtsg 4");
-
                 mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
                         "https://www.facebook.com/");
+
+            }
+            if (!mapInforDTSG.containsKey("jazoest")) {
+                System.out.println(uidUser
+                        + " Khong lay dc dtsg qua facebook.com lan 5 ===========Loi khong lay duoc dtsg============ UID nay loi can kiem tra");
 
             }
 
@@ -193,10 +211,9 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
 
                     // -----Cách lam bỏ lặp
                     Collections.shuffle(listGroupsReCheck);
-                    System.out.println(uidUser + " Loading " + coutLoopCheking + " %");
+                    System.out.println(uidUser + " Loading " + coutLoopCheking + " %" + " IP Address: " + ipProxy);
                     Iterator<String> iterator = listGroupsReCheck.iterator();
                     while (iterator.hasNext()) {
-                        // TODO: fix loi statusjoin join luon == true
 
                         statusUNARCHIVE = "false";
                         statusPageJoinGroup = "checkpoint";
@@ -204,6 +221,7 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                         statusBecomAdminPage = "checkpoint";
                         membersCountInt = 0;
                         locationGroup = "checkpoint";
+                        statusRemoveInvite = "";
 
                         String UIDGroup = iterator.next();
 
@@ -225,7 +243,6 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                             if (statusCheckAdmin == "true" || statusCheckAdmin.contains("true")) {
 
                                 until.randomSleep(3000, 5000);
-
                                 statusUNARCHIVE = until.unarrchiveGroup(httpClient, UIDGroup, uidUser,
                                         cookieUser, userAgent, fb_dtsg, jazoest);
                                 until.randomSleep(3000, 5000);
@@ -242,7 +259,6 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                 }
 
                                 // =============Phần join page và invite page
-                                // TODO: Cần check xem đã shuffer chưa
                                 Collections.shuffle(this.listFullInforPage);
                                 for (String lineFullInforPage : this.listFullInforPage) {
                                     String uidPage = lineFullInforPage.split("\\|")[0];
@@ -250,6 +266,7 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                     String userAgentPage = lineFullInforPage.split("\\|")[2];
                                     String dtsgPage = lineFullInforPage.split("\\|")[3];
                                     String jazestPage = lineFullInforPage.split("\\|")[4];
+                                    statusInviteAdminBackup = "";
 
                                     try {
                                         statusPageJoinGroup = until.joinGroupsUsePage(httpClient, cookiePage,
@@ -260,13 +277,26 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                             statusInviteAdminBackup = until.inviteAdmin(httpClient, cookieUser,
                                                     userAgent,
                                                     fb_dtsg, jazoest, uidUser, uidPage, UIDGroup);
-                                            until.randomSleep(3000, 6000);
-                                            statusBecomAdminPage = becomeAdminUsePage(httpClient, UIDGroup, uidPage,
-                                                    cookiePage, userAgentPage, dtsgPage, jazestPage);
-                                            until.randomSleep(3000, 6000);
-                                            if (!statusBecomAdminPage.contains("true")) {
+                                            if (!statusInviteAdminBackup.contains("true")) {
+                                                until.randomSleep(3000, 6000);
+                                                statusInviteAdminBackup = until.inviteAdmin(httpClient, cookieUser,
+                                                        userAgent,
+                                                        fb_dtsg, jazoest, uidUser, uidPage, UIDGroup);
+                                            }
+
+                                            if (statusInviteAdminBackup.contains("true")) {
+                                                until.randomSleep(3000, 6000);
                                                 statusBecomAdminPage = becomeAdminUsePage(httpClient, UIDGroup, uidPage,
                                                         cookiePage, userAgentPage, dtsgPage, jazestPage);
+                                                until.randomSleep(3000, 6000);
+                                                if (!statusBecomAdminPage.contains("true")) {
+                                                    statusBecomAdminPage = becomeAdminUsePage(httpClient, UIDGroup,
+                                                            uidPage,
+                                                            cookiePage, userAgentPage, dtsgPage, jazestPage);
+                                                }
+
+                                            } else {
+                                                break;
                                             }
 
                                         }
@@ -278,30 +308,147 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
 
                                 }
 
-                                Map<String, String> mapInforGroup = until.scanInforGroup(httpClient, cookieUser,
-                                        userAgent,
-                                        UIDGroup,
-                                        uidUser, fb_dtsg, jazoest);
-                                String memberCount = mapInforGroup.get("MEMBER_COUNT");
-                                membersCountInt = Integer.parseInt(memberCount);
-                                statusCheckAdmin += "|members: " + memberCount;
+                                // Đếm ADMIN INVITED Và Xóa
+                                try {
+                                    ArrayList<String> listAdminBackup = new ArrayList<>();
+                                    listAdminBackup.add(ContainsVariable.AdminAll);
+                                    listAdminBackup.add(ContainsVariable.AdminAsia);
+                                    listAdminBackup.add(ContainsVariable.AdminBackupAll1);
+                                    listAdminBackup.add(ContainsVariable.AdminBackupAll2);
+                                    listAdminBackup.add(ContainsVariable.AdminBackupAll3);
+                                    listAdminBackup.add(ContainsVariable.AdminBackupAll4);
+                                    listAdminBackup.add(ContainsVariable.AdminGlobalTinyAll);
+                                    listAdminBackup.add(ContainsVariable.AdminIndonexia);
+                                    listAdminBackup.add(ContainsVariable.AdminPhilip);
+                                    listAdminBackup.add(ContainsVariable.AdminThailand);
+                                    listAdminBackup.add(ContainsVariable.AdminUS_EU);
+                                    listAdminBackup.add(ContainsVariable.AdminVNBe);
+                                    listAdminBackup.add(ContainsVariable.AdminUS_Latin);
+                                    listAdminBackup.add(ContainsVariable.AdminVNBe);
+                                    listAdminBackup.add("61557988473386");
+                                    listAdminBackup.add("61551674947313");
+                                    listAdminBackup.add("61555687337638");
+                                    listAdminBackup.add("61558256843324");
+                                    listAdminBackup.add("100041041322000");
+                                    listAdminBackup.add("100010096576195");
+                                    listAdminBackup.add("61558246886705");
+                                    listAdminBackup.add("61558810441602");
+                                    listAdminBackup.add("61564064188005");
+                                    listAdminBackup.add("61555282831599");
+                                    listAdminBackup.add("100087161461616");
+                                    listAdminBackup.add("61567938462647");
+                                    listAdminBackup.add("61568522103136");
+                                    listAdminBackup.add("61565814236296");
 
-                                locationGroup = getLocationsGroup(httpClient, UIDGroup, uidUser,
-                                        cookieUser, userAgent, fb_dtsg, jazoest);
+                                    ArrayList<String> listAdminInvited = until.getAdminInvite(httpClient, UIDGroup,
+                                            uidUser,
+                                            cookieUser,
+                                            userAgent, fb_dtsg, jazoest);
+                                    statusRemoveInvite += listAdminInvited.size();
+                                    // ------------Xóa Admin invited
+                                    for (String uidInvited : listAdminInvited) {
+                                        if (!listAdminBackup.contains(uidInvited)) {
+                                            until.randomSleep(3000, 5000);
+
+                                            statusRemoveInvite += " "
+                                                    + until.removeInviteAdmin(httpClient, UIDGroup, uidUser, cookieUser,
+                                                            userAgent, fb_dtsg, jazoest, uidInvited);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                }
+
+                                try {
+                                    until.randomSleep(3000, 5000);
+
+                                    statusGroup = until.getStatusGroup(httpClient, UIDGroup, uidUser, cookieUser,
+                                            userAgent,
+                                            fb_dtsg, jazoest);
+                                    until.randomSleep(3000, 5000);
+
+                                    if (statusGroup.contains("at risk") || statusGroup.contains("nguy")
+                                            || statusGroup.contains("has some") || statusGroup.contains("một số")) {
+                                        until.bat_Phe_Duyet_Co_All_Post(httpClient, UIDGroup, uidUser, cookieUser,
+                                                userAgent, fb_dtsg, jazoest, true);
+
+                                    } else {
+                                        until.bat_Phe_Duyet_Co_All_Post(httpClient, UIDGroup, uidUser, cookieUser,
+                                                userAgent, fb_dtsg, jazoest, false);
+
+                                    }
+                                    until.randomSleep(3000, 5000);
+
+                                    until.tatPheDuyetNguoiThamGia(httpClient, UIDGroup, uidUser, cookieUser, userAgent,
+                                            fb_dtsg, jazoest);
+                                    ArrayList<String> listKeySpam = until.converFileToList("./KeyWordsSpam.txt");
+                                    String comamdIDPost = until.getCommandIDPost(httpClient, UIDGroup, uidUser,
+                                            cookieUser,
+                                            userAgent,
+                                            fb_dtsg,
+                                            jazoest);
+                                    until.randomSleep(3000, 5000);
+
+                                    String comamdIDCommnet = until.getCommandIDComment(httpClient, UIDGroup, uidUser,
+                                            cookieUser, userAgent,
+                                            fb_dtsg,
+                                            jazoest);
+                                    until.randomSleep(3000, 5000);
+
+                                    until.tuChoiBaiVietChuaLink(httpClient, UIDGroup, uidUser, cookieUser, userAgent,
+                                            fb_dtsg, jazoest,
+                                            comamdIDPost.split("\\|")[0], comamdIDPost.split("\\|")[1],
+                                            listKeySpam);
+                                    until.randomSleep(3000, 5000);
+
+                                    until.tuChoiBaiVietSaiSuThat(httpClient, UIDGroup, uidUser, cookieUser, userAgent,
+                                            fb_dtsg, jazoest,
+                                            comamdIDPost.split("\\|")[0],
+                                            comamdIDPost.split("\\|")[1], listKeySpam);
+                                    until.randomSleep(3000, 5000);
+
+                                    until.tuChoiBinhLuanChuaLink(httpClient, UIDGroup, uidUser, cookieUser, userAgent,
+                                            fb_dtsg, jazoest,
+                                            comamdIDCommnet.split("\\|")[0], comamdIDCommnet.split("\\|")[1]);
+                                    until.randomSleep(3000, 5000);
+
+                                    // until.tuChoiBaiVietTheoTuKhoa(httpClient, UIDGroup, uidUser, cookieUser,
+                                    // userAgent,
+                                    // fb_dtsg, jazoest,
+                                    // comamdIDPost.split("\\|")[0], comamdIDPost.split("\\|")[1],
+                                    // listKeySpam);
+
+                                } catch (Exception e) {
+                                }
+
+                                try {
+                                    until.randomSleep(3000, 5000);
+                                    Map<String, String> mapInforGroup = until.scanInforGroup(httpClient, cookieUser,
+                                            userAgent,
+                                            UIDGroup,
+                                            uidUser, fb_dtsg, jazoest);
+                                    memberCount = mapInforGroup.get("MEMBER_COUNT");
+                                    membersCountInt = Integer.parseInt(memberCount);
+                                    statusCheckAdmin += "|members: " + memberCount;
+                                    until.randomSleep(3000, 5000);
+                                    locationGroup = getLocationsGroup(httpClient, UIDGroup, uidUser,
+                                            cookieUser, userAgent, fb_dtsg, jazoest);
+                                } catch (Exception e) {
+                                }
 
                             }
                             lineCheck = uidUser + "| " + UIDGroup + "| Become Admin: " + statusCheckAdmin
-                                    + "| Unarchive: "
-                                    + statusUNARCHIVE + "| Join Page: " + statusPageJoinGroup + "| Backup: "
+                                    + "| Join Page: " + statusPageJoinGroup + "| Backup: "
                                     + statusInviteAdminBackup + " "
                                     + statusBecomAdminPage + "| Members: " + membersCountInt + "| Location: "
                                     + locationGroup
+                                    + "| Status:" + statusGroup + " RM: " + statusRemoveInvite
                                     + "| checking count: " + coutLoopCheking;
                             if (membersCountInt > 50000) {
                                 lineCheck += "| LARGE";
                                 membersCountInt = 0;
 
                             }
+                            // Vấn đề nhiều trường hợp sẽ không thông báo
                             synchronized (fileWriteLock) {
 
                                 try (PrintWriter writer = new PrintWriter(
@@ -384,25 +531,7 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                             jazoest);
                                 }
                                 if (statusCheckAdmin == "true") {
-                                    // Backkup admin
-                                    until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll1, uidGroupsJoin);
-                                    until.randomSleep(1000, 5000);
-                                    until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll2, uidGroupsJoin);
-                                    until.randomSleep(1000, 3000);
-                                    until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll3, uidGroupsJoin);
-                                    until.randomSleep(1000, 3000);
-                                    until.inviteAdmin(httpClient, cookieUser,
-                                            userAgent,
-                                            fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll4, uidGroupsJoin);
-                                    until.randomSleep(1000, 3000);
 
-                                    // End Backup admin
                                     try {
                                         Document updateQuery = new Document("$pull",
                                                 new Document("Groups", uidGroupsJoin));
@@ -414,84 +543,203 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                         continue;
                                     }
 
-                                    Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
-                                            cookieUser, userAgent,
-                                            uidGroupsJoin,
-                                            uidUser, fb_dtsg, jazoest);
-                                    String memberCount = mapInforGroup.get("MEMBER_COUNT");
-                                    membersCountInt = Integer.parseInt(memberCount);
-                                    statusCheckAdmin += "| members" + memberCount;
-                                    String statusInviteAdmin = "";
-                                    locationGroup = getLocationsGroup(httpClient, uidGroupsJoin, uidUser,
+                                    until.unarrchiveGroup(httpClient, uidGroupsJoin.split("\\|")[0], uidUser,
                                             cookieUser, userAgent, fb_dtsg, jazoest);
+                                    until.randomSleep(3000, 5000);
 
-                                    if (locationGroup.contains("Ấn Độ")
-                                            || locationGroup.contains("India")
-                                            || locationGroup.contains("Myanmar") || locationGroup.contains("Madagascar")
-                                            || locationGroup.contains("Đài Loan")
-                                            || locationGroup.contains("Iraq")) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminAsia, uidGroupsJoin);
-                                    } else if ((locationGroup.contains("ietnam")
-                                            && Integer.parseInt(memberCount) <= 5000)
-                                            || (locationGroup.contains("Việt")
-                                                    && Integer.parseInt(memberCount) <= 5000)) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminVNBe, uidGroupsJoin);
-                                    } else if ((locationGroup.contains("ietnam")
-                                            && Integer.parseInt(memberCount) > 5000)
-                                            || (locationGroup.contains("Việt")
-                                                    && Integer.parseInt(memberCount) > 5000)
+                                    Collections.shuffle(this.listFullInforPage);
+                                    for (String lineFullInforPage : this.listFullInforPage) {
+                                        String uidPage = lineFullInforPage.split("\\|")[0];
+                                        String cookiePage = lineFullInforPage.split("\\|")[1];
+                                        String userAgentPage = lineFullInforPage.split("\\|")[2];
+                                        String dtsgPage = lineFullInforPage.split("\\|")[3];
+                                        String jazestPage = lineFullInforPage.split("\\|")[4];
 
-                                    ) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminVNAll, uidGroupsJoin);
-                                    } else if ((locationGroup.contains("hilippin"))
+                                        try {
+                                            statusPageJoinGroup = until.joinGroupsUsePage(httpClient, cookiePage,
+                                                    userAgentPage,
+                                                    uidGroupsJoin.split("\\|")[0], uidPage, dtsgPage, jazestPage);
+                                            if (statusPageJoinGroup.contains("true")) {
+                                                until.randomSleep(3000, 6000);
+                                                statusInviteAdminBackup = until.inviteAdmin(httpClient, cookieUser,
+                                                        userAgent,
+                                                        fb_dtsg, jazoest, uidUser, uidPage,
+                                                        uidGroupsJoin.split("\\|")[0]);
+                                                until.randomSleep(3000, 6000);
+                                                statusBecomAdminPage = becomeAdminUsePage(httpClient,
+                                                        uidGroupsJoin.split("\\|")[0], uidPage,
+                                                        cookiePage, userAgentPage, dtsgPage, jazestPage);
+                                                until.randomSleep(3000, 6000);
+                                                if (!statusBecomAdminPage.contains("true")) {
+                                                    statusBecomAdminPage = becomeAdminUsePage(httpClient,
+                                                            uidGroupsJoin.split("\\|")[0],
+                                                            uidPage,
+                                                            cookiePage, userAgentPage, dtsgPage, jazestPage);
+                                                }
 
-                                    ) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminPhilip, uidGroupsJoin);
-                                    } else if ((locationGroup.contains("ndonesia"))
+                                            }
+                                            if (statusBecomAdminPage.contains("true")) {
+                                                break;
+                                            }
+                                        } catch (Exception e) {
+                                        }
 
-                                    ) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminIndonexia,
-                                                uidGroupsJoin);
-                                    } else if ((locationGroup.contains("hailan")) || (locationGroup.contains("Thái")))
-
-                                    {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminThailand,
-                                                uidGroupsJoin);
-                                    } else if (locationGroup.contains("Hoa Kỳ")
-                                            || locationGroup.contains("United States")
-                                            || locationGroup.contains("France")
-                                            || locationGroup.contains("Anh")
-                                            || locationGroup.contains("Canada")
-                                            || locationGroup.contains("Úc")
-                                            || locationGroup.contains("Tây Ban Nha"))
-
-                                    {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminUS_EU,
-                                                uidGroupsJoin);
-                                    } else {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminAll, uidGroupsJoin);
                                     }
-                                    randomSleep(5000, 10000);
-                                    detailInfos += "| invited: " + statusInviteAdmin + " " + locationGroup;
+
+                                    // =============================================================
+
+                                    try {
+                                        ArrayList<String> listAdminBackup = new ArrayList<>();
+                                        listAdminBackup.add(ContainsVariable.AdminAll);
+                                        listAdminBackup.add(ContainsVariable.AdminAsia);
+                                        listAdminBackup.add(ContainsVariable.AdminBackupAll1);
+                                        listAdminBackup.add(ContainsVariable.AdminBackupAll2);
+                                        listAdminBackup.add(ContainsVariable.AdminBackupAll3);
+                                        listAdminBackup.add(ContainsVariable.AdminBackupAll4);
+                                        listAdminBackup.add(ContainsVariable.AdminGlobalTinyAll);
+                                        listAdminBackup.add(ContainsVariable.AdminIndonexia);
+                                        listAdminBackup.add(ContainsVariable.AdminPhilip);
+                                        listAdminBackup.add(ContainsVariable.AdminThailand);
+                                        listAdminBackup.add(ContainsVariable.AdminUS_EU);
+                                        listAdminBackup.add(ContainsVariable.AdminVNBe);
+                                        listAdminBackup.add(ContainsVariable.AdminUS_Latin);
+                                        listAdminBackup.add(ContainsVariable.AdminVNBe);
+                                        listAdminBackup.add("61557988473386");
+                                        listAdminBackup.add("61551674947313");
+                                        listAdminBackup.add("61555687337638");
+                                        listAdminBackup.add("61558256843324");
+                                        listAdminBackup.add("100041041322000");
+                                        listAdminBackup.add("100010096576195");
+                                        listAdminBackup.add("61558246886705");
+                                        listAdminBackup.add("61558810441602");
+                                        listAdminBackup.add("61564064188005");
+                                        listAdminBackup.add("61555282831599");
+                                        ArrayList<String> listAdminInvited = until.getAdminInvite(httpClient,
+                                                uidGroupsJoin.split("\\|")[0],
+                                                uidUser,
+                                                cookieUser,
+                                                userAgent, fb_dtsg, jazoest);
+                                        statusRemoveInvite += listAdminInvited.size();
+                                        for (String uidInvited : listAdminInvited) {
+                                            if (!listAdminBackup.contains(uidInvited)) {
+                                                until.randomSleep(3000, 5000);
+
+                                                statusRemoveInvite += " "
+                                                        + until.removeInviteAdmin(httpClient,
+                                                                uidGroupsJoin.split("\\|")[0], uidUser,
+                                                                cookieUser,
+                                                                userAgent, fb_dtsg, jazoest, uidInvited);
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                    }
+
+                                    try {
+                                        until.randomSleep(3000, 5000);
+
+                                        statusGroup = until.getStatusGroup(httpClient, uidGroupsJoin.split("\\|")[0],
+                                                uidUser, cookieUser,
+                                                userAgent,
+                                                fb_dtsg, jazoest);
+                                        until.randomSleep(3000, 5000);
+
+                                        if (statusGroup.contains("at risk") || statusGroup.contains("nguy")) {
+                                            until.bat_Phe_Duyet_Co_All_Post(httpClient, uidGroupsJoin.split("\\|")[0],
+                                                    uidUser, cookieUser,
+                                                    userAgent, fb_dtsg, jazoest, true);
+
+                                        } else {
+                                            until.bat_Phe_Duyet_Co_All_Post(httpClient, uidGroupsJoin.split("\\|")[0],
+                                                    uidUser, cookieUser,
+                                                    userAgent, fb_dtsg, jazoest, false);
+
+                                        }
+                                        until.randomSleep(3000, 5000);
+
+                                        until.tatPheDuyetNguoiThamGia(httpClient, uidGroupsJoin.split("\\|")[0],
+                                                uidUser, cookieUser,
+                                                userAgent,
+                                                fb_dtsg, jazoest);
+                                        ArrayList<String> listKeySpam = until.converFileToList("./KeyWordsSpam.txt");
+                                        String comamdIDPost = until.getCommandIDPost(httpClient,
+                                                uidGroupsJoin.split("\\|")[0], uidUser,
+                                                cookieUser,
+                                                userAgent,
+                                                fb_dtsg,
+                                                jazoest);
+                                        until.randomSleep(3000, 5000);
+
+                                        String comamdIDCommnet = until.getCommandIDComment(httpClient,
+                                                uidGroupsJoin.split("\\|")[0],
+                                                uidUser,
+                                                cookieUser, userAgent,
+                                                fb_dtsg,
+                                                jazoest);
+                                        until.randomSleep(3000, 5000);
+
+                                        until.tuChoiBaiVietChuaLink(httpClient, uidGroupsJoin.split("\\|")[0], uidUser,
+                                                cookieUser,
+                                                userAgent,
+                                                fb_dtsg, jazoest,
+                                                comamdIDPost.split("\\|")[0], comamdIDPost.split("\\|")[1],
+                                                listKeySpam);
+                                        until.randomSleep(3000, 5000);
+
+                                        until.tuChoiBaiVietSaiSuThat(httpClient, uidGroupsJoin.split("\\|")[0], uidUser,
+                                                cookieUser,
+                                                userAgent,
+                                                fb_dtsg, jazoest,
+                                                comamdIDPost.split("\\|")[0],
+                                                comamdIDPost.split("\\|")[1], listKeySpam);
+                                        until.randomSleep(3000, 5000);
+
+                                        until.tuChoiBinhLuanChuaLink(httpClient, uidGroupsJoin.split("\\|")[0], uidUser,
+                                                cookieUser,
+                                                userAgent,
+                                                fb_dtsg, jazoest,
+                                                comamdIDCommnet.split("\\|")[0], comamdIDCommnet.split("\\|")[1]);
+                                        until.randomSleep(3000, 5000);
+
+                                        until.tuChoiBaiVietTheoTuKhoa(httpClient, uidGroupsJoin.split("\\|")[0],
+                                                uidUser, cookieUser,
+                                                userAgent,
+                                                fb_dtsg, jazoest,
+                                                comamdIDPost.split("\\|")[0], comamdIDPost.split("\\|")[1],
+                                                listKeySpam);
+
+                                    } catch (Exception e) {
+                                    }
+
+                                    // =================================================================
+                                    String statusInviteAdmin = "";
+
+                                    try {
+                                        Map<String, String> mapInforGroup = until.scanInforGroup(httpClient,
+                                                cookieUser, userAgent,
+                                                uidGroupsJoin,
+                                                uidUser, fb_dtsg, jazoest);
+                                        memberCount = mapInforGroup.get("MEMBER_COUNT");
+                                        membersCountInt = Integer.parseInt(memberCount);
+                                        statusCheckAdmin += "| members" + memberCount;
+                                        locationGroup = getLocationsGroup(httpClient, uidGroupsJoin, uidUser,
+                                                cookieUser, userAgent, fb_dtsg, jazoest);
+
+                                        detailInfos += "| Locatiom: " + locationGroup;
+                                    } catch (Exception e) {
+                                    }
                                 }
+
+                                // 100082469756448|Joined: 1545125556271398|Become Admin: checkpoint| No
+                                // questions| Join Page: | Backup: false| Members: 0| Location: | Status: RM:
+
                                 lineCheck = uidUser + "|" + "Joined: " + uidGroupsJoin + "|Become Admin: "
-                                        + statusCheckAdmin + "| " + statusTraLoi + detailInfos + " Sau Join";
+                                        + statusCheckAdmin + "| " + statusTraLoi + detailInfos + "| Join Page: "
+                                        + statusPageJoinGroup + "| Backup: "
+                                        + statusInviteAdminBackup + " "
+                                        + statusBecomAdminPage + "| Members: " + membersCountInt + "| Location: "
+                                        + locationGroup
+                                        + "| Status:" + statusGroup + " RM: " + statusRemoveInvite;
+
                                 if (membersCountInt > 50000) {
                                     lineCheck += "| LARRGE";
                                     membersCountInt = 0;
@@ -522,7 +770,6 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                         continue;
                     }
 
-                    // ------------------------------
                 }
 
                 // Sau khi join Recheck lai
@@ -535,7 +782,6 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                 while (true) {
                     coutLoopCheking++;
 
-                    // -----Cách lam bỏ lặp
                     Iterator<String> iterator = listGroupsReCheck3.iterator();
                     System.out.println(uidUser + " Loading " + coutLoopCheking + " %");
 
@@ -557,25 +803,7 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                         jazoest) + " Lan 2";
                             }
                             if (statusCheckAdmin == "true") {
-                                // Backkup admin
-                                until.inviteAdmin(httpClient, cookieUser,
-                                        userAgent,
-                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll1, UIDGroup);
-                                until.randomSleep(1000, 5000);
-                                until.inviteAdmin(httpClient, cookieUser,
-                                        userAgent,
-                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll2, UIDGroup);
-                                until.randomSleep(1000, 3000);
-                                until.inviteAdmin(httpClient, cookieUser,
-                                        userAgent,
-                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll3, UIDGroup);
-                                until.randomSleep(1000, 3000);
-                                until.inviteAdmin(httpClient, cookieUser,
-                                        userAgent,
-                                        fb_dtsg, jazoest, uidUser, ContainsVariable.AdminBackupAll4, UIDGroup);
-                                until.randomSleep(1000, 3000);
 
-                                // End Backup admin
                                 iterator.remove();
                                 try {
                                     Document updateQuery = new Document("$pull", new Document("Groups", UIDGroup));
@@ -591,7 +819,7 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                         userAgent,
                                         UIDGroup,
                                         uidUser, fb_dtsg, jazoest);
-                                String memberCount = mapInforGroup.get("MEMBER_COUNT");
+                                memberCount = mapInforGroup.get("MEMBER_COUNT");
                                 membersCountInt = Integer.parseInt(memberCount);
                                 statusCheckAdmin += "|members: " + memberCount;
                                 // invite
@@ -601,69 +829,6 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                                     locationGroup = getLocationsGroup(httpClient, UIDGroup, uidUser,
                                             cookieUser, userAgent, fb_dtsg, jazoest);
                                     String statusInviteAdmin = "false";
-                                    if (locationGroup.contains("Ấn Độ")
-                                            || locationGroup.contains("India")
-                                            || locationGroup.contains("Myanmar") || locationGroup.contains("Madagascar")
-                                            || locationGroup.contains("Đài Loan")
-                                            || locationGroup.contains("Iraq")) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminAsia, UIDGroup);
-                                    } else if ((locationGroup.contains("ietnam")
-                                            && Integer.parseInt(memberCount) <= 5000)
-                                            || (locationGroup.contains("Việt")
-                                                    && Integer.parseInt(memberCount) <= 5000)) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminVNBe, UIDGroup);
-                                    } else if ((locationGroup.contains("ietnam")
-                                            && Integer.parseInt(memberCount) > 5000)
-                                            || (locationGroup.contains("Việt")
-                                                    && Integer.parseInt(memberCount) > 5000)
-
-                                    ) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminVNAll, UIDGroup);
-                                    } else if ((locationGroup.contains("hilippin"))
-
-                                    ) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminPhilip, UIDGroup);
-                                    } else if ((locationGroup.contains("ndonesia"))
-
-                                    ) {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminIndonexia,
-                                                UIDGroup);
-                                    } else if ((locationGroup.contains("hailan")) || (locationGroup.contains("Thái")))
-
-                                    {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminThailand,
-                                                UIDGroup);
-                                    } else if (locationGroup.contains("Hoa Kỳ")
-                                            || locationGroup.contains("United States")
-                                            || locationGroup.contains("France")
-                                            || locationGroup.contains("Anh")
-                                            || locationGroup.contains("Canada")
-                                            || locationGroup.contains("Úc")
-                                            || locationGroup.contains("Tây Ban Nha"))
-
-                                    {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminUS_EU,
-                                                UIDGroup);
-                                    } else {
-                                        statusInviteAdmin = until.inviteAdmin(httpClient, cookieUser,
-                                                userAgent,
-                                                fb_dtsg, jazoest, uidUser, ContainsVariable.AdminAll, UIDGroup);
-                                    }
-                                    randomSleep(5000, 10000);
 
                                     statusCheckAdmin += "|invited Admin:" + statusInviteAdmin;
                                     System.out.println(uidUser + "| " + UIDGroup + "| " + statusCheckAdmin);
@@ -828,15 +993,21 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
         ArrayList<String> uidGroupsCheckedError = new ArrayList<>();
 
         for (int i = 0; i <= cookies.size() - 1; i++) {
-            Random random = new Random();
-
-            int randomIndexPRoxy = random.nextInt(proxies.size());
             String listStringUIDGroups = "";
+            String proxy = "";
             if (i <= listUIDSplit.size() - 1) {
                 listStringUIDGroups = listUIDSplit.get(i);
             }
+
+            System.out.println(cookies.get(i));
+            try {
+                proxy = cookies.get(i).split("\\|")[2];
+            } catch (Exception e) {
+                proxy = "";
+            }
+
             Runnable worker = new RequestJoinGroupsVersionDataBase4(cookies.get(i),
-                    proxies.get(randomIndexPRoxy),
+                    proxy,
                     listStringUIDGroups, listFullInforCookiePage);
             executor.execute(worker);
         }
@@ -1344,6 +1515,8 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
             String jazoest) throws ClientProtocolException, IOException {
         String status = "";
         String variableRequestTraLoi = "";
+        String listCauTraLoi = "Xin phép tham gia nhóm! | May I join the group? | Darf ich der Gruppe beitreten? | Puis-je rejoindre le groupe ? | ¿Puedo unirme al grupo? | Posso unirmi al gruppo? | Mag ik me bij de groep aansluiten? | Posso entrar no grupo? | Czy mogę dołączyć do grupy? | Kan jeg bli med i gruppen? | Kan jeg blive medlem af gruppen? | Kan jag gå med i gruppen? | Võin ma grupiga liituda? | Galwaf ymuno â'r grŵp? | Posso aderir ao grupo? | Puedo formar parte del grupo? | Mogu li se pridružiti grupi? | Mohu se připojit ke skupině? | Kas galėčiau prisijungti prie grupės? | Vai es varu pievienoties grupai? | Μπορώ να μπω στην ομάδα; | Mogu li se pridružiti grupi? | Hozzá tudnék csatlakozni a csoporthoz? | Mogu li se pridružiti grupi? | Mohu se připojit ke skupině? | Ali lahko pristopim k skupini? | Pot să mă alătur grupului? | Kas saaksin grupiga liituda? | Saaneko liittyä ryhmään? | Mohu vstoupit do skupiny? | Je možno se připojit ke skupině? | Mohu se připojit ke skupině? | Môžem sa pridať do skupiny? | Puedo unirme al grupo? | Môžem sa pridať do skupiny? | Mohu se připojit ke skupině? | Kas saaksin grupiga liituda? | Võin ma grupiga liituda? | Posso unirmi al gruppo? | Pot să mă alătur grupului? | Je možno se připojit ke skupině? | Ali lahko pristopim k skupini? | Hozzá tudnék csatlakozni a csoporthoz? | Pot să mă alătur grupului? | Võin ma grupiga liituda? | Kan ik lid worden van de groep? | Kan jeg bli med i gruppen? | Kas saaksin grupiga liituda? | Võin ma grupiga liituda? | Pot să mă alătur grupului? | Je možno se připojit ke skupině? | Kas saaksin grupiga liituda? | Võin ma grupiga liituda? | Posso unirmi al gruppo? | Je možno se připojit ke skupině? | Hozzá tudnék csatlakozni a csoporthoz? | Kas galėčiau prisijungti prie grupės? | Môžem sa pridať do skupiny? | Je možno se připojit ke skupině? | Kan ik lid worden van de groep? | Posso unirmi al gruppo? | Posso entrar no grupo? | Kas galėčiau prisijungti prie grupės? | Mohu se připojit ke skupině? | Puedo unirme al grupo? | Posso entrar no grupo? | Pot să mă alătur grupului? | Je možno se připojit ke skupině? | Mohu vstoupit do skupiny? | Môžem sa pridať do skupiny? | Mohu se připojit ke skupině? | Ali lahko pristopim k skupini? | Posso aderir ao grupo? | Puedo formar parte del grupo? | Je možno se připojit ke skupině? | Mohu se připojit ke skupině? | Môžem sa pridať do skupiny? | Posso unirmi al gruppo? | Mohu se připojit ke skupině? | Kas galėčiau prisijungti prie grupės? | Pot să mă alătur grupului? | Puedo unirme al grupo? | Posso entrar no grupo? | Mohu vstoupit do skupiny? | Puedo formar parte del grupo? | Môžem sa pridať do skupiny? | Kas galėčiau prisijungti prie grupės? | Pot să mă alătur grupului? | Mohu se připojit ke skupině? | Môžem sa pridať do skupiny? | Mohu vstoupit do skupiny? | Puedo unirme al grupo? | Mohu vstoupit do skupiny? | Posso unirmi al gruppo? | Mohu vstoupit do skupiny? | Posso unirmi al gruppo? | Môžem sa pridať do skupiny? | Mohu vstoupit do skupiny?";
+
         String urlClaimGroups = "https://www.facebook.com/api/graphql/";
         String urlReferRer = "https://www.facebook.com/groups/UIDGROUP";
         urlReferRer = urlReferRer.replace("UIDGROUP", uidGroup);
@@ -1415,7 +1588,12 @@ public class RequestJoinGroupsVersionDataBase4 implements Runnable {
                     if (participation_question_type.equals("PARAGRAPH")) {
                         System.out.println("para");
                         PARAGRAPH_Tra_Loi = "{\"answer\":\"QUESTTION_AS\",\"question_id\":\"QUESTIONID\",\"selected_options\":null}";
-                        PARAGRAPH_Tra_Loi = PARAGRAPH_Tra_Loi.replace("QUESTTION_AS", "Please accep me");
+                        Random random = new Random();
+                        int randomNumber = random.nextInt(listCauTraLoi.split("\\|").length - 1);
+                        String cauTraLoi = listCauTraLoi.split("\\|")[randomNumber];
+
+                        PARAGRAPH_Tra_Loi = PARAGRAPH_Tra_Loi.replace("QUESTTION_AS", cauTraLoi);
+                        System.out.println("random: " + cauTraLoi);
                         PARAGRAPH_Tra_Loi = PARAGRAPH_Tra_Loi.replace("QUESTIONID", idQuestion);
 
                     }

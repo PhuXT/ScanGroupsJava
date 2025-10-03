@@ -185,36 +185,50 @@ public class ScanInforGroupUseRequest implements Runnable {
 
             if (inforGroup != "") {
                 // System.out.println(inforGroup);
-                listInfoGr.add(inforGroup);
-            }
-            // int flag = random.nextInt(100) + 120;
-            if (flagSleep >= flag) {
                 synchronized (fileWriteLock) {
                     try (PrintWriter writer = new PrintWriter(
                             new OutputStreamWriter(
                                     new FileOutputStream(
                                             "./InforGroups.txt", true),
                                     StandardCharsets.UTF_8))) {
-                        for (String infosGr : listInfoGr) {
-                            writer.println(infosGr);
-                            writer.flush();
-                        }
+
+                        writer.println(inforGroup);
+                        writer.flush();
+
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
                 }
-
-                try {
-                    System.out.println(threadName + "| " + uidUser + " is in sleep mode...");
-                    until.randomSleep(10000, 40000);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-                System.out.println(threadName + "| " + uidUser + "|" + listInfoGr.size());
-                flagSleep = 0;
-                listInfoGr.clear();
-                flag = random.nextInt(100) + 120;
+                listInfoGr.add(inforGroup);
             }
+            // int flag = random.nextInt(100) + 120;
+            // if (flagSleep >= flag) {
+            // synchronized (fileWriteLock) {
+            // try (PrintWriter writer = new PrintWriter(
+            // new OutputStreamWriter(
+            // new FileOutputStream(
+            // "./InforGroups.txt", true),
+            // StandardCharsets.UTF_8))) {
+            // for (String infosGr : listInfoGr) {
+            // writer.println(infosGr);
+            // writer.flush();
+            // }
+            // } catch (IOException e) {
+            // e.printStackTrace();
+            // }
+            // }
+
+            // try {
+            // System.out.println(threadName + "| " + uidUser + " is in sleep mode...");
+            // until.randomSleep(10000, 40000);
+            // } catch (InterruptedException e) {
+            // e.printStackTrace();
+            // }
+            // System.out.println(threadName + "| " + uidUser + "|" + listInfoGr.size());
+            // flagSleep = 0;
+            // listInfoGr.clear();
+            // flag = random.nextInt(100) + 120;
+            // }
         }
 
     }

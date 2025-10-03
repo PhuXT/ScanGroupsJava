@@ -94,7 +94,8 @@ public class DownloadFaceUnlock282Ver02 {
                                     inputStream = entity.getContent();
                                     // TODO
                                     fileOutputStream = new FileOutputStream(
-                                            "D:\\Image\\All2\\MALE\\" + listImg.getString(a) + timestamp + randomId
+                                            "C:\\Users\\Administrator\\Desktop\\Image\\MALE\\" + listImg.getString(a)
+                                                    + timestamp + randomId
                                                     + ".jpeg");
                                     byte[] buffer = new byte[1024];
                                     int bytesRead;

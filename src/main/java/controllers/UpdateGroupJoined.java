@@ -106,40 +106,49 @@ public class UpdateGroupJoined implements Runnable {
         String fb_dtsg;
         try {
             // mapInforDTSG = until.getFBDTSG(httpClient, cookie, userAgent);
-            mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent, "https://mbasic.facebook.com");
+            // mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+            // "https://mbasic.facebook.com");
+            // if (!mapInforDTSG.containsKey("jazoest")) {
+            // randomSleep(1000, 2000);
+
+            // mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+            // "https://mbasic.facebook.com/profile.php");
+            // System.out.println(uidUser + " Khong lay dc dtsg 1");
+
+            // }
+
+            // if (!mapInforDTSG.containsKey("jazoest")) {
+            // randomSleep(1000, 2000);
+
+            // mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+            // "https://mbasic.facebook.com/messages");
+            // System.out.println(uidUser + " Khong lay dc dtsg 2");
+
+            // }
+            // if (!mapInforDTSG.containsKey("jazoest")) {
+            // randomSleep(1000, 2000);
+
+            // System.out.println(uidUser + " Khong lay dc dtsg 3");
+
+            // mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
+            // "https://mbasic.facebook.com/groups/709664864591915");
+
+            // }
+            // if (!mapInforDTSG.containsKey("jazoest")) {
+            // randomSleep(1000, 2000);
+
+            // System.out.println(uidUser + " Khong lay dc dtsg 4");
+
+            // mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
+            // "https://www.facebook.com/");
+
+            // }
+
+            mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
+                    "https://www.facebook.com/");
             if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(1000, 2000);
 
-                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
-                        "https://mbasic.facebook.com/profile.php");
-                System.out.println(uidUser + " Khong lay dc dtsg 1");
-
-            }
-
-            if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(1000, 2000);
-
-                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
-                        "https://mbasic.facebook.com/messages");
-                System.out.println(uidUser + " Khong lay dc dtsg 2");
-
-            }
-            if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(1000, 2000);
-
-                System.out.println(uidUser + " Khong lay dc dtsg 3");
-
-                mapInforDTSG = until.getFBDTSG2(httpClient, cookie, userAgent,
-                        "https://mbasic.facebook.com/groups/709664864591915");
-
-            }
-            if (!mapInforDTSG.containsKey("jazoest")) {
-                randomSleep(1000, 2000);
-
-                System.out.println(uidUser + " Khong lay dc dtsg 4");
-
-                mapInforDTSG = until.getFBDTSG3(httpClient, cookie, userAgent,
-                        "https://www.facebook.com/");
+                System.out.println(uidUser + " Khong lay dc dtsg ");
 
             }
 
@@ -153,7 +162,7 @@ public class UpdateGroupJoined implements Runnable {
             Set<String> setGroupsReCheck = new HashSet<>();
             try {
                 setGroupsReCheck = until.getGroupsJoinedSortByDate(httpClient, cookieUser,
-                        userAgent, uidUser, 5000, fb_dtsg, jazoest);
+                        userAgent, uidUser, 1500, fb_dtsg, jazoest);
             } catch (Exception e) {
                 setGroupsReCheck.clear();
                 e.printStackTrace();
@@ -170,6 +179,17 @@ public class UpdateGroupJoined implements Runnable {
 
                 MongoDatabase database = mongoClient.getDatabase("AccountAdmin");
                 collection = database.getCollection("Admin");
+                if (setGroupsReCheck.size() == 0) {
+                    Document query = new Document("UID", uidUser);
+                    Document result = collection.find(query).first();
+                    ArrayList<String> listMyGroups = (ArrayList<String>) result.getList("MyGroups", String.class);
+                    Set<String> setListMyGroup = new HashSet<>(listMyGroups);
+
+                    setGroupsReCheck.removeAll(setListMyGroup);
+                    Document update = new Document("$set", new Document("Groups", setGroupsReCheck));
+                    collection.updateOne(query, update);
+
+                }
 
                 // Chèn document vào collection
                 if (setGroupsReCheck.size() != 0) {

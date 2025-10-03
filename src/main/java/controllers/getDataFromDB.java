@@ -40,11 +40,20 @@ public class getDataFromDB {
             // Indonesia
             // Bồ đào nha
             // Germany
-            // Arabia Saudi
-            // query.append("Location", "Vietnam");
+            // Japan
+            // Inia
+            // UK
+            // Adrabia Saudi
+            // Poland
+            // Tanzania
+            // Korea
+            // Malaysia
+            // Congo
+            // query.append("Location", "Thailand");
             // query.append("Admins", 9999);
-            query.append("Members", new Document("$gt", 20000));
-            query.append("Admins", new Document("$ne", 0));
+            query.append("Members", new Document("$gt", 50000));
+            // query.append("Admins", new Document("$ne", 0));
+            query.append("Admins", new Document("$eq", 0));
 
             // Lấy ra theo language
             // String thaiRegex = "[\u0E00-\u0E7F]";
